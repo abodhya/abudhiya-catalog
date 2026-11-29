@@ -482,6 +482,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36414,11 +36416,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
-  /* 1) صندوق وزر حفظ فاتورة الطلب الإجباري داخل نافذة الفاتورة */
+  /* 1) صندوق وزر حفظ فاتورة الطلب الإجباري داخل شاشة الفاتورة */
   #abMandatorySaveInvoiceWrap {
-    margin: 10px 0 8px 0 !important;
+    margin: 8px 0 10px 0 !important;
     padding: 9px 10px !important;
     border-radius: 14px !important;
     background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
@@ -36428,6 +36431,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     text-align: center !important;
     box-sizing: border-box !important;
     font-family: Tahoma, Arial, sans-serif !important;
+    width: 100% !important;
   }
   #abMandatorySaveInvoiceWrap.ab-saved-ok {
     background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
@@ -36439,7 +36443,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-weight: 800 !important;
     color: #92400e !important;
     margin-bottom: 6px !important;
-    line-height: 1.35 !important;
+    line-height: 1.4 !important;
   }
   #abMandatorySaveInvoiceWrap.ab-saved-ok .ab-msi-hint {
     color: #065f46 !important;
@@ -36463,6 +36467,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-shadow: 0 8px 18px -8px rgba(6, 78, 59, 0.55) !important;
     transition: transform 0.14s ease, filter 0.14s ease !important;
     box-sizing: border-box !important;
+    white-space: normal !important;
+    line-height: 1.35 !important;
   }
   #abMandatorySaveInvoiceBtn:active {
     transform: scale(0.98) !important;
@@ -36486,12 +36492,39 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   /* قفل أزرار الإرسال والمشاركة بصرياً حتى يتم حفظ الفاتورة أولاً */
   [data-ab-locked-by-save="1"] {
-    opacity: 0.46 !important;
+    opacity: 0.45 !important;
     filter: grayscale(0.45) !important;
-    position: relative !important;
   }
 
-  /* 2) زر المراقبة المباشرة السحابية داخل مركز قيادة المدير */
+  /* 2) إصلاح تداخل نص زري أسفل الفاتورة (حفظ صورة الطلب + الزر المجاور) */
+  [data-ab-inv-subrow="1"] {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  [data-ab-inv-subbtn="1"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 44px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: hidden !important;
+    line-height: 1.4 !important;
+    padding: 9px 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3) زر المراقبة المباشرة السحابية داخل مركز قيادة المدير */
   html body #abCloudLiveMonitorBtn {
     display: flex !important;
     align-items: center !important;
@@ -36570,7 +36603,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #ffffff !important;
   }
 
-  /* 3) بطاقة الإشعار الفورية العلوية عند وصول فاتورة/طلب جديد للمدير */
+  /* 4) بطاقة الإشعار الفورية العلوية عند وصول فاتورة/طلب جديد للمدير */
   #abCloudOrderAlertBanner {
     position: fixed !important;
     top: 10px !important;
@@ -36662,7 +36695,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-family: inherit !important;
   }
 
-  /* 4) نافذة المراقبة المباشرة للمدير */
+  /* 5) نافذة المراقبة المباشرة للمدير */
   #abCloudMonitorModal {
     position: fixed !important;
     inset: 0 !important;
@@ -36862,10 +36895,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="3">
+<script data-ab-cloud-sync="4">
 (function () {
-  if (window.__abCloudSyncV3) return;
-  window.__abCloudSyncV3 = true;
+  if (window.__abCloudSyncV4) return;
+  window.__abCloudSyncV4 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -36893,11 +36926,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   var currentTab = "overview";
   var cachedSnapshot = { visitors: {}, orders: {}, activity: {}, loadedAt: 0 };
 
-  // حالة زر حفظ الفاتورة الإجباري
   var savedInvoiceSig = "";
   var savingInvoiceNow = false;
 
-  // حالة التنبيه الصوتي والمرئي الفوري للطلبات الجديدة
   var audioCtx = null;
   var orderBaselineReady = false;
   var knownOrderKeys = {};
@@ -36998,7 +37029,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     try {
       var st = getComputedStyle(el);
       if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
-      return (el.offsetWidth > 0 || el.offsetHeight > 0);
+      var rect = el.getBoundingClientRect();
+      return (rect.width > 0 && rect.height > 0);
     } catch (e) {
       return false;
     }
@@ -37218,7 +37250,33 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return "عميل/زائر";
   }
 
-  function getCurrentRepInfo() {
+  function getCurrentRepInfo(scopeEl) {
+    // 1) قراءة اسم المندوب الظاهر حالياً داخل شاشة الفاتورة (الأدق بعد تغيير المندوب)
+    if (scopeEl) {
+      try {
+        var txt = norm(scopeEl.textContent);
+        var m = txt.match(/إلى\s*مندوبك\s*[:：]\s*([^\n\r،,]+?)(?:\s+حفظ|\s+نسخ|\s+تغيير|$)/);
+        if (m && norm(m[1]) && norm(m[1]).length <= 45) {
+          var liveRepName = norm(m[1]);
+          var reps = loadJson("ab_imp_reps_list_v3", []);
+          var foundPh = "";
+          if (Array.isArray(reps)) {
+            for (var i = 0; i < reps.length; i++) {
+              if (reps[i] && norm(reps[i].name) === liveRepName) {
+                foundPh = toEnDigits(norm(reps[i].phone || reps[i].code || ""));
+                break;
+              }
+            }
+          }
+          if (!foundPh) {
+            var lk = loadJson("ab_secret_locked_rep_v2", null);
+            if (lk && norm(lk.name) === liveRepName) foundPh = toEnDigits(norm(lk.phone || ""));
+          }
+          return { name: liveRepName, phone: foundPh };
+        }
+      } catch (e) {}
+    }
+
     var rep = loadJson("ab_secret_locked_rep_v2", null);
     if (rep && (rep.name || rep.phone)) {
       return { name: norm(rep.name), phone: toEnDigits(norm(rep.phone)) };
@@ -37227,7 +37285,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var sp = new URLSearchParams(window.location.search || "");
       var p = norm(sp.get("rep") || sp.get("ref") || sp.get("r") || "");
       if (p) return { name: "رابط (" + p + ")", phone: p };
-    } catch (e) {}
+    } catch (e2) {}
     return { name: "مباشر (بدون مندوب)", phone: "" };
   }
 
@@ -37267,8 +37325,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var btns = document.querySelectorAll("button, div");
       for (var i = 0; i < btns.length; i++) {
         var t = norm(btns[i].textContent);
-        if (t.length <= 24 && t.indexOf("الفاتورة") !== -1) {
-          var m = toEnDigits(t).match(/(\d+)/);
+        if (t.length <= 28 && t.indexOf("الفاتورة") !== -1) {
+          var m = toEnDigits(t).match(/الفاتورة\s*(\d+)/);
           if (m) return parseInt(m[1], 10) || 0;
         }
       }
@@ -37352,23 +37410,88 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // نظام زر «💾 حفظ فاتورة الطلب (إجباري)» + الاستخراج الذكي والرفع الفوري للمراقب
+  // نظام رصد شاشة الفاتورة المدمجة + زر «💾 حفظ فاتورة الطلب (إجباري)» + إصلاح تداخل الأزرار
   // ---------------------------------------------------------------------------
-  function findInvoiceModal() {
-    var qm = document.getElementById("qtyModal");
-    if (qm) return qm;
-    var cands = document.querySelectorAll('[id*="modal" i], [id*="invoice" i], [id*="cart" i], [class*="modal" i]');
-    for (var i = 0; i < cands.length; i++) {
-      var el = cands[i];
-      if (!el || el.id === "abAdminProModal" || el.id === "abCloudMonitorModal") continue;
-      if (el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub")) continue;
-      var t = norm(el.textContent);
-      if (t.length > 40 && (t.indexOf("الفاتورة") !== -1 || t.indexOf("ملخص الطلب") !== -1) &&
-          (t.indexOf("واتساب") !== -1 || t.indexOf("إرسال") !== -1 || t.indexOf("اعتماد") !== -1)) {
-        return el;
+  function isExcludedButton(el) {
+    if (!el) return true;
+    if (el.id === "abMandatorySaveInvoiceBtn") return true;
+    if (el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub, #abMandatorySaveInvoiceWrap, .ab-dev-slim-bar, #abCloudOrderAlertBanner")) {
+      return true;
+    }
+    return false;
+  }
+
+  function findActiveInvoiceContext() {
+    var btns = document.querySelectorAll("button, a, [role='button']");
+    var primarySendBtn = null;
+    var saveImgBtn = null;
+
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || isExcludedButton(b) || !isElVisible(b)) continue;
+      var t = norm(b.textContent);
+      if (!t || t.length > 90) continue;
+      if (!primarySendBtn && (t.indexOf("اعتماد وإرسال الطلب") !== -1 || t.indexOf("إرسال الطلب الرسمي") !== -1 || t.indexOf("اعتماد الطلب") !== -1 || t.indexOf("إرسال عبر واتساب") !== -1)) {
+        primarySendBtn = b;
+      }
+      if (!saveImgBtn && (t.indexOf("حفظ صورة الطلب") !== -1 || t.indexOf("حفظ كصورة") !== -1)) {
+        saveImgBtn = b;
       }
     }
-    return null;
+
+    var anchorBtn = primarySendBtn || saveImgBtn;
+    if (!anchorBtn) return null;
+
+    // الصعود لإيجاد حاوية شاشة الفاتورة الكاملة بدون ابتلاع شبكة أصناف الكتالوج
+    var scope = anchorBtn.parentElement;
+    var bestScope = scope;
+    for (var step = 0; step < 9 && scope && scope !== document.body && scope !== document.documentElement; step++) {
+      if (scope.querySelector("#prodGrid, .products-grid, #abAdminProHub")) break;
+      bestScope = scope;
+      scope = scope.parentElement;
+    }
+
+    return {
+      scope: bestScope || anchorBtn.parentElement,
+      primarySendBtn: primarySendBtn,
+      saveImgBtn: saveImgBtn,
+      anchorBtn: anchorBtn
+    };
+  }
+
+  function fixOverlappingInvoiceBottomButtons(ctx) {
+    if (!ctx || !ctx.scope) return;
+    var targetBtn = ctx.saveImgBtn;
+    if (!targetBtn) {
+      var btns = ctx.scope.querySelectorAll("button, a, [role='button']");
+      for (var i = 0; i < btns.length; i++) {
+        var t = norm(btns[i].textContent);
+        if (t.indexOf("حفظ صورة الطلب") !== -1 || t.indexOf("الكمية والصنف فقط") !== -1) {
+          targetBtn = btns[i];
+          break;
+        }
+      }
+    }
+    if (!targetBtn || !targetBtn.parentElement) return;
+
+    var row = targetBtn.parentElement;
+    var sibBtns = [];
+    for (var c = 0; c < row.children.length; c++) {
+      var ch = row.children[c];
+      if (!ch || ch.id === "abMandatorySaveInvoiceWrap") continue;
+      if (ch.tagName === "BUTTON" || ch.tagName === "A" || ch.getAttribute("role") === "button" || ch.querySelector("button, a")) {
+        sibBtns.push(ch);
+      }
+    }
+
+    if (sibBtns.length >= 2 && sibBtns.length <= 4) {
+      row.setAttribute("data-ab-inv-subrow", "1");
+      for (var k = 0; k < sibBtns.length; k++) {
+        sibBtns[k].setAttribute("data-ab-inv-subbtn", "1");
+        var innerB = sibBtns[k].querySelector("button, a");
+        if (innerB) innerB.setAttribute("data-ab-inv-subbtn", "1");
+      }
+    }
   }
 
   function guessUnitForProductName(name) {
@@ -37384,15 +37507,20 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return "كيس";
   }
 
-  function extractLiveInvoiceData(modal) {
+  function extractLiveInvoiceData(scope) {
     var items = [];
     var seen = {};
+    var prods = [];
+    try {
+      if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) prods = PRODUCTS;
+      else if (Array.isArray(window.PRODUCTS)) prods = window.PRODUCTS;
+    } catch (eP) {}
 
     function pushItem(name, qty, unit) {
       var nm = norm(name).replace(/^[•\-\d\.\)\s]+/, "").trim();
       var q = parseFloat(toEnDigits(String(qty || "0")).replace(/[^\d.]/g, "")) || 0;
       if (!nm || q <= 0) return;
-      if (/^(الإجمالي|المجموع|الصنف|المنتج|الكمية|الوحدة|العدد|الاجمالي|مجموع)/.test(nm)) return;
+      if (/^(الإجمالي|المجموع|الصنف|المنتج|الكمية|الوحدة|العدد|الاجمالي|مجموع|الفاتورة|الأصناف)/.test(nm)) return;
       var k = nm + "|" + q;
       if (seen[k]) return;
       seen[k] = true;
@@ -37400,9 +37528,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       items.push({ name: nm, qty: q, unit: u });
     }
 
-    // 1) استخراج مباشر من جدول الفاتورة داخل النافذة (الأدق)
-    if (modal) {
-      var rows = modal.querySelectorAll("table tbody tr, table tr");
+    // 1) استخراج من جدول الفاتورة داخل الشاشة
+    if (scope) {
+      var rows = scope.querySelectorAll("table tbody tr, table tr");
       for (var r = 0; r < rows.length; r++) {
         var tr = rows[r];
         if (!tr || tr.querySelector("th")) continue;
@@ -37410,9 +37538,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (tds.length >= 2) {
           var cTexts = [];
           for (var c = 0; c < tds.length; c++) cTexts.push(norm(tds[c].textContent));
-          var nm = "";
-          var qv = 0;
-          var uv = "";
+          var nm = "", qv = 0, uv = "";
           for (var x = 0; x < cTexts.length; x++) {
             var tx = cTexts[x];
             var en = toEnDigits(tx);
@@ -37432,16 +37558,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // 2) استخراج من متغيرات السلة في الذاكرة (cart / CART / qtyMap) إن لم توجد صفوف جدول
+    // 2) استخراج من متغيرات السلة في الذاكرة
     if (!items.length) {
       try {
-        var prods = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) ? PRODUCTS : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
         var cartSources = [
           typeof cart !== "undefined" ? cart : null,
           window.cart,
           window.CART,
           window.orderCart,
-          window.selectedCart
+          window.selectedCart,
+          window.qtyMap
         ];
         for (var s = 0; s < cartSources.length; s++) {
           var cs = cartSources[s];
@@ -37474,7 +37600,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       } catch (eCart) {}
     }
 
-    // 3) استخراج من شارات الكميات الظاهرة على بطاقات الكتالوج (10× / 40×)
+    // 3) استخراج من بطاقات الكتالوج في DOM (حتى لو كانت مخفية أثناء فتح تبويب الفاتورة)
     if (!items.length) {
       var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
       for (var k = 0; k < cards.length; k++) {
@@ -37505,62 +37631,96 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // استخراج بيانات العميل وطريقة الدفع والملاحظات من حقول نافذة الفاتورة
+    // 4) استخراج من مفاتيح السلة المحفوظة في localStorage (كخطة احتياطية إضافية)
+    if (!items.length) {
+      try {
+        for (var ls = 0; ls < localStorage.length; ls++) {
+          var lk = localStorage.key(ls);
+          if (!lk || !/cart|basket|sel_qty|order_items/i.test(lk)) continue;
+          var lv = loadJson(lk, null);
+          if (lv && typeof lv === "object" && !Array.isArray(lv)) {
+            var lks = Object.keys(lv);
+            for (var li = 0; li < lks.length; li++) {
+              var qv2 = Number(typeof lv[lks[li]] === "object" && lv[lks[li]] ? (lv[lks[li]].qty || 0) : lv[lks[li]]) || 0;
+              if (qv2 <= 0) continue;
+              for (var pi2 = 0; pi2 < prods.length; pi2++) {
+                if (prods[pi2] && (String(prods[pi2].id) === String(lks[li]) || norm(prods[pi2].name) === norm(lks[li]))) {
+                  pushItem(prods[pi2].name, qv2, prods[pi2].unit);
+                  break;
+                }
+              }
+            }
+          }
+          if (items.length) break;
+        }
+      } catch (eLs) {}
+    }
+
+    // استخراج بيانات العميل/المنطقة وطريقة الدفع والملاحظات من جميع الحقول الظاهرة في شاشة الفاتورة
     var customerName = "";
     var customerPhone = "";
+    var areaName = "";
     var notes = "";
     var payment = "آجل";
 
-    if (modal) {
-      var inputs = modal.querySelectorAll("input, textarea, select");
-      for (var ii = 0; ii < inputs.length; ii++) {
-        var inp = inputs[ii];
-        if (!inp || !isElVisible(inp)) continue;
-        var val = norm(inp.value);
-        var meta = (String(inp.id || "") + " " + String(inp.name || "") + " " + String(inp.placeholder || "")).toLowerCase();
-        if (inp.tagName === "SELECT") {
-          var optTxt = inp.options && inp.selectedIndex >= 0 ? norm(inp.options[inp.selectedIndex].text) : val;
-          if (/نقد|آجل|اجل|كاش/.test(optTxt)) payment = /نقد|كاش/.test(optTxt) ? "نقد" : "آجل";
-          continue;
-        }
-        if (inp.type === "radio" || inp.type === "checkbox") {
-          if (inp.checked) {
-            var lblTxt = norm((inp.parentElement && inp.parentElement.textContent) || val);
-            if (/نقد|كاش/.test(lblTxt)) payment = "نقد";
-            else if (/آجل|اجل/.test(lblTxt)) payment = "آجل";
-          }
-          continue;
-        }
-        if (!val) continue;
-        if (inp.type === "tel" || /phone|mobile|tel|جوال|رقم|هاتف|واتساب/.test(meta)) {
-          if (!customerPhone) customerPhone = toEnDigits(val);
-        } else if (inp.tagName === "TEXTAREA" || /note|ملاحظ|عنوان|موقع/.test(meta)) {
-          if (!notes) notes = val;
-        } else if (/name|cust|shop|store|اسم|محل|بقال|عميل/.test(meta)) {
-          if (!customerName) customerName = val;
-        } else if (!customerName && val.length >= 2 && val.length <= 60) {
-          customerName = val;
-        }
-      }
+    var scanScope = scope || document;
+    var inputs = scanScope.querySelectorAll("input, textarea, select");
+    for (var ii = 0; ii < inputs.length; ii++) {
+      var inp = inputs[ii];
+      if (!inp || !isElVisible(inp)) continue;
+      if (inp.closest && inp.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub")) continue;
+      var val = norm(inp.value);
+      var meta = (String(inp.id || "") + " " + String(inp.name || "") + " " + String(inp.placeholder || "")).toLowerCase();
+      if (meta.indexOf("ابحث") !== -1) continue;
 
-      // فحص أزرار التبديل بين نقد وآجل
-      var payBtns = modal.querySelectorAll("button, [role='button'], label");
-      for (var pb = 0; pb < payBtns.length; pb++) {
-        var b = payBtns[pb];
-        var bt = norm(b.textContent);
-        if (bt.length > 18) continue;
-        var cls = String(b.className || "").toLowerCase();
-        var ariaSel = b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true";
-        if (ariaSel || /active|selected|checked|on\b/.test(cls)) {
-          if (/نقد|كاش/.test(bt)) payment = "نقد";
-          else if (/آجل|اجل/.test(bt)) payment = "آجل";
+      if (inp.tagName === "SELECT") {
+        var optTxt = inp.options && inp.selectedIndex >= 0 ? norm(inp.options[inp.selectedIndex].text) : val;
+        if (/نقد|آجل|اجل|كاش/.test(optTxt)) payment = /نقد|كاش/.test(optTxt) ? "نقد" : "آجل";
+        continue;
+      }
+      if (inp.type === "radio" || inp.type === "checkbox") {
+        if (inp.checked) {
+          var lblTxt = norm((inp.parentElement && inp.parentElement.textContent) || val);
+          if (/نقد|كاش/.test(lblTxt)) payment = "نقد";
+          else if (/آجل|اجل/.test(lblTxt)) payment = "آجل";
         }
+        continue;
+      }
+      if (!val) continue;
+      if (inp.type === "tel" || /phone|mobile|tel|جوال|رقم|هاتف|واتساب/.test(meta)) {
+        if (!customerPhone) customerPhone = toEnDigits(val);
+      } else if (/area|region|addr|loc|منطق|موقع|عنوان|حي|شارع/.test(meta)) {
+        if (!areaName) areaName = val;
+      } else if (inp.tagName === "TEXTAREA" || /note|ملاحظ/.test(meta)) {
+        if (!notes) notes = val;
+      } else if (/name|cust|shop|store|اسم|محل|بقال|عميل/.test(meta)) {
+        if (!customerName) customerName = val;
+      } else if (!customerName && val.length >= 2 && val.length <= 60) {
+        customerName = val;
+      } else if (!areaName && val.length >= 2 && val.length <= 60) {
+        areaName = val;
       }
     }
 
-    if (!customerName) customerName = detectCustomerName() || "عميل";
+    var payBtns = scanScope.querySelectorAll("button, [role='button'], label");
+    for (var pb = 0; pb < payBtns.length; pb++) {
+      var b = payBtns[pb];
+      if (!isElVisible(b)) continue;
+      var bt = norm(b.textContent);
+      if (bt.length > 18) continue;
+      var cls = String(b.className || "").toLowerCase();
+      var ariaSel = b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true";
+      if (ariaSel || /active|selected|checked|on\b/.test(cls)) {
+        if (/نقد|كاش/.test(bt)) payment = "نقد";
+        else if (/آجل|اجل/.test(bt)) payment = "آجل";
+      }
+    }
 
-    // حساب الأكياس والكراتين (مع الاستفادة من عدادات البطاقة الرسمية إن وجدت)
+    if (!customerName) customerName = detectCustomerName() || areaName || "عميل";
+    else if (areaName && customerName.indexOf(areaName) === -1) {
+      customerName = customerName + " (" + areaName + ")";
+    }
+
     var bags = 0, cartons = 0;
     for (var j = 0; j < items.length; j++) {
       if (/كرتون|كراتين|carton/i.test(items[j].unit)) cartons += items[j].qty;
@@ -37577,7 +37737,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    var rep = getCurrentRepInfo();
+    var rep = getCurrentRepInfo(scope);
     return {
       customerName: customerName,
       customerPhone: customerPhone,
@@ -37592,28 +37752,30 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function computeInvoiceSignature(inv) {
-    if (!inv || !Array.isArray(inv.items) || !inv.items.length) return "";
-    var parts = inv.items.map(function (it) {
+    if (!inv) return "";
+    var parts = (Array.isArray(inv.items) ? inv.items : []).map(function (it) {
       return norm(it.name) + ":" + String(it.qty);
     }).sort().join("|");
-    return norm(inv.customerName) + "|" + norm(inv.customerPhone) + "|" + norm(inv.payment) + "|" + norm(inv.notes) + "|" + parts;
+    var cartCount = detectCartCount();
+    if (!parts && cartCount <= 0) return "";
+    return norm(inv.customerName) + "|" + norm(inv.customerPhone) + "|" + norm(inv.payment) + "|" + norm(inv.repName) + "|" + norm(inv.notes) + "|" + (parts || ("cnt:" + cartCount));
   }
 
   function isFinalOutputButton(btn) {
-    if (!btn) return false;
-    if (btn.id === "abMandatorySaveInvoiceBtn") return false;
-    if (btn.closest && btn.closest("#abMandatorySaveInvoiceWrap")) return false;
+    if (!btn || isExcludedButton(btn) || !isElVisible(btn)) return false;
     var t = norm(btn.textContent);
-    if (!t || t.length > 42) return false;
-    // استبعاد أزرار الإغلاق والتفريغ والتعديل والتبديل
-    if (/إغلاق|اغلاق|إلغاء|الغاء|رجوع|تفريغ|حذف|تعديل|تغيير|تواصل|نقد|آجل|اجل|✕|×/.test(t)) return false;
-    return /(واتساب|إرسال|ارسال|اعتماد|مشاركة|طباعة|تصدير|pdf|حفظ\s*كصورة|حفظ\s*صورة|تحميل\s*الفاتورة)/i.test(t);
+    if (!t || t.length > 90) return false;
+    if (/إغلاق|اغلاق|إلغاء|الغاء|رجوع|تفريغ|حذف|تعديل|تغيير|أرشيف|ارشيف|تواصل|نقد|آجل|اجل|الأصناف|الفاتورة|✕|×/.test(t)) return false;
+    return /(اعتماد\s*وإرسال|إرسال\s*الطلب|اعتماد\s*الطلب|واتساب|مشاركة|طباعة|تصدير|pdf|حفظ\s*صورة|حفظ\s*كصورة|نسخ\s*الطلب|نسخ\s*الفاتورة|نسخ\s*صورة|تحميل\s*الفاتورة)/i.test(t);
   }
 
-  function saveCurrentInvoiceToCloudAndLocal(modal, isExplicitClick) {
+  function saveCurrentInvoiceToCloudAndLocal(ctx, isExplicitClick) {
     if (savingInvoiceNow) return Promise.resolve(false);
-    var inv = extractLiveInvoiceData(modal);
-    if (!inv.items.length) {
+    var scope = ctx ? ctx.scope : null;
+    var inv = extractLiveInvoiceData(scope);
+    var cartCnt = detectCartCount();
+
+    if (!inv.items.length && cartCnt <= 0) {
       if (isExplicitClick) showMsg("⚠️ الفاتورة فارغة — اختر أصنافاً أولاً ثم احفظ الفاتورة");
       return Promise.resolve(false);
     }
@@ -37632,6 +37794,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var dateTxt = fmtDateTime(nowTs);
     var fp = safeKey("inv_" + nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6));
 
+    var itemsToSave = inv.items.length
+      ? inv.items
+      : [{ name: "فاتورة (" + cartCnt + " صنف)", qty: (inv.bags + inv.cartons) || cartCnt, unit: "وحدة" }];
+
     var cloudOrder = {
       key: fp,
       orderId: ordId,
@@ -37641,7 +37807,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       notes: inv.notes,
       repName: inv.repName,
       repPhone: inv.repPhone,
-      items: inv.items,
+      items: itemsToSave,
       bags: inv.bags,
       cartons: inv.cartons,
       dateText: dateTxt,
@@ -37652,7 +37818,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       savedExplicitly: true
     };
 
-    // 1) حفظ فوري في الأرشيف المحلي وتأشير بصمته لمنع الازدواجية
     var synced = loadJson(SYNCED_ORDS_KEY, {});
     var localEntry = {
       orderId: ordId,
@@ -37662,7 +37827,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       notes: inv.notes,
       repName: inv.repName,
       repPhone: inv.repPhone,
-      items: inv.items,
+      items: itemsToSave,
       bags: inv.bags,
       cartons: inv.cartons,
       date: dateTxt,
@@ -37679,12 +37844,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     saveJson("ab_orders_archive_v1", arch);
     saveJson("ab_last_confirm_order_v1", localEntry);
 
-    // تحديث النسخة المخبّأة في المراقب فوراً
     cachedSnapshot.orders[fp] = cloudOrder;
     knownOrderKeys[fp] = true;
     updateHubLiveButtonSummary();
 
-    // 2) رفع مباشر وفوري إلى Firebase (مع طابور أوفلاين عند انقطاع النت)
     return fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true).then(function (res) {
       savingInvoiceNow = false;
       savedInvoiceSig = sig;
@@ -37710,49 +37873,44 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function syncMandatorySaveUI() {
-    var modal = findInvoiceModal();
-    if (!modal || !isElVisible(modal)) return;
+    var ctx = findActiveInvoiceContext();
+    if (!ctx || !ctx.scope) return;
 
-    var inv = extractLiveInvoiceData(modal);
-    var hasItems = inv.items.length > 0;
+    // 1) إصلاح تداخل الزرين في أسفل الفاتورة فوراً
+    fixOverlappingInvoiceBottomButtons(ctx);
+
+    var inv = extractLiveInvoiceData(ctx.scope);
+    var hasItems = inv.items.length > 0 || detectCartCount() > 0;
     var curSig = hasItems ? computeInvoiceSignature(inv) : "";
     var isSaved = hasItems && curSig && (savedInvoiceSig === curSig);
 
-    // تحديد مكان حقن زر «حفظ فاتورة الطلب (إجباري)» فوق أزرار الإرسال
+    // 2) جمع كل أزرار الإرسال والمشاركة داخل شاشة الفاتورة
     var outputBtns = [];
-    var allBtns = modal.querySelectorAll("button, a, [role='button']");
+    var allBtns = ctx.scope.querySelectorAll("button, a, [role='button']");
     for (var i = 0; i < allBtns.length; i++) {
       if (isFinalOutputButton(allBtns[i])) outputBtns.push(allBtns[i]);
     }
 
+    // 3) إنشاء وحقن زر «💾 حفظ فاتورة الطلب (إجباري)» مباشرة فوق زر الإرسال الأخضر
     var wrap = document.getElementById("abMandatorySaveInvoiceWrap");
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "abMandatorySaveInvoiceWrap";
       wrap.innerHTML =
-        '<div class="ab-msi-hint" id="abMsiHint">🔒 خطوة إجبارية قبل الإرسال لتسجيل الفاتورة في النظام:</div>' +
+        '<div class="ab-msi-hint" id="abMsiHint">🔒 خطوة إجبارية قبل الإرسال لتسجيل الفاتورة في المراقب:</div>' +
         '<button type="button" id="abMandatorySaveInvoiceBtn">💾 حفظ فاتورة الطلب (إجباري)</button>';
 
       wrap.querySelector("#abMandatorySaveInvoiceBtn").addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
-        saveCurrentInvoiceToCloudAndLocal(modal, true);
+        var liveCtx = findActiveInvoiceContext();
+        saveCurrentInvoiceToCloudAndLocal(liveCtx, true);
       });
     }
 
-    if (!modal.contains(wrap)) {
-      if (outputBtns.length) {
-        var firstOut = outputBtns[0];
-        var anchor = firstOut.parentElement;
-        if (anchor && anchor !== modal && anchor.children.length <= 5 && anchor.parentNode) {
-          anchor.parentNode.insertBefore(wrap, anchor);
-        } else if (firstOut.parentNode) {
-          firstOut.parentNode.insertBefore(wrap, firstOut);
-        }
-      } else {
-        var sheet = modal.firstElementChild || modal;
-        sheet.appendChild(wrap);
-      }
+    var targetAnchor = ctx.primarySendBtn || ctx.anchorBtn;
+    if (targetAnchor && targetAnchor.parentNode && targetAnchor.previousElementSibling !== wrap) {
+      targetAnchor.parentNode.insertBefore(wrap, targetAnchor);
     }
 
     wrap.style.setProperty("display", hasItems ? "block" : "none", "important");
@@ -37762,7 +37920,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     if (isSaved) {
       wrap.classList.add("ab-saved-ok");
-      if (hintEl) hintEl.textContent = "✅ تم حفظ الفاتورة وتسجيلها في النظام والمراقب:";
+      if (hintEl) hintEl.textContent = "✅ تم حفظ الفاتورة وتسجيلها في المراقب بنجاح:";
       if (btnEl && !savingInvoiceNow) btnEl.textContent = "✅ تم حفظ فاتورة الطلب — يمكنك الإرسال الآن";
     } else {
       wrap.classList.remove("ab-saved-ok");
@@ -37770,7 +37928,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (btnEl && !savingInvoiceNow) btnEl.textContent = "💾 حفظ فاتورة الطلب (إجباري)";
     }
 
-    // قفل أو فتح أزرار الإرسال والمشاركة حسب حالة الحفظ الإجباري
     for (var j = 0; j < outputBtns.length; j++) {
       if (hasItems && !isSaved) {
         outputBtns[j].setAttribute("data-ab-locked-by-save", "1");
@@ -37780,7 +37937,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  // اعتراض النقر على أي زر إرسال/مشاركة قبل الضغط على زر «حفظ فاتورة الطلب» الإجباري
+  // اعتراض النقر على أي زر إرسال/مشاركة قبل الضغط على زر الحفظ الإجباري
   document.addEventListener("click", function (ev) {
     var targetBtn = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
     if (!targetBtn) return;
@@ -37800,12 +37957,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return;
     }
 
-    // في حال وجود أي زر حفظ أصلي غير مقفل، نضمن رفعه فوراً للمراقب أيضاً
     if (targetBtn.id !== "abMandatorySaveInvoiceBtn") {
       var bt = norm(targetBtn.textContent);
-      var modal = findInvoiceModal();
-      if (modal && modal.contains(targetBtn) && /(حفظ\s*الفاتورة|حفظ\s*الطلب)/.test(bt)) {
-        saveCurrentInvoiceToCloudAndLocal(modal, false);
+      var ctx = findActiveInvoiceContext();
+      if (ctx && ctx.scope && ctx.scope.contains(targetBtn) && /(حفظ\s*الفاتورة|حفظ\s*الطلب|حفظ\s*صورة\s*الطلب)/.test(bt)) {
+        saveCurrentInvoiceToCloudAndLocal(ctx, false);
       }
     }
   }, true);
@@ -37820,7 +37976,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       visits += 1;
       try { localStorage.setItem(VISITS_CNT_KEY, String(visits)); } catch (e) {}
     }
-    var rep = getCurrentRepInfo();
+    var rep = getCurrentRepInfo(null);
     var payload = {
       devId: devId,
       role: detectCurrentRoleLabel(),
@@ -37842,7 +37998,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function logCloudActivity(type, detail, repOpt) {
-    var rep = repOpt || getCurrentRepInfo();
+    var rep = repOpt || getCurrentRepInfo(null);
     var ev = {
       type: type,
       detail: norm(detail).slice(0, 140),
@@ -37884,7 +38040,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       candidates.push(last);
     }
 
-    var rep = getCurrentRepInfo();
+    var rep = getCurrentRepInfo(null);
     var devId = getDeviceId();
     var changed = false;
 
@@ -38014,9 +38170,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   document.addEventListener("input", function (ev) {
     var el = ev.target;
     if (!el) return;
-    // تحديث حالة زر الحفظ الإجباري عند تعديل اسم العميل أو الملاحظات
-    var modal = findInvoiceModal();
-    if (modal && modal.contains(el)) {
+    var ctx = findActiveInvoiceContext();
+    if (ctx && ctx.scope && ctx.scope.contains(el)) {
       setTimeout(syncMandatorySaveUI, 60);
       return;
     }
@@ -38037,8 +38192,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, true);
 
   document.addEventListener("click", function (ev) {
-    setTimeout(syncMandatorySaveUI, 90);
-    setTimeout(syncMandatorySaveUI, 350);
+    setTimeout(syncMandatorySaveUI, 80);
+    setTimeout(syncMandatorySaveUI, 320);
 
     var el = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
     if (!el) return;
@@ -38055,7 +38210,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    if (t.indexOf("اعتماد الطلب") !== -1 || t.indexOf("إرسال الطلب") !== -1 || t.indexOf("إرسال عبر واتساب") !== -1) {
+    if (t.indexOf("اعتماد وإرسال") !== -1 || t.indexOf("اعتماد الطلب") !== -1 || t.indexOf("إرسال الطلب") !== -1 || t.indexOf("إرسال عبر واتساب") !== -1) {
       setTimeout(syncLocalOrdersToCloud, 350);
       setTimeout(syncLocalOrdersToCloud, 1200);
     }
@@ -38514,7 +38669,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // التشغيل الخلفي الخفيف + الفحص السريع للمدير ومراقبة نافذة الفاتورة
+  // التشغيل الخلفي الخفيف + الفحص السريع للمدير ومراقبة شاشة الفاتورة
   // ---------------------------------------------------------------------------
   function bootCloudSync() {
     flushOfflineQueue();
@@ -38543,11 +38698,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   });
 
-  setTimeout(bootCloudSync, 1200);
+  setTimeout(bootCloudSync, 1000);
   setInterval(function () {
     ensureAdminHubCloudButton();
     syncMandatorySaveUI();
-  }, 600);
+  }, 450);
   setInterval(function () {
     var m = document.getElementById("abCloudMonitorModal");
     if (m && m.classList.contains("ab-open")) {
