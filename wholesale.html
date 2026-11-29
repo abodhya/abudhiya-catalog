@@ -484,6 +484,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36417,9 +36419,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 <!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
 
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
-  /* 1) صندوق وزر حفظ فاتورة الطلب الإجباري داخل شاشة الفاتورة */
+  /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
   #abMandatorySaveInvoiceWrap {
     margin: 8px 0 10px 0 !important;
     padding: 9px 10px !important;
@@ -36524,7 +36527,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-sizing: border-box !important;
   }
 
-  /* 3) زر المراقبة المباشرة السحابية داخل مركز قيادة المدير */
+  /* 3) زر المراقبة المباشرة السحابية داخل مركز قيادة المدير فقط */
   html body #abCloudLiveMonitorBtn {
     display: flex !important;
     align-items: center !important;
@@ -36603,7 +36606,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #ffffff !important;
   }
 
-  /* 4) بطاقة الإشعار الفورية العلوية عند وصول فاتورة/طلب جديد للمدير */
+  /* 4) بطاقة الإشعار الفورية العلوية للمدير فقط */
   #abCloudOrderAlertBanner {
     position: fixed !important;
     top: 10px !important;
@@ -36695,7 +36698,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-family: inherit !important;
   }
 
-  /* 5) نافذة المراقبة المباشرة للمدير */
+  /* 5) نافذة المراقبة المباشرة للمدير فقط */
   #abCloudMonitorModal {
     position: fixed !important;
     inset: 0 !important;
@@ -36895,10 +36898,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="4">
+<script data-ab-cloud-sync="5">
 (function () {
-  if (window.__abCloudSyncV4) return;
-  window.__abCloudSyncV4 = true;
+  if (window.__abCloudSyncV5) return;
+  window.__abCloudSyncV5 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -37036,8 +37039,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
+  function isAdminRole() {
+    try {
+      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
+      if (r === "admin" || r === "manager" || r === "owner") return true;
+    } catch (e) {}
+    return !!document.getElementById("abAdminProHub");
+  }
+
+  function isAdminUiActive() {
+    if (!isAdminRole()) return false;
+    var previewExit = document.getElementById("abAdminPreviewExitBtn");
+    if (previewExit && isElVisible(previewExit)) return false;
+    return true;
+  }
+
   // ---------------------------------------------------------------------------
-  // محرك الصوت والاهتزاز وبطاقة الإشعار الفورية (Web Audio API)
+  // محرك الصوت والاهتزاز وبطاقة الإشعار الفورية (للمدير فقط)
   // ---------------------------------------------------------------------------
   function isSoundEnabled() {
     try {
@@ -37076,7 +37094,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   document.addEventListener("click", unlockAudioOnFirstTouch, { passive: true, once: true });
 
   function playOrderAlertChime(forcePlay) {
-    if (!forcePlay && !isSoundEnabled()) return;
+    if (!forcePlay && (!isSoundEnabled() || !isAdminUiActive())) return;
     try {
       if (navigator.vibrate) {
         navigator.vibrate([180, 80, 220]);
@@ -37110,6 +37128,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function showFloatingOrderAlert(orderObj, extraCount) {
+    if (!isAdminUiActive()) return;
     var banner = document.getElementById("abCloudOrderAlertBanner");
     if (!banner) {
       banner = document.createElement("div");
@@ -37187,7 +37206,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    if (freshOrders.length && isAdminRole()) {
+    if (freshOrders.length && isAdminUiActive()) {
       unreadNewOrders += freshOrders.length;
       freshOrders.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
       var latest = freshOrders[0];
@@ -37231,14 +37250,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return "كمبيوتر";
   }
 
-  function isAdminRole() {
-    try {
-      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
-      if (r === "admin" || r === "manager" || r === "owner") return true;
-    } catch (e) {}
-    return !!document.getElementById("abAdminProHub");
-  }
-
   function detectCurrentRoleLabel() {
     var previewExit = document.getElementById("abAdminPreviewExitBtn");
     if (previewExit && isElVisible(previewExit)) return "عميل (معاينة)";
@@ -37251,7 +37262,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function getCurrentRepInfo(scopeEl) {
-    // 1) قراءة اسم المندوب الظاهر حالياً داخل شاشة الفاتورة (الأدق بعد تغيير المندوب)
     if (scopeEl) {
       try {
         var txt = norm(scopeEl.textContent);
@@ -37354,7 +37364,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // طبقة الاتصال بـ Firebase REST API مع طابور أوفلاين ذكي
+  // طبقة الاتصال الصامت بـ Firebase REST API مع طابور أوفلاين ذكي
   // ---------------------------------------------------------------------------
   function enqueueOffline(method, path, data) {
     var q = loadJson(QUEUE_KEY, []);
@@ -37410,7 +37420,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // نظام رصد شاشة الفاتورة المدمجة + زر «💾 حفظ فاتورة الطلب (إجباري)» + إصلاح تداخل الأزرار
+  // نظام زر «💾 حفظ فاتورة الطلب» بصياغة توثيق طبيعية + رفع صامت وفوري للمدير
   // ---------------------------------------------------------------------------
   function isExcludedButton(el) {
     if (!el) return true;
@@ -37442,7 +37452,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var anchorBtn = primarySendBtn || saveImgBtn;
     if (!anchorBtn) return null;
 
-    // الصعود لإيجاد حاوية شاشة الفاتورة الكاملة بدون ابتلاع شبكة أصناف الكتالوج
     var scope = anchorBtn.parentElement;
     var bestScope = scope;
     for (var step = 0; step < 9 && scope && scope !== document.body && scope !== document.documentElement; step++) {
@@ -37528,7 +37537,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       items.push({ name: nm, qty: q, unit: u });
     }
 
-    // 1) استخراج من جدول الفاتورة داخل الشاشة
     if (scope) {
       var rows = scope.querySelectorAll("table tbody tr, table tr");
       for (var r = 0; r < rows.length; r++) {
@@ -37558,7 +37566,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // 2) استخراج من متغيرات السلة في الذاكرة
     if (!items.length) {
       try {
         var cartSources = [
@@ -37600,7 +37607,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       } catch (eCart) {}
     }
 
-    // 3) استخراج من بطاقات الكتالوج في DOM (حتى لو كانت مخفية أثناء فتح تبويب الفاتورة)
     if (!items.length) {
       var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
       for (var k = 0; k < cards.length; k++) {
@@ -37631,7 +37637,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // 4) استخراج من مفاتيح السلة المحفوظة في localStorage (كخطة احتياطية إضافية)
     if (!items.length) {
       try {
         for (var ls = 0; ls < localStorage.length; ls++) {
@@ -37656,7 +37661,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       } catch (eLs) {}
     }
 
-    // استخراج بيانات العميل/المنطقة وطريقة الدفع والملاحظات من جميع الحقول الظاهرة في شاشة الفاتورة
     var customerName = "";
     var customerPhone = "";
     var areaName = "";
@@ -37787,7 +37791,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     savingInvoiceNow = true;
     var saveBtn = document.getElementById("abMandatorySaveInvoiceBtn");
-    if (saveBtn) saveBtn.textContent = "⏳ جاري حفظ الفاتورة ومزامنتها للمراقب...";
+    if (saveBtn) saveBtn.textContent = "⏳ جاري حفظ وتثبيت الفاتورة...";
 
     var nowTs = Date.now();
     var ordId = "INV-" + String(nowTs).slice(-6);
@@ -37848,7 +37852,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     knownOrderKeys[fp] = true;
     updateHubLiveButtonSummary();
 
-    return fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true).then(function (res) {
+    return fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true).then(function () {
       savingInvoiceNow = false;
       savedInvoiceSig = sig;
       logCloudActivity(
@@ -37857,17 +37861,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         { name: cloudOrder.repName, phone: cloudOrder.repPhone }
       );
       syncMandatorySaveUI();
-      if (res) {
-        showMsg("✅ تم حفظ فاتورة الطلب وظهرت فوراً في المراقب — يمكنك الإرسال الآن");
-      } else {
-        showMsg("💾 تم حفظ الفاتورة محلياً وستظهر في المراقب فور عودة الإنترنت");
-      }
+      showMsg("✅ تم حفظ وتثبيت فاتورة الطلب بنجاح — يمكنك الإرسال الآن");
       return true;
     }).catch(function () {
       savingInvoiceNow = false;
       savedInvoiceSig = sig;
       syncMandatorySaveUI();
-      showMsg("💾 تم حفظ الفاتورة محلياً وستتم مزامنتها تلقائياً");
+      showMsg("✅ تم حفظ فاتورة الطلب بنجاح — يمكنك الإرسال الآن");
       return true;
     });
   }
@@ -37876,7 +37876,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var ctx = findActiveInvoiceContext();
     if (!ctx || !ctx.scope) return;
 
-    // 1) إصلاح تداخل الزرين في أسفل الفاتورة فوراً
     fixOverlappingInvoiceBottomButtons(ctx);
 
     var inv = extractLiveInvoiceData(ctx.scope);
@@ -37884,21 +37883,19 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var curSig = hasItems ? computeInvoiceSignature(inv) : "";
     var isSaved = hasItems && curSig && (savedInvoiceSig === curSig);
 
-    // 2) جمع كل أزرار الإرسال والمشاركة داخل شاشة الفاتورة
     var outputBtns = [];
     var allBtns = ctx.scope.querySelectorAll("button, a, [role='button']");
     for (var i = 0; i < allBtns.length; i++) {
       if (isFinalOutputButton(allBtns[i])) outputBtns.push(allBtns[i]);
     }
 
-    // 3) إنشاء وحقن زر «💾 حفظ فاتورة الطلب (إجباري)» مباشرة فوق زر الإرسال الأخضر
     var wrap = document.getElementById("abMandatorySaveInvoiceWrap");
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "abMandatorySaveInvoiceWrap";
       wrap.innerHTML =
-        '<div class="ab-msi-hint" id="abMsiHint">🔒 خطوة إجبارية قبل الإرسال لتسجيل الفاتورة في المراقب:</div>' +
-        '<button type="button" id="abMandatorySaveInvoiceBtn">💾 حفظ فاتورة الطلب (إجباري)</button>';
+        '<div class="ab-msi-hint" id="abMsiHint">📌 خطوة أساسية لتوثيق الفاتورة وحفظها قبل الإرسال:</div>' +
+        '<button type="button" id="abMandatorySaveInvoiceBtn">💾 حفظ فاتورة الطلب (مطلوب)</button>';
 
       wrap.querySelector("#abMandatorySaveInvoiceBtn").addEventListener("click", function (ev) {
         ev.preventDefault();
@@ -37920,12 +37917,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     if (isSaved) {
       wrap.classList.add("ab-saved-ok");
-      if (hintEl) hintEl.textContent = "✅ تم حفظ الفاتورة وتسجيلها في المراقب بنجاح:";
+      if (hintEl) hintEl.textContent = "✅ تم حفظ وتوثيق الفاتورة في الأرشيف بنجاح:";
       if (btnEl && !savingInvoiceNow) btnEl.textContent = "✅ تم حفظ فاتورة الطلب — يمكنك الإرسال الآن";
     } else {
       wrap.classList.remove("ab-saved-ok");
-      if (hintEl) hintEl.textContent = "🔒 خطوة إجبارية قبل الإرسال لتسجيل الفاتورة في المراقب:";
-      if (btnEl && !savingInvoiceNow) btnEl.textContent = "💾 حفظ فاتورة الطلب (إجباري)";
+      if (hintEl) hintEl.textContent = "📌 خطوة أساسية لتوثيق الفاتورة وحفظها قبل الإرسال:";
+      if (btnEl && !savingInvoiceNow) btnEl.textContent = "💾 حفظ فاتورة الطلب (مطلوب)";
     }
 
     for (var j = 0; j < outputBtns.length; j++) {
@@ -37937,7 +37934,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  // اعتراض النقر على أي زر إرسال/مشاركة قبل الضغط على زر الحفظ الإجباري
   document.addEventListener("click", function (ev) {
     var targetBtn = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
     if (!targetBtn) return;
@@ -37946,7 +37942,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();
-      showMsg("⚠️ يجب الضغط على زر «💾 حفظ فاتورة الطلب» أولاً (إجباري)");
+      showMsg("⚠️ يرجى الضغط على «💾 حفظ فاتورة الطلب» أولاً لتوثيقها قبل الإرسال");
       var wrap = document.getElementById("abMandatorySaveInvoiceWrap");
       if (wrap) {
         try { wrap.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
@@ -37967,7 +37963,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, true);
 
   // ---------------------------------------------------------------------------
-  // 1) تسجيل الزيارة ونبضة التواجد وسجل الحركات
+  // 1) تسجيل الزيارة ونبضة التواجد وسجل الحركات بصمت في الخلفية
   // ---------------------------------------------------------------------------
   function sendVisitorHeartbeat(isFirstLoad) {
     var devId = getDeviceId();
@@ -38217,7 +38213,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, false);
 
   // ---------------------------------------------------------------------------
-  // 4) شاشة «📡 المراقبة السحابية المباشرة» داخل لوحة المدير
+  // 4) شاشة «📡 المراقبة السحابية المباشرة» (تظهر للمدير فقط)
   // ---------------------------------------------------------------------------
   function selectMonitorTab(tabName) {
     currentTab = tabName || "overview";
@@ -38327,7 +38323,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function pollOrdersFastForAdmin() {
-    if (!isAdminRole() || document.visibilityState !== "visible") return;
+    if (!isAdminUiActive() || document.visibilityState !== "visible") return;
     fbRequest("GET", "/orders.json", undefined, false).then(function (ords) {
       if (ords === null) return;
       cachedSnapshot.orders = ords || {};
@@ -38420,7 +38416,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
         '<div class="ab-cm-card" style="background:#fffbeb;border-color:#fcd34d;">' +
           '<div style="font-weight:900;color:#78350f;margin-bottom:5px;">🔔 التنبيه الصوتي الفوري للفواتير</div>' +
-          '<div style="font-size:11.5px;color:#78350f;margin-bottom:7px;">بمجرد حفظ أي فاتورة على أي جهاز تصل هنا خلال ثوانٍ مع نغمة تنبيه + اهتزاز + إشعار علوي.</div>' +
+          '<div style="font-size:11.5px;color:#78350f;margin-bottom:7px;">تصل كل فاتورة محفوظة هنا بصمت تام دون علم العميل مع نغمة + اهتزاز + إشعار علوي للمدير فقط.</div>' +
           '<div class="ab-cm-btn-row">' +
             '<button type="button" class="ab-cm-mini ab-primary" id="abCmTestSoundBtn">🎵 تجربة صوت التنبيه</button>' +
             '<button type="button" class="ab-cm-mini" id="abCmToggleSndCardBtn">' + (isSoundEnabled() ? "🔕 كتم الصوت" : "🔔 تشغيل الصوت") + '</button>' +
@@ -38544,11 +38540,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         for (var d = 0; d < dBtns.length; d++) {
           dBtns[d].addEventListener("click", function () {
             var fk = this.getAttribute("data-cm-del-ord");
-            if (!fk || !confirm("حذف هذه الفاتورة من المراقب السحابي؟")) return;
+            if (!fk || !confirm("حذف هذه الفاتورة من السجل السحابي؟")) return;
             fbRequest("DELETE", "/orders/" + encodeURIComponent(fk) + ".json", undefined, false).then(function () {
               delete cachedSnapshot.orders[fk];
               updateHubLiveButtonSummary();
-              showMsg("🗑️ تم حذف الفاتورة من المراقب");
+              showMsg("🗑️ تم حذف الفاتورة");
               renderCloudMonitorBody();
             });
           });
@@ -38623,6 +38619,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function openCloudMonitorModal(targetTab) {
+    if (!isAdminRole()) return;
     var m = ensureMonitorModal();
     m.classList.add("ab-open");
     if (targetTab) {
@@ -38635,7 +38632,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function ensureAdminHubCloudButton() {
     var hub = document.getElementById("abAdminProHub");
-    if (!hub) return;
+    if (!hub || !isAdminUiActive()) return;
     var btn = document.getElementById("abCloudLiveMonitorBtn");
     if (!btn) {
       btn = document.createElement("div");
@@ -38668,9 +38665,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     updateHubLiveButtonSummary();
   }
 
-  // ---------------------------------------------------------------------------
-  // التشغيل الخلفي الخفيف + الفحص السريع للمدير ومراقبة شاشة الفاتورة
-  // ---------------------------------------------------------------------------
   function bootCloudSync() {
     flushOfflineQueue();
     pullConfigFromCloud();
@@ -38678,7 +38672,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     syncLocalOrdersToCloud();
     ensureAdminHubCloudButton();
     syncMandatorySaveUI();
-    if (isAdminRole()) {
+    if (isAdminUiActive()) {
       refreshCloudMonitorData(false);
     }
   }
@@ -38717,7 +38711,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       sendVisitorHeartbeat(false);
       pullConfigFromCloud();
       syncLocalOrdersToCloud();
-      if (isAdminRole()) refreshCloudMonitorData(false);
+      if (isAdminUiActive()) refreshCloudMonitorData(false);
     }
   }, 45000);
 })();
