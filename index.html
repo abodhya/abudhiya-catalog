@@ -446,6 +446,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33008,9 +33010,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_VIP_POLISH_END -->
 
+
 <!-- ABUDHIYA_DEV_STAMP_LUXURY_START -->
 <style id="abDevLuxuryStyle">
-  /* إخفاء البطاقة القديمة بصرياً مع بقائها سليمة في الـ DOM لمنع التكرار أو المساس بأي كود */
+  /* إخفاء البطاقة القديمة بصرياً مع بقائها سليمة في الـ DOM */
   [data-ab-dev-old-hidden="1"] {
     display: none !important;
     visibility: hidden !important;
@@ -33022,71 +33025,66 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     overflow: hidden !important;
   }
 
-  .ab-dev-lux-wrap {
+  /* شريط توقيع نحيف بصف واحد بطابع الأنظمة العالمية */
+  .ab-dev-slim-bar {
     position: relative !important;
     width: calc(100% - 16px) !important;
     max-width: 460px !important;
-    margin: 14px auto 18px !important;
-    padding: 13px 14px 12px !important;
-    border-radius: 20px !important;
-    background: linear-gradient(135deg, rgba(3, 44, 34, 0.96) 0%, rgba(6, 78, 59, 0.93) 48%, rgba(2, 31, 24, 0.98) 100%) !important;
-    backdrop-filter: blur(14px) saturate(135%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
-    border: 1.5px solid rgba(251, 191, 36, 0.48) !important;
-    box-shadow: 0 14px 30px -10px rgba(2, 44, 34, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(251, 191, 36, 0.18) !important;
+    margin: 12px auto 14px !important;
+    padding: 7px 10px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, rgba(4, 38, 30, 0.95) 0%, rgba(7, 54, 43, 0.93) 52%, rgba(3, 24, 19, 0.97) 100%) !important;
+    backdrop-filter: blur(12px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(130%) !important;
+    border: 1px solid rgba(251, 191, 36, 0.34) !important;
+    box-shadow: 0 6px 18px -8px rgba(2, 44, 34, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
     direction: rtl !important;
     font-family: Tahoma, Arial, sans-serif !important;
-    text-align: right !important;
   }
 
-  /* طبقة إضاءة زجاجية علوية ناعمة */
-  .ab-dev-lux-wrap::before {
-    content: "" !important;
-    position: absolute !important;
-    top: -42% !important;
-    right: -12% !important;
-    width: 65% !important;
-    height: 110% !important;
-    background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.18) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 72%) !important;
-    pointer-events: none !important;
+  /* لمعة ضوئية رقيقة وعابرة */
+  @keyframes abDevSlimSweep {
+    0% { transform: translateX(150%) skewX(-24deg); opacity: 0; }
+    10% { opacity: 0.3; }
+    22% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+    100% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
   }
-
-  /* لمعة ذهبية خفيفة تعبر البطاقة بهدوء */
-  @keyframes abDevLuxShimmer {
-    0% { transform: translateX(140%) skewX(-22deg); opacity: 0; }
-    12% { opacity: 0.45; }
-    26% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
-    100% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
-  }
-  .ab-dev-lux-wrap::after {
+  .ab-dev-slim-bar::after {
     content: "" !important;
     position: absolute !important;
     top: 0 !important;
     bottom: 0 !important;
     left: 0 !important;
-    width: 38% !important;
-    background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.22), transparent) !important;
-    animation: abDevLuxShimmer 6.5s ease-in-out infinite !important;
+    width: 30% !important;
+    background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.2), transparent) !important;
+    animation: abDevSlimSweep 7.5s ease-in-out infinite !important;
     pointer-events: none !important;
   }
 
-  .ab-dev-lux-top {
+  .ab-dev-slim-brand {
     position: relative !important;
     z-index: 1 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 11px !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
   }
 
-  .ab-dev-lux-logo-ring {
-    width: 52px !important;
-    height: 52px !important;
+  .ab-dev-slim-logo {
+    width: 31px !important;
+    height: 31px !important;
     border-radius: 50% !important;
-    padding: 2.5px !important;
-    background: linear-gradient(135deg, #fef08a 0%, #f59e0b 52%, #b45309 100%) !important;
-    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16), 0 6px 14px rgba(0, 0, 0, 0.32) !important;
+    padding: 1.5px !important;
+    background: linear-gradient(135deg, #fef08a 0%, #f59e0b 60%, #b45309 100%) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
     flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
@@ -33094,18 +33092,18 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-sizing: border-box !important;
   }
 
-  .ab-dev-lux-logo-inner {
+  .ab-dev-slim-logo-in {
     width: 100% !important;
     height: 100% !important;
     border-radius: 50% !important;
     overflow: hidden !important;
-    background: radial-gradient(circle at 35% 30%, #1c1917 0%, #09090b 100%) !important;
+    background: #0c0a09 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
   }
 
-  .ab-dev-lux-logo-inner img {
+  .ab-dev-slim-logo-in img {
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
@@ -33113,125 +33111,121 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     border-radius: 50% !important;
   }
 
-  .ab-dev-lux-monogram {
+  .ab-dev-slim-mono {
     color: #fde68a !important;
-    font-size: 13px !important;
+    font-size: 9px !important;
     font-weight: 900 !important;
+    line-height: 1 !important;
+  }
+
+  .ab-dev-slim-txt {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    text-align: right !important;
+  }
+
+  .ab-dev-slim-title {
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     letter-spacing: 0 !important;
   }
 
-  .ab-dev-lux-info {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }
-
-  .ab-dev-lux-kicker {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 2px 8px !important;
-    border-radius: 999px !important;
-    background: rgba(251, 191, 36, 0.14) !important;
-    border: 1px solid rgba(251, 191, 36, 0.34) !important;
-    color: #fde68a !important;
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    margin-bottom: 4px !important;
-    line-height: 1.3 !important;
-  }
-
-  .ab-dev-lux-title {
-    margin: 0 !important;
-    font-size: 16.5px !important;
-    font-weight: 900 !important;
-    line-height: 1.3 !important;
-    color: #fef08a !important;
-    background: linear-gradient(180deg, #fffbeb 0%, #fde68a 58%, #f59e0b 100%) !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-    text-shadow: none !important;
-  }
-
-  .ab-dev-lux-sub {
-    margin: 2px 0 0 !important;
-    font-size: 11.5px !important;
+  .ab-dev-slim-sub {
+    font-size: 9.5px !important;
     font-weight: 600 !important;
-    color: rgba(226, 252, 239, 0.84) !important;
-    line-height: 1.35 !important;
+    line-height: 1.2 !important;
+    color: rgba(167, 243, 208, 0.78) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin-top: 1px !important;
   }
 
-  .ab-dev-lux-divider {
+  .ab-dev-slim-actions {
     position: relative !important;
     z-index: 1 !important;
-    height: 1px !important;
-    margin: 10px 0 !important;
-    background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.42) 50%, transparent 100%) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
   }
 
-  .ab-dev-lux-actions {
-    position: relative !important;
-    z-index: 1 !important;
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-  }
-
-  a.ab-dev-lux-btn,
-  a.ab-dev-lux-btn:link,
-  a.ab-dev-lux-btn:visited {
+  a.ab-dev-slim-call,
+  a.ab-dev-slim-call:link,
+  a.ab-dev-slim-call:visited {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
-    min-height: 38px !important;
-    padding: 7px 10px !important;
-    border-radius: 12px !important;
-    font-size: 13px !important;
+    gap: 5px !important;
+    height: 29px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    background: rgba(251, 191, 36, 0.14) !important;
+    border: 1px solid rgba(251, 191, 36, 0.38) !important;
+    color: #fde68a !important;
+    -webkit-text-fill-color: #fde68a !important;
+    font-size: 11.5px !important;
     font-weight: 800 !important;
+    font-variant-numeric: tabular-nums !important;
     text-decoration: none !important;
     white-space: nowrap !important;
+    direction: ltr !important;
     box-sizing: border-box !important;
-    transition: transform 0.14s ease, filter 0.14s ease !important;
+    transition: transform 0.12s ease, background 0.12s ease !important;
+  }
+  a.ab-dev-slim-call:active {
+    transform: scale(0.95) !important;
+    background: rgba(251, 191, 36, 0.24) !important;
   }
 
-  a.ab-dev-lux-btn:active {
-    transform: scale(0.97) !important;
-    filter: brightness(0.96) !important;
-  }
-
-  a.ab-dev-lux-btn-wa,
-  a.ab-dev-lux-btn-wa:link,
-  a.ab-dev-lux-btn-wa:visited {
-    background: linear-gradient(135deg, rgba(22, 163, 74, 0.94) 0%, rgba(21, 128, 61, 0.96) 100%) !important;
+  a.ab-dev-slim-wa,
+  a.ab-dev-slim-wa:link,
+  a.ab-dev-slim-wa:visited {
+    width: 29px !important;
+    height: 29px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
+    border: 1px solid rgba(134, 239, 172, 0.55) !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-    border: 1px solid rgba(134, 239, 172, 0.5) !important;
-    box-shadow: 0 5px 14px -4px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 3px 10px -2px rgba(22, 163, 74, 0.5) !important;
+    text-decoration: none !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    transition: transform 0.12s ease !important;
+  }
+  a.ab-dev-slim-wa:active {
+    transform: scale(0.93) !important;
   }
 
-  a.ab-dev-lux-btn-call,
-  a.ab-dev-lux-btn-call:link,
-  a.ab-dev-lux-btn-call:visited {
-    background: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #d97706 100%) !important;
-    color: #1c1917 !important;
-    -webkit-text-fill-color: #1c1917 !important;
-    border: 1px solid rgba(254, 243, 199, 0.7) !important;
-    box-shadow: 0 5px 14px -4px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-    direction: ltr !important;
+  .ab-dev-slim-call svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0 !important;
+    display: block !important;
   }
-
-  .ab-dev-lux-btn svg {
-    width: 16px !important;
-    height: 16px !important;
+  .ab-dev-slim-wa svg {
+    width: 15px !important;
+    height: 15px !important;
     flex-shrink: 0 !important;
     display: block !important;
   }
 </style>
-<script data-ab-dev-luxury="1">
+<script data-ab-dev-luxury="2">
 (function () {
-  if (window.__abDevStampLuxuryV1) return;
-  window.__abDevStampLuxuryV1 = true;
+  if (window.__abDevStampLuxuryV2) return;
+  window.__abDevStampLuxuryV2 = true;
 
   var DEV_PHONE = "771458609";
   var DEV_WA_PHONE = "967771458609";
@@ -33250,8 +33244,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     function addIfValid(el) {
       if (!el || el === document.body || el === document.documentElement) return;
-      if (el.getAttribute("data-ab-dev-luxury-card") === "1") return;
-      if (el.closest && el.closest('[data-ab-dev-luxury-card="1"]')) return;
+      if (el.getAttribute("data-ab-dev-slim-card") === "2") return;
+      if (el.closest && el.closest('[data-ab-dev-slim-card="2"]')) return;
       if (list.indexOf(el) === -1) list.push(el);
     }
 
@@ -33261,8 +33255,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var nodes = document.querySelectorAll("div, section, footer, aside");
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (!el || el.getAttribute("data-ab-dev-luxury-card") === "1") continue;
-      if (el.closest && el.closest('[data-ab-dev-luxury-card="1"]')) continue;
+      if (!el || el.getAttribute("data-ab-dev-slim-card") === "2") continue;
+      if (el.closest && el.closest('[data-ab-dev-slim-card="2"]')) continue;
       var t = norm(el.textContent);
       if (!t || t.length > 160) continue;
       var isDevStamp = (
@@ -33270,11 +33264,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         (t.indexOf("771458609") !== -1 || t.indexOf("تطوير معتمد") !== -1)
       );
       if (!isDevStamp) continue;
-
-      // استبعاد الحاويات الكبرى التي تحتوي على محتوى الصفحة الكامل
       if (el.querySelector("table, #prodGrid, .products-grid, .prod-grid, input")) continue;
 
-      // اختيار العنصر الخارجي للبطاقة نفسها دون تداخل مع أبنائه
       var hasChildMatch = false;
       var kids = el.querySelectorAll("div, section, footer");
       for (var k = 0; k < kids.length; k++) {
@@ -33284,44 +33275,38 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           break;
         }
       }
-      if (!hasChildMatch) {
-        addIfValid(el);
-      }
+      if (!hasChildMatch) addIfValid(el);
     }
     return list;
   }
 
-  function buildLuxuryCard(logoSrc, waHref, telHref) {
-    var card = document.createElement("div");
-    card.className = "ab-dev-lux-wrap";
-    card.setAttribute("data-ab-dev-luxury-card", "1");
+  function buildSlimBar(logoSrc, waHref, telHref) {
+    var bar = document.createElement("div");
+    bar.className = "ab-dev-slim-bar";
+    bar.setAttribute("data-ab-dev-slim-card", "2");
 
-    var logoInnerHtml = logoSrc
+    var logoInner = logoSrc
       ? ('<img src="' + logoSrc.replace(/"/g, "&quot;") + '" alt="أبوضياء">')
-      : '<span class="ab-dev-lux-monogram">أبوضياء</span>';
+      : '<span class="ab-dev-slim-mono">أبوضياء</span>';
 
-    card.innerHTML =
-      '<div class="ab-dev-lux-top">' +
-        '<div class="ab-dev-lux-logo-ring">' +
-          '<div class="ab-dev-lux-logo-inner">' + logoInnerHtml + '</div>' +
-        '</div>' +
-        '<div class="ab-dev-lux-info">' +
-          '<div class="ab-dev-lux-kicker">✦ تطوير معتمد</div>' +
-          '<div class="ab-dev-lux-title">تطوير وبرمجة أبوضياء</div>' +
-          '<div class="ab-dev-lux-sub">تصميم وتطوير الأنظمة والتطبيقات التجارية</div>' +
+    bar.innerHTML =
+      '<div class="ab-dev-slim-brand">' +
+        '<div class="ab-dev-slim-logo"><div class="ab-dev-slim-logo-in">' + logoInner + '</div></div>' +
+        '<div class="ab-dev-slim-txt">' +
+          '<div class="ab-dev-slim-title">تطوير وبرمجة أبوضياء</div>' +
+          '<div class="ab-dev-slim-sub">✦ تطوير معتمد</div>' +
         '</div>' +
       '</div>' +
-      '<div class="ab-dev-lux-divider"></div>' +
-      '<div class="ab-dev-lux-actions">' +
-        '<a class="ab-dev-lux-btn ab-dev-lux-btn-wa" href="' + waHref + '" target="_blank" rel="noopener noreferrer">' +
-          WA_SVG + '<span>تواصل واتساب</span>' +
-        '</a>' +
-        '<a class="ab-dev-lux-btn ab-dev-lux-btn-call" href="' + telHref + '">' +
+      '<div class="ab-dev-slim-actions">' +
+        '<a class="ab-dev-slim-call" href="' + telHref + '" aria-label="اتصال">' +
           PHONE_SVG + '<span>' + DEV_PHONE + '</span>' +
+        '</a>' +
+        '<a class="ab-dev-slim-wa" href="' + waHref + '" target="_blank" rel="noopener noreferrer" aria-label="تواصل واتساب">' +
+          WA_SVG +
         '</a>' +
       '</div>';
 
-    return card;
+    return bar;
   }
 
   function upgradeDevStamps() {
@@ -33332,22 +33317,26 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (!oldEl || !oldEl.parentNode) continue;
 
         var nextEl = oldEl.nextElementSibling;
-        if (oldEl.getAttribute("data-ab-dev-old-hidden") === "1" && nextEl && nextEl.getAttribute("data-ab-dev-luxury-card") === "1") {
+        if (oldEl.getAttribute("data-ab-dev-old-hidden") === "1" && nextEl && nextEl.getAttribute("data-ab-dev-slim-card") === "2") {
           continue;
         }
 
-        // سحب صورة الشعار الدائري الأصلي إن كانت موجودة داخل البطاقة القديمة
+        // إزالة أي نسخة v1 قديمة بجواره إن وجدت
+        if (nextEl && nextEl.getAttribute("data-ab-dev-luxury-card") === "1" && nextEl.parentNode) {
+          nextEl.parentNode.removeChild(nextEl);
+          nextEl = oldEl.nextElementSibling;
+        }
+
         var img = oldEl.querySelector("img");
         var logoSrc = (img && img.getAttribute("src")) ? img.getAttribute("src") : "";
-
         var waHref = "https://wa.me/" + DEV_WA_PHONE + "?text=" + encodeURIComponent(DEV_WA_MSG);
         var telHref = "tel:" + DEV_PHONE;
 
         oldEl.setAttribute("data-ab-dev-old-hidden", "1");
 
-        if (!nextEl || nextEl.getAttribute("data-ab-dev-luxury-card") !== "1") {
-          var luxCard = buildLuxuryCard(logoSrc, waHref, telHref);
-          oldEl.parentNode.insertBefore(luxCard, oldEl.nextSibling);
+        if (!nextEl || nextEl.getAttribute("data-ab-dev-slim-card") !== "2") {
+          var slimBar = buildSlimBar(logoSrc, waHref, telHref);
+          oldEl.parentNode.insertBefore(slimBar, oldEl.nextSibling);
         }
       }
     } catch (e) {}
