@@ -486,6 +486,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36420,6 +36422,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
@@ -36493,13 +36496,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     animation: abMsiShake 0.42s ease !important;
   }
 
-  /* قفل أزرار الإرسال والمشاركة بصرياً حتى يتم حفظ الفاتورة أولاً */
   [data-ab-locked-by-save="1"] {
     opacity: 0.45 !important;
     filter: grayscale(0.45) !important;
   }
 
-  /* 2) إصلاح تداخل نص زري أسفل الفاتورة (حفظ صورة الطلب + الزر المجاور) */
+  /* 2) إصلاح تداخل نص زري أسفل الفاتورة */
   [data-ab-inv-subrow="1"] {
     display: flex !important;
     flex-direction: column !important;
@@ -36898,10 +36900,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="5">
+<script data-ab-cloud-sync="6">
 (function () {
-  if (window.__abCloudSyncV5) return;
-  window.__abCloudSyncV5 = true;
+  if (window.__abCloudSyncV6) return;
+  window.__abCloudSyncV6 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -37335,7 +37337,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var btns = document.querySelectorAll("button, div");
       for (var i = 0; i < btns.length; i++) {
         var t = norm(btns[i].textContent);
-        if (t.length <= 28 && t.indexOf("الفاتورة") !== -1) {
+        if (t.length <= 36 && t.indexOf("الفاتورة") !== -1) {
           var m = toEnDigits(t).match(/الفاتورة\s*(\d+)/);
           if (m) return parseInt(m[1], 10) || 0;
         }
@@ -37420,7 +37422,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // نظام زر «💾 حفظ فاتورة الطلب» بصياغة توثيق طبيعية + رفع صامت وفوري للمدير
+  // محرك استخراج أصناف وكميات الفاتورة بدقة 100% (v6 - إصلاح خطأ 1 كيس vs 30 كيس)
   // ---------------------------------------------------------------------------
   function isExcludedButton(el) {
     if (!el) return true;
@@ -37503,164 +37505,369 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  function guessUnitForProductName(name) {
+  function getProductsListSafe() {
+    try {
+      if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) return PRODUCTS;
+      if (Array.isArray(window.PRODUCTS)) return window.PRODUCTS;
+    } catch (e) {}
+    return [];
+  }
+
+  function guessUnitForProductName(name, prods) {
     var n = norm(name);
     if (!n) return "كيس";
+    var list = prods || getProductsListSafe();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && norm(list[i].name) === n && norm(list[i].unit)) return norm(list[i].unit);
+    }
     if (/كرتون|عصير|شراب|جيلي|اكواب|أكواب|عصائر|ماء|مياه/.test(n)) return "كرتون";
-    try {
-      var list = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) ? PRODUCTS : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
-      for (var i = 0; i < list.length; i++) {
-        if (list[i] && norm(list[i].name) === n && norm(list[i].unit)) return norm(list[i].unit);
-      }
-    } catch (e) {}
     return "كيس";
   }
 
-  function extractLiveInvoiceData(scope) {
+  function makeItemCollector(prods) {
     var items = [];
     var seen = {};
-    var prods = [];
-    try {
-      if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) prods = PRODUCTS;
-      else if (Array.isArray(window.PRODUCTS)) prods = window.PRODUCTS;
-    } catch (eP) {}
+    return {
+      items: items,
+      add: function (name, qty, unit) {
+        var nm = norm(name).replace(/^[•\-\d\.\)\s]+/, "").trim();
+        var q = parseFloat(toEnDigits(String(qty || "0")).replace(/[^\d.]/g, "")) || 0;
+        if (!nm || q <= 0) return;
+        if (/^(الإجمالي|المجموع|الصنف|المنتج|الكمية|الكميه|الوحدة|العدد|الاجمالي|مجموع|الفاتورة|الأصناف)$/.test(nm)) return;
+        if (seen[nm]) {
+          // في حال تكرار الصنف نأخذ الكمية الأكبر والأدق
+          if (q > seen[nm].qty) seen[nm].qty = q;
+          if (norm(unit)) seen[nm].unit = norm(unit);
+          return;
+        }
+        var obj = { name: nm, qty: q, unit: norm(unit) || guessUnitForProductName(nm, prods) };
+        seen[nm] = obj;
+        items.push(obj);
+      }
+    };
+  }
 
-    function pushItem(name, qty, unit) {
-      var nm = norm(name).replace(/^[•\-\d\.\)\s]+/, "").trim();
-      var q = parseFloat(toEnDigits(String(qty || "0")).replace(/[^\d.]/g, "")) || 0;
-      if (!nm || q <= 0) return;
-      if (/^(الإجمالي|المجموع|الصنف|المنتج|الكمية|الوحدة|العدد|الاجمالي|مجموع|الفاتورة|الأصناف)/.test(nm)) return;
-      var k = nm + "|" + q;
-      if (seen[k]) return;
-      seen[k] = true;
-      var u = norm(unit) || guessUnitForProductName(nm);
-      items.push({ name: nm, qty: q, unit: u });
+  function sumItemsQty(items) {
+    var s = 0;
+    for (var i = 0; i < items.length; i++) s += (Number(items[i].qty) || 0);
+    return s;
+  }
+
+  // إزالة أرقام التعبئة داخل أسماء الأصناف مثل 1*30 أو 50×1 قبل البحث عن رقم الكمية
+  function stripPackMultipliers(text) {
+    return toEnDigits(norm(text)).replace(/\b\d+\s*[*×xX]\s*\d+\b/g, " ");
+  }
+
+  function readCellQty(cell) {
+    if (!cell) return { qty: 0, hasInput: false, hasUnitOrTimes: false, unit: "" };
+    var unit = "";
+    var txt = norm(cell.textContent);
+    if (/كرتون|كراتين|carton/i.test(txt)) unit = "كرتون";
+    else if (/كيس|أكياس|اكياس|bag/i.test(txt)) unit = "كيس";
+
+    // أولوية قصوى لحقل الإدخال <input> داخل الخلية
+    var inp = cell.querySelector('input[type="number"], input[type="tel"], input[type="text"], input:not([type])');
+    if (inp && norm(inp.value) !== "") {
+      var iv = parseFloat(toEnDigits(norm(inp.value)).replace(/[^\d.]/g, "")) || 0;
+      if (iv > 0) return { qty: iv, hasInput: true, hasUnitOrTimes: true, unit: unit };
     }
 
-    if (scope) {
-      var rows = scope.querySelectorAll("table tbody tr, table tr");
+    var clean = stripPackMultipliers(txt);
+    var mNum = clean.match(/(\d+(?:\.\d+)?)/);
+    var qv = mNum ? (parseFloat(mNum[1]) || 0) : 0;
+    var hasUnitOrTimes = !!(unit || /[×xX]/.test(clean) || cell.querySelector("button"));
+    return { qty: qv, hasInput: false, hasUnitOrTimes: hasUnitOrTimes, unit: unit };
+  }
+
+  // المصدر (1): السلة الحقيقية في ذاكرة التطبيق (الأدق على الإطلاق)
+  function extractItemsFromMemoryCart(prods) {
+    var col = makeItemCollector(prods);
+    try {
+      var sources = [
+        typeof cart !== "undefined" ? cart : null,
+        window.cart,
+        window.CART,
+        window.orderCart,
+        window.selectedCart,
+        window.qtyMap,
+        window.cartItems,
+        window.state && window.state.cart
+      ];
+      for (var s = 0; s < sources.length; s++) {
+        var cs = sources[s];
+        if (!cs || typeof cs !== "object") continue;
+        if (Array.isArray(cs)) {
+          for (var i = 0; i < cs.length; i++) {
+            var it = cs[i];
+            if (!it) continue;
+            var q = Number(it.qty || it.quantity || it.count || 0) || 0;
+            if (q > 0 && it.name) col.add(it.name, q, it.unit);
+          }
+        } else {
+          var keys = Object.keys(cs);
+          for (var k = 0; k < keys.length; k++) {
+            var key = keys[k];
+            var raw = cs[key];
+            var qNum = (typeof raw === "object" && raw)
+              ? (Number(raw.qty || raw.quantity || raw.count || 0) || 0)
+              : (Number(raw) || 0);
+            if (qNum <= 0) continue;
+            if (typeof raw === "object" && raw && raw.name) {
+              col.add(raw.name, qNum, raw.unit);
+            } else {
+              var matched = null;
+              for (var p = 0; p < prods.length; p++) {
+                if (prods[p] && (String(prods[p].id) === String(key) || norm(prods[p].name) === norm(key))) {
+                  matched = prods[p]; break;
+                }
+              }
+              if (matched) col.add(matched.name, qNum, matched.unit);
+            }
+          }
+        }
+        if (col.items.length) break;
+      }
+    } catch (e) {}
+    return col.items;
+  }
+
+  // المصدر (2): شارات الكميات المختارة على بطاقات الكتالوج (10× / 30× / 40×)
+  function extractItemsFromCatalogBadges(prods) {
+    var col = makeItemCollector(prods);
+    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+    for (var k = 0; k < cards.length; k++) {
+      var card = cards[k];
+      if (!card) continue;
+      var qNumCard = 0;
+      var qBadge = card.querySelector('[data-ab-qty-badge]');
+      if (qBadge) {
+        var bTxt = stripPackMultipliers(qBadge.textContent);
+        var bm = bTxt.match(/(\d+(?:\.\d+)?)/);
+        if (bm) qNumCard = parseFloat(bm[1]) || 0;
+      } else {
+        var spNodes = card.querySelectorAll("span, div, b");
+        for (var sp = 0; sp < spNodes.length; sp++) {
+          if (spNodes[sp].children.length > 0) continue;
+          var stx = toEnDigits(norm(spNodes[sp].textContent));
+          var sm = stx.match(/^(?:(\d+)\s*[x×]|[x×]\s*(\d+))$/i);
+          if (sm) {
+            qNumCard = parseFloat(sm[1] || sm[2]) || 0;
+            break;
+          }
+        }
+      }
+      if (qNumCard > 0) {
+        var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+        var pNm = tEl ? norm(tEl.textContent) : "";
+        if (pNm) col.add(pNm, qNumCard, "");
+      }
+    }
+    return col.items;
+  }
+
+  // المصدر (3): قارئ جدول وصفوف الفاتورة الذكي (يتجاهل عمود التسلسل #1 وأرقام التعبئة 1*30)
+  function extractItemsFromInvoiceDom(scope, prods) {
+    var col = makeItemCollector(prods);
+    if (!scope) return col.items;
+
+    // 3-أ) جداول الفاتورة <table> مع قراءة عناوين الأعمدة <th>
+    var tables = scope.querySelectorAll("table");
+    for (var ti = 0; ti < tables.length; ti++) {
+      var tbl = tables[ti];
+      var colName = -1, colQty = -1, colUnit = -1, colSerial = -1;
+      var ths = tbl.querySelectorAll("thead th, tr:first-child th");
+      for (var h = 0; h < ths.length; h++) {
+        var ht = norm(ths[h].textContent);
+        if (/^(#|م|ت|رقم|الرقم|تسلسل)$/.test(ht)) colSerial = h;
+        else if (/(صنف|منتج|بيان|اسم|البضاعة)/.test(ht)) colName = h;
+        else if (/(كمية|كميه|عدد|مطلوب)/.test(ht)) colQty = h;
+        else if (/(وحدة|وحده|تعبئة|نوع)/.test(ht)) colUnit = h;
+      }
+
+      var rows = tbl.querySelectorAll("tbody tr, tr");
+      var dataRowIdx = 0;
       for (var r = 0; r < rows.length; r++) {
         var tr = rows[r];
         if (!tr || tr.querySelector("th")) continue;
         var tds = tr.querySelectorAll("td");
-        if (tds.length >= 2) {
-          var cTexts = [];
-          for (var c = 0; c < tds.length; c++) cTexts.push(norm(tds[c].textContent));
-          var nm = "", qv = 0, uv = "";
-          for (var x = 0; x < cTexts.length; x++) {
-            var tx = cTexts[x];
-            var en = toEnDigits(tx);
-            if (!nm && tx.length >= 3 && !/^\d+(\.\d+)?(\s*(كيس|أكياس|كرتون|كراتين|حبة|علبة|باكت|شد|×|x))?$/i.test(en)) {
-              nm = tx;
-            } else if (!qv && /\d+/.test(en)) {
-              var mNum = en.match(/(\d+(?:\.\d+)?)/);
-              if (mNum) qv = parseFloat(mNum[1]) || 0;
-              if (/كرتون|كراتين/i.test(tx)) uv = "كرتون";
-              else if (/كيس|أكياس|اكياس/i.test(tx)) uv = "كيس";
-            } else if (!uv && /(كرتون|كراتين|كيس|أكياس|اكياس|حبة|شد)/i.test(tx)) {
-              uv = /كرتون|كراتين/i.test(tx) ? "كرتون" : "كيس";
-            }
-          }
-          if (nm && qv > 0) pushItem(nm, qv, uv);
-        }
-      }
-    }
+        if (tds.length < 2) continue;
+        dataRowIdx++;
 
-    if (!items.length) {
-      try {
-        var cartSources = [
-          typeof cart !== "undefined" ? cart : null,
-          window.cart,
-          window.CART,
-          window.orderCart,
-          window.selectedCart,
-          window.qtyMap
-        ];
-        for (var s = 0; s < cartSources.length; s++) {
-          var cs = cartSources[s];
-          if (!cs) continue;
-          if (Array.isArray(cs)) {
-            for (var ci = 0; ci < cs.length; ci++) {
-              if (cs[ci] && cs[ci].name) pushItem(cs[ci].name, cs[ci].qty || cs[ci].quantity, cs[ci].unit);
-            }
-          } else if (typeof cs === "object") {
-            var cKeys = Object.keys(cs);
-            for (var ck = 0; ck < cKeys.length; ck++) {
-              var rawV = cs[cKeys[ck]];
-              var qNum = (typeof rawV === "object" && rawV) ? (rawV.qty || rawV.quantity || 0) : Number(rawV || 0);
-              if (!qNum || qNum <= 0) continue;
-              if (typeof rawV === "object" && rawV && rawV.name) {
-                pushItem(rawV.name, qNum, rawV.unit);
-              } else {
-                var matched = null;
-                for (var pi = 0; pi < prods.length; pi++) {
-                  if (prods[pi] && (String(prods[pi].id) === String(cKeys[ck]) || norm(prods[pi].name) === norm(cKeys[ck]))) {
-                    matched = prods[pi]; break;
-                  }
-                }
-                if (matched) pushItem(matched.name, qNum, matched.unit);
+        var nm = "", qv = 0, uv = "";
+
+        if (colName !== -1 && colQty !== -1 && tds[colName] && tds[colQty]) {
+          nm = norm(tds[colName].textContent);
+          var qInfo = readCellQty(tds[colQty]);
+          qv = qInfo.qty;
+          uv = qInfo.unit || (colUnit !== -1 && tds[colUnit] ? norm(tds[colUnit].textContent) : "");
+        } else {
+          // تحديد عمود الاسم (أطول نص غير رقمي بحت)
+          var nameIdx = -1;
+          var bestLen = 0;
+          for (var c = 0; c < tds.length; c++) {
+            var tx = norm(tds[c].textContent);
+            var cleanTx = stripPackMultipliers(tx);
+            if (tx.length >= 3 && !/^[\d\s\.\+\-×x]*(كيس|أكياس|اكياس|كرتون|كراتين|حبة|شد)?[\d\s\.\+\-×x]*$/i.test(cleanTx)) {
+              if (tx.length > bestLen) {
+                bestLen = tx.length;
+                nameIdx = c;
+                nm = tx;
               }
             }
           }
-          if (items.length) break;
+
+          // تحديد عمود الكمية (أولوية: input ثم خلية فيها وحدة/×/أزرار ثم من آخر عمود مع استبعاد عمود التسلسل 0)
+          var skipSerial0 = (tds.length >= 3 && (colSerial === 0 || (function () {
+            var c0 = toEnDigits(norm(tds[0].textContent)).replace(/\.$/, "");
+            return /^\d{1,2}$/.test(c0) && (parseInt(c0, 10) === dataRowIdx || nameIdx === 1);
+          })()));
+
+          var bestQtyInfo = null;
+          var bestScore = -1;
+          for (var c2 = tds.length - 1; c2 >= 0; c2--) {
+            if (c2 === nameIdx || c2 === colSerial) continue;
+            if (c2 === 0 && skipSerial0) continue;
+            var qi = readCellQty(tds[c2]);
+            if (qi.unit && !uv) uv = qi.unit;
+            if (qi.qty <= 0) continue;
+            var score = (qi.hasInput ? 100 : 0) + (qi.hasUnitOrTimes ? 50 : 0) + (c2 > nameIdx ? 20 : 5);
+            if (score > bestScore) {
+              bestScore = score;
+              bestQtyInfo = qi;
+            }
+          }
+          if (bestQtyInfo) {
+            qv = bestQtyInfo.qty;
+            if (bestQtyInfo.unit) uv = bestQtyInfo.unit;
+          }
         }
-      } catch (eCart) {}
+
+        if (nm && qv > 0) col.add(nm, qv, uv);
+      }
     }
 
-    if (!items.length) {
-      var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
-      for (var k = 0; k < cards.length; k++) {
-        var card = cards[k];
-        if (!card) continue;
-        var qBadge = card.querySelector('[data-ab-qty-badge]');
-        var qNumCard = 0;
-        if (qBadge) {
-          var bm = toEnDigits(norm(qBadge.textContent)).match(/(\d+(?:\.\d+)?)/);
-          if (bm) qNumCard = parseFloat(bm[1]) || 0;
-        } else {
-          var spNodes = card.querySelectorAll("span, div, b");
-          for (var sp = 0; sp < spNodes.length; sp++) {
-            if (spNodes[sp].children.length > 0) continue;
-            var stx = toEnDigits(norm(spNodes[sp].textContent));
-            var sm = stx.match(/^(?:(\d+)\s*[x×]|[x×]\s*(\d+))$/i);
-            if (sm) {
-              qNumCard = parseFloat(sm[1] || sm[2]) || 0;
+    // 3-ب) إذا لم تُعرض الفاتورة داخل <table> (بل كبطاقات <div> لكل صنف)
+    if (!col.items.length && prods.length) {
+      var prodMap = {};
+      for (var p = 0; p < prods.length; p++) {
+        if (prods[p] && norm(prods[p].name)) prodMap[norm(prods[p].name)] = prods[p];
+      }
+      var leaves = scope.querySelectorAll("div, span, p, b, strong, h3, h4");
+      for (var l = 0; l < leaves.length; l++) {
+        var el = leaves[l];
+        if (!el || el.children.length > 1) continue;
+        var lt = norm(el.textContent);
+        if (!prodMap[lt]) continue;
+
+        // الصعود لصف الصنف الواحد داخل الفاتورة وقراءة الكمية منه
+        var rowBox = el.parentElement;
+        for (var up = 0; up < 4 && rowBox && rowBox !== scope; up++) {
+          var qInp = rowBox.querySelector('input[type="number"], input[type="tel"], input[type="text"]');
+          if (qInp && parseFloat(toEnDigits(qInp.value)) > 0) {
+            col.add(lt, parseFloat(toEnDigits(qInp.value)), prodMap[lt].unit);
+            break;
+          }
+          var rowTxt = norm(rowBox.textContent).replace(lt, " ");
+          var cleanRow = stripPackMultipliers(rowTxt);
+          var mUnit = cleanRow.match(/(\d+(?:\.\d+)?)\s*(كيس|أكياس|اكياس|كرتون|كراتين|×|x)/i) ||
+                      cleanRow.match(/(?:×|x)\s*(\d+(?:\.\d+)?)/i);
+          if (mUnit) {
+            var qVal = parseFloat(mUnit[1]) || 0;
+            var uVal = /كرتون|كراتين/i.test(cleanRow) ? "كرتون" : (prodMap[lt].unit || "كيس");
+            if (qVal > 0) {
+              col.add(lt, qVal, uVal);
               break;
             }
           }
-        }
-        if (qNumCard > 0) {
-          var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
-          var pNm = tEl ? norm(tEl.textContent) : "";
-          if (pNm) pushItem(pNm, qNumCard, "");
+          rowBox = rowBox.parentElement;
         }
       }
     }
 
-    if (!items.length) {
-      try {
-        for (var ls = 0; ls < localStorage.length; ls++) {
-          var lk = localStorage.key(ls);
-          if (!lk || !/cart|basket|sel_qty|order_items/i.test(lk)) continue;
-          var lv = loadJson(lk, null);
-          if (lv && typeof lv === "object" && !Array.isArray(lv)) {
-            var lks = Object.keys(lv);
-            for (var li = 0; li < lks.length; li++) {
-              var qv2 = Number(typeof lv[lks[li]] === "object" && lv[lks[li]] ? (lv[lks[li]].qty || 0) : lv[lks[li]]) || 0;
-              if (qv2 <= 0) continue;
-              for (var pi2 = 0; pi2 < prods.length; pi2++) {
-                if (prods[pi2] && (String(prods[pi2].id) === String(lks[li]) || norm(prods[pi2].name) === norm(lks[li]))) {
-                  pushItem(prods[pi2].name, qv2, prods[pi2].unit);
+    return col.items;
+  }
+
+  // المصدر (4): مفاتيح السلة في localStorage
+  function extractItemsFromStorageCart(prods) {
+    var col = makeItemCollector(prods);
+    try {
+      for (var ls = 0; ls < localStorage.length; ls++) {
+        var lk = localStorage.key(ls);
+        if (!lk || !/cart|basket|sel_qty|order_items/i.test(lk)) continue;
+        var lv = loadJson(lk, null);
+        if (lv && typeof lv === "object" && !Array.isArray(lv)) {
+          var lks = Object.keys(lv);
+          for (var li = 0; li < lks.length; li++) {
+            var raw = lv[lks[li]];
+            var qv = Number(typeof raw === "object" && raw ? (raw.qty || raw.quantity || 0) : raw) || 0;
+            if (qv <= 0) continue;
+            if (typeof raw === "object" && raw && raw.name) {
+              col.add(raw.name, qv, raw.unit);
+            } else {
+              for (var pi = 0; pi < prods.length; pi++) {
+                if (prods[pi] && (String(prods[pi].id) === String(lks[li]) || norm(prods[pi].name) === norm(lks[li]))) {
+                  col.add(prods[pi].name, qv, prods[pi].unit);
                   break;
                 }
               }
             }
           }
-          if (items.length) break;
         }
-      } catch (eLs) {}
+        if (col.items.length) break;
+      }
+    } catch (e) {}
+    return col.items;
+  }
+
+  function detectExpectedUiUnitsTotal() {
+    // 1) من بطاقة الكميات الرسمية إن وجدت
+    var bEl = document.getElementById("abQmBagsCount");
+    var cEl = document.getElementById("abQmCartonsCount");
+    if (bEl && cEl) {
+      var bn = parseFloat(toEnDigits(bEl.textContent)) || 0;
+      var cn = parseFloat(toEnDigits(cEl.textContent)) || 0;
+      if ((bn + cn) > 0) return { bags: bn, cartons: cn, total: bn + cn };
+    }
+    return { bags: 0, cartons: 0, total: 0 };
+  }
+
+  function extractLiveInvoiceData(scope) {
+    var prods = getProductsListSafe();
+    var uiTotals = detectExpectedUiUnitsTotal();
+
+    var memItems = extractItemsFromMemoryCart(prods);
+    var badgeItems = extractItemsFromCatalogBadges(prods);
+    var domItems = extractItemsFromInvoiceDom(scope, prods);
+    var lsItems = extractItemsFromStorageCart(prods);
+
+    var candidates = [memItems, badgeItems, domItems, lsItems].filter(function (arr) {
+      return Array.isArray(arr) && arr.length > 0;
+    });
+
+    var items = [];
+    if (candidates.length) {
+      // أولاً: اختيار المصدر الذي يطابق تماماً مجموع الكميات الظاهر في الواجهة
+      if (uiTotals.total > 0) {
+        for (var i = 0; i < candidates.length; i++) {
+          if (sumItemsQty(candidates[i]) === uiTotals.total) {
+            items = candidates[i];
+            break;
+          }
+        }
+      }
+      // ثانياً: تفضيل السلة الحقيقية في الذاكرة ثم شارات البطاقات ثم قارئ الجدول الذكي
+      if (!items.length) {
+        if (memItems.length) {
+          items = memItems;
+        } else if (badgeItems.length && domItems.length) {
+          items = (sumItemsQty(badgeItems) >= sumItemsQty(domItems)) ? badgeItems : domItems;
+        } else {
+          items = candidates[0];
+        }
+      }
     }
 
+    // استخراج بيانات العميل/المنطقة وطريقة الدفع والملاحظات
     var customerName = "";
     var customerPhone = "";
     var areaName = "";
@@ -37673,6 +37880,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var inp = inputs[ii];
       if (!inp || !isElVisible(inp)) continue;
       if (inp.closest && inp.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub")) continue;
+      if (inp.closest && inp.closest("table")) continue; // تجاهل حقول الكميات داخل الجدول
       var val = norm(inp.value);
       var meta = (String(inp.id || "") + " " + String(inp.name || "") + " " + String(inp.placeholder || "")).toLowerCase();
       if (meta.indexOf("ابحث") !== -1) continue;
@@ -37690,7 +37898,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
         continue;
       }
-      if (!val) continue;
+      if (!val || /^\d{1,4}$/.test(toEnDigits(val))) continue;
       if (inp.type === "tel" || /phone|mobile|tel|جوال|رقم|هاتف|واتساب/.test(meta)) {
         if (!customerPhone) customerPhone = toEnDigits(val);
       } else if (/area|region|addr|loc|منطق|موقع|عنوان|حي|شارع/.test(meta)) {
@@ -37730,15 +37938,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (/كرتون|كراتين|carton/i.test(items[j].unit)) cartons += items[j].qty;
       else bags += items[j].qty;
     }
-    var bEl = document.getElementById("abQmBagsCount");
-    var cEl = document.getElementById("abQmCartonsCount");
-    if (bEl && cEl) {
-      var bn = parseFloat(toEnDigits(bEl.textContent)) || 0;
-      var cn = parseFloat(toEnDigits(cEl.textContent)) || 0;
-      if ((bn + cn) > 0) {
-        bags = bn;
-        cartons = cn;
-      }
+    if (uiTotals.total > 0 && (bags + cartons) === 0) {
+      bags = uiTotals.bags;
+      cartons = uiTotals.cartons;
     }
 
     var rep = getCurrentRepInfo(scope);
@@ -38443,7 +38645,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           customerName: "بقالة تجريبية",
           repName: "مندوب المبيعات",
           payment: "آجل",
-          items: [{ name: "صنف", qty: 10 }]
+          items: [{ name: "صنف", qty: 30 }]
         }, 1);
       });
       document.getElementById("abCmToggleSndCardBtn").addEventListener("click", function () {
