@@ -464,6 +464,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33927,11 +33929,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
 
+
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_START -->
 <style id="abAdminProSuiteStyle">
-  /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير أثناء المعاينة كعميل */
+  /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير عند المعاينة كعميل */
   [data-ab-admin-hide-rep="1"],
-  [data-ab-preview-hide-admin="1"] {
+  [data-ab-preview-hide-admin="1"],
+  [data-ab-prod-hidden-cust="1"] {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
@@ -33942,14 +33946,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     overflow: hidden !important;
   }
 
-  /* 2) مركز قيادة المدير المتقدم (Glassmorphism زمردي وذهبي) */
+  /* في وضع المدير يبقى الصنف المخفي ظاهراً بشكل باهت مع شارة «مخفي» ليسهل إرجاعه */
+  [data-ab-prod-hidden-admin="1"] {
+    opacity: 0.56 !important;
+    filter: grayscale(0.55) !important;
+    outline: 1.5px dashed #64748b !important;
+  }
+
+  /* 2) مركز قيادة المدير المتقدم v2 (Glassmorphism زمردي وذهبي) */
   #abAdminProHub {
     margin: 8px 0 10px !important;
-    padding: 10px 11px 11px !important;
-    border-radius: 16px !important;
-    background: linear-gradient(145deg, rgba(6, 78, 59, 0.96) 0%, rgba(4, 47, 36, 0.98) 100%) !important;
-    border: 1.5px solid rgba(251, 191, 36, 0.45) !important;
-    box-shadow: 0 10px 24px -10px rgba(2, 44, 34, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    padding: 11px 11px 12px !important;
+    border-radius: 17px !important;
+    background: linear-gradient(145deg, rgba(6, 78, 59, 0.97) 0%, rgba(3, 38, 29, 0.99) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.48) !important;
+    box-shadow: 0 12px 26px -10px rgba(2, 44, 34, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     direction: rtl !important;
     text-align: right !important;
     color: #ffffff !important;
@@ -33966,8 +33977,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   #abAdminProHub .ab-ap-title {
-    font-size: 12.5px !important;
-    font-weight: 800 !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
     color: #fde68a !important;
     display: flex !important;
     align-items: center !important;
@@ -33980,16 +33991,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     padding: 2px 8px !important;
     border-radius: 999px !important;
     background: rgba(16, 185, 129, 0.22) !important;
-    border: 1px solid rgba(110, 231, 183, 0.4) !important;
+    border: 1px solid rgba(110, 231, 183, 0.42) !important;
     color: #a7f3d0 !important;
     white-space: nowrap !important;
   }
 
-  /* شريط المؤشرات السريعة */
+  /* 4 بطاقات مؤشرات حية */
   #abAdminProHub .ab-ap-kpis {
     display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 5px !important;
     margin-bottom: 9px !important;
   }
 
@@ -33997,25 +34008,26 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     background: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 11px !important;
-    padding: 6px 5px !important;
+    padding: 6px 3px !important;
     text-align: center !important;
   }
 
   #abAdminProHub .ab-ap-kpi-num {
-    font-size: 15px !important;
+    font-size: 14.5px !important;
     font-weight: 900 !important;
     color: #fef3c7 !important;
     line-height: 1.2 !important;
   }
 
   #abAdminProHub .ab-ap-kpi-lbl {
-    font-size: 10px !important;
+    font-size: 9.5px !important;
     font-weight: 700 !important;
     color: rgba(226, 252, 239, 0.85) !important;
     margin-top: 2px !important;
+    white-space: nowrap !important;
   }
 
-  /* شبكة أزرار الإدارة المتقدمة */
+  /* شبكة أزرار الإدارة المتقدمة (3×3) */
   #abAdminProHub .ab-ap-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
@@ -34043,11 +34055,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   #abAdminProHub .ab-ap-btn:active {
     transform: scale(0.96) !important;
-    background: rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.22) !important;
   }
 
   #abAdminProHub .ab-ap-btn-ic {
-    font-size: 15px !important;
+    font-size: 15.5px !important;
     line-height: 1.1 !important;
   }
 
@@ -34059,8 +34071,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   #abAdminProHub .ab-ap-btn-gold {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.24) 0%, rgba(217, 119, 6, 0.18) 100%) !important;
-    border-color: rgba(251, 191, 36, 0.45) !important;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(217, 119, 6, 0.2) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.55) !important;
     color: #fef3c7 !important;
     -webkit-text-fill-color: #fef3c7 !important;
   }
@@ -34087,23 +34099,48 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-family: Tahoma, Arial, sans-serif !important;
   }
 
-  /* 4) شريط التعميم الترويجي النشط (عند تفعيله من المدير) */
+  /* 4) شريط الإعلان الترويجي النشط (ذهبي / أخضر / أحمر) */
   #abAdminPromoRibbon {
     margin: 6px 0 8px !important;
     padding: 8px 12px !important;
     border-radius: 12px !important;
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
-    border: 1.5px solid #f59e0b !important;
-    color: #78350f !important;
     font-size: 12px !important;
     font-weight: 800 !important;
     text-align: center !important;
     direction: rtl !important;
-    box-shadow: 0 4px 12px -6px rgba(217, 119, 6, 0.35) !important;
     line-height: 1.45 !important;
   }
+  #abAdminPromoRibbon.ab-promo-gold {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border: 1.5px solid #f59e0b !important;
+    color: #78350f !important;
+  }
+  #abAdminPromoRibbon.ab-promo-green {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border: 1.5px solid #10b981 !important;
+    color: #064e3b !important;
+  }
+  #abAdminPromoRibbon.ab-promo-red {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important;
+    border: 1.5px solid #ef4444 !important;
+    color: #991b1b !important;
+  }
 
-  /* 5) شارات توفر الأصناف على كروت الكتالوج */
+  /* ملاحظة المتجر الثابتة أسفل الفاتورة */
+  #abAdminInvoiceNoteBox {
+    margin: 8px 0 !important;
+    padding: 8px 11px !important;
+    border-radius: 11px !important;
+    background: #f0fdf4 !important;
+    border: 1px dashed #34d399 !important;
+    color: #065f46 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    direction: rtl !important;
+  }
+
+  /* 5) شارات الأصناف على الكروت */
   .ab-ap-card-tag {
     position: absolute !important;
     top: 6px !important;
@@ -34120,6 +34157,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   .ab-ap-tag-hot { background: #dc2626 !important; color: #ffffff !important; }
   .ab-ap-tag-new { background: #0284c7 !important; color: #ffffff !important; }
   .ab-ap-tag-out { background: #1e293b !important; color: #fde68a !important; }
+  .ab-ap-tag-hide { background: #475569 !important; color: #ffffff !important; }
   [data-ab-prod-out="1"] img { opacity: 0.45 !important; filter: grayscale(0.75) !important; }
 
   /* 6) نافذة أدوات المدير المنبثقة */
@@ -34127,13 +34165,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     position: fixed !important;
     inset: 0 !important;
     z-index: 99995 !important;
-    background: rgba(2, 24, 18, 0.62) !important;
+    background: rgba(2, 24, 18, 0.66) !important;
     backdrop-filter: blur(5px) !important;
     -webkit-backdrop-filter: blur(5px) !important;
     display: none !important;
     align-items: flex-end !important;
     justify-content: center !important;
-    padding: 10px !important;
+    padding: 8px !important;
     box-sizing: border-box !important;
     direction: rtl !important;
     font-family: Tahoma, Arial, sans-serif !important;
@@ -34143,12 +34181,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
   #abAdminProModal .ab-apm-sheet {
     width: 100% !important;
-    max-width: 480px !important;
-    max-height: 84vh !important;
+    max-width: 500px !important;
+    max-height: 87vh !important;
     background: #ffffff !important;
     border-radius: 20px !important;
     border: 1.5px solid #a7f3d0 !important;
-    box-shadow: 0 20px 45px rgba(2, 44, 34, 0.38) !important;
+    box-shadow: 0 22px 48px rgba(2, 44, 34, 0.42) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
@@ -34177,7 +34215,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     cursor: pointer !important;
   }
   #abAdminProModal .ab-apm-body {
-    padding: 12px 14px 16px !important;
+    padding: 12px 13px 16px !important;
     overflow-y: auto !important;
     color: #0f172a !important;
     font-size: 13px !important;
@@ -34197,7 +34235,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
   .ab-apm-stat-card b {
     display: block !important;
-    font-size: 16px !important;
+    font-size: 15.5px !important;
     color: #064e3b !important;
   }
   .ab-apm-stat-card span {
@@ -34211,7 +34249,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     gap: 8px !important;
     margin-top: 10px !important;
   }
-  .ab-apm-primary, .ab-apm-secondary {
+  .ab-apm-primary, .ab-apm-secondary, .ab-apm-danger {
     border-radius: 11px !important;
     padding: 9px 10px !important;
     font-size: 12.5px !important;
@@ -34221,6 +34259,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     text-decoration: none !important;
     font-family: inherit !important;
     box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
   }
   .ab-apm-primary {
     border: 0 !important;
@@ -34232,22 +34274,48 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     background: #f8fafc !important;
     color: #0f172a !important;
   }
+  .ab-apm-danger {
+    border: 1px solid #fecaca !important;
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+  }
   .ab-apm-input {
     width: 100% !important;
-    padding: 9px 11px !important;
-    border-radius: 11px !important;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
     border: 1.5px solid #cbd5e1 !important;
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-family: inherit !important;
     box-sizing: border-box !important;
-    margin-bottom: 9px !important;
+    margin-bottom: 8px !important;
     direction: rtl !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .ab-apm-input:focus {
+    outline: none !important;
+    border-color: #059669 !important;
+  }
+  .ab-apm-card-box {
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 13px !important;
+    background: #f8fafc !important;
+    padding: 10px !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-apm-card-box.ab-rep-off {
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+  }
+  .ab-apm-card-box.ab-rep-def {
+    border-color: #10b981 !important;
+    background: #f0fdf4 !important;
   }
   .ab-apm-item-row {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
+    gap: 7px !important;
     padding: 8px 9px !important;
     border-radius: 11px !important;
     border: 1px solid #e2e8f0 !important;
@@ -34256,6 +34324,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
   .ab-apm-tag-btns {
     display: flex !important;
+    flex-wrap: wrap !important;
     gap: 4px !important;
     flex-shrink: 0 !important;
   }
@@ -34269,20 +34338,56 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-weight: 800 !important;
     cursor: pointer !important;
     font-family: inherit !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
   }
   .ab-apm-mini-btn.ab-sel {
     background: #064e3b !important;
     color: #fde68a !important;
     border-color: #064e3b !important;
   }
+  .ab-apm-mini-btn.ab-warn {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border-color: #fecaca !important;
+  }
+  .ab-apm-badge-ok {
+    display: inline-block !important;
+    padding: 1px 7px !important;
+    border-radius: 999px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    background: #dcfce7 !important;
+    color: #166534 !important;
+  }
+  .ab-apm-badge-off {
+    display: inline-block !important;
+    padding: 1px 7px !important;
+    border-radius: 999px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+  }
+  .ab-apm-form-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
 </style>
-<script data-ab-admin-pro-suite="1">
+<script data-ab-admin-pro-suite="2">
 (function () {
-  if (window.__abAdminProSuiteV1) return;
-  window.__abAdminProSuiteV1 = true;
+  if (window.__abAdminProSuiteV2) return;
+  window.__abAdminProSuiteV2 = true;
 
   var TAGS_KEY = "ab_admin_prod_tags_v1";
+  var HIDDEN_KEY = "ab_admin_hidden_prods_v1";
   var PROMO_KEY = "ab_admin_promo_banner_v1";
+  var STORE_CFG_KEY = "ab_admin_store_cfg_v1";
+  var REPS_KEY = "ab_imp_reps_list_v3";
+  var LOCKED_REP_KEY = "ab_secret_locked_rep_v2";
   var APP_URL = "https://abudhiya-catalog.vercel.app/";
   var previewAsCustomer = false;
 
@@ -34294,6 +34399,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
       return String(d.charCodeAt(0) - 0x0660);
     });
+  }
+
+  function cleanPhone(s) {
+    return toEnDigits(s).replace(/[^\d+]/g, "");
   }
 
   function escHtml(s) {
@@ -34461,14 +34570,126 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return domList;
   }
 
-  function getRepsList() {
-    var reps = loadJson("ab_imp_reps_list_v3", []);
-    if (!Array.isArray(reps)) reps = [];
-    if (!reps.length) {
-      var locked = loadJson("ab_secret_locked_rep_v2", null);
-      if (locked && (locked.name || locked.phone)) reps = [locked];
+  // ---------------------------------------------------------------------------
+  // محرك قراءة ومزامنة جميع المناديب في النظام (من كل المصادر بدون فقدان أي حقل)
+  // ---------------------------------------------------------------------------
+  function getAllRepsUnified() {
+    var reps = loadJson(REPS_KEY, null);
+    var list = Array.isArray(reps) ? reps.slice() : [];
+    var changed = false;
+
+    function repExists(cand) {
+      var cn = norm(cand && cand.name);
+      var cp = cleanPhone(cand && cand.phone);
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i] || {};
+        if (cp && cleanPhone(r.phone) === cp) return true;
+        if (cn && norm(r.name) === cn) return true;
+      }
+      return false;
     }
-    return reps;
+
+    function absorbRep(cand) {
+      if (!cand || typeof cand !== "object") return;
+      var nm = norm(cand.name || cand.fullName || cand.title);
+      var ph = cleanPhone(cand.phone || cand.mobile || cand.wa);
+      if (!nm && !ph) return;
+      if (!repExists({ name: nm, phone: ph })) {
+        var copy = {};
+        var ks = Object.keys(cand);
+        for (var k = 0; k < ks.length; k++) copy[ks[k]] = cand[ks[k]];
+        copy.id = copy.id || ("rep_" + Date.now() + "_" + Math.floor(Math.random() * 9999));
+        copy.name = nm || ("مندوب " + (list.length + 1));
+        copy.phone = ph;
+        copy.area = norm(copy.area || copy.region || copy.zone || "");
+        copy.code = norm(copy.code || copy.pin || "");
+        if (copy.active === undefined) copy.active = true;
+        list.push(copy);
+        changed = true;
+      }
+    }
+
+    // 1) المندوب المثبّت حالياً
+    var locked = loadJson(LOCKED_REP_KEY, null);
+    if (locked && (locked.name || locked.phone)) absorbRep(locked);
+
+    // 2) أي مصفوفات مناديب معرفة في الذاكرة (REPS / SALES_REPS)
+    var globalSources = [
+      typeof REPS !== "undefined" ? REPS : null,
+      window.REPS,
+      window.SALES_REPS,
+      window.DEFAULT_REPS
+    ];
+    for (var g = 0; g < globalSources.length; g++) {
+      if (Array.isArray(globalSources[g])) {
+        for (var j = 0; j < globalSources[g].length; j++) absorbRep(globalSources[g][j]);
+      }
+    }
+
+    // 3) فحص أي مفاتيح أخرى في localStorage تحفظ قوائم مناديب
+    try {
+      for (var s = 0; s < localStorage.length; s++) {
+        var k = localStorage.key(s);
+        if (!k || k === REPS_KEY || k === LOCKED_REP_KEY) continue;
+        if (!/rep/i.test(k)) continue;
+        var v = loadJson(k, null);
+        if (Array.isArray(v)) {
+          for (var vi = 0; vi < v.length; vi++) absorbRep(v[vi]);
+        } else if (v && typeof v === "object" && (v.name || v.phone)) {
+          absorbRep(v);
+        }
+      }
+    } catch (e) {}
+
+    // ضمان وجود حقل active ومعرف لكل مندوب
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i] || typeof list[i] !== "object") continue;
+      if (!list[i].id) { list[i].id = "rep_" + (i + 1) + "_" + Date.now(); changed = true; }
+      if (list[i].active === undefined) { list[i].active = true; changed = true; }
+      if (list[i].area === undefined) { list[i].area = ""; }
+      if (list[i].code === undefined) { list[i].code = ""; }
+    }
+
+    if (changed && list.length) {
+      saveJson(REPS_KEY, list);
+    }
+    return list;
+  }
+
+  function saveAllRepsUnified(list, editedOldRep, editedNewRep) {
+    saveJson(REPS_KEY, list);
+
+    // مزامنة المندوب المثبّت (ab_secret_locked_rep_v2) إذا تم تعديل اسمه أو رقمه
+    try {
+      var locked = loadJson(LOCKED_REP_KEY, null);
+      if (locked && editedOldRep && editedNewRep) {
+        var sameId = locked.id && editedOldRep.id && String(locked.id) === String(editedOldRep.id);
+        var samePhone = cleanPhone(locked.phone) && cleanPhone(locked.phone) === cleanPhone(editedOldRep.phone);
+        var sameName = norm(locked.name) && norm(locked.name) === norm(editedOldRep.name);
+        if (sameId || samePhone || sameName) {
+          locked.name = editedNewRep.name;
+          locked.phone = editedNewRep.phone;
+          locked.area = editedNewRep.area || "";
+          locked.code = editedNewRep.code || "";
+          locked.active = editedNewRep.active !== false;
+          saveJson(LOCKED_REP_KEY, locked);
+        }
+      }
+    } catch (e1) {}
+
+    // تحديث مصفوفة الذاكرة إن وجدت
+    try {
+      if (Array.isArray(window.REPS)) {
+        window.REPS.length = 0;
+        for (var i = 0; i < list.length; i++) window.REPS.push(list[i]);
+      }
+    } catch (e2) {}
+
+    // استدعاء أي دالة تحديث مناديب أصلية إن كانت متاحة
+    try {
+      if (typeof window.renderReps === "function") window.renderReps();
+      if (typeof window.updateRepBanner === "function") window.updateRepBanner();
+    } catch (e3) {}
   }
 
   function getOrdersArchive() {
@@ -34481,24 +34702,65 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return arch;
   }
 
+  function countOrdersForRep(rep, arch) {
+    var rName = norm(rep && rep.name);
+    var rPhone = cleanPhone(rep && rep.phone);
+    var cnt = 0;
+    for (var i = 0; i < arch.length; i++) {
+      var o = arch[i] || {};
+      var on = norm(o.repName || (o.rep && o.rep.name) || "");
+      var op = cleanPhone(o.repPhone || (o.rep && o.rep.phone) || "");
+      if ((rPhone && op && op.indexOf(rPhone) !== -1) || (rName && on && on.indexOf(rName) !== -1)) {
+        cnt++;
+      }
+    }
+    return cnt;
+  }
+
   // ---------------------------------------------------------------------------
-  // 1) تطبيق شارات الأصناف (عرض / جديد / نفذت الكمية) على كروت الكتالوج
+  // 1) تطبيق شارات الأصناف والإخفاء المؤقت على كروت الكتالوج
   // ---------------------------------------------------------------------------
-  function applyProductBadgesToCards() {
+  function applyProductBadgesAndVisibility(adminVisible) {
     var tags = loadJson(TAGS_KEY, {});
+    var hiddenMap = loadJson(HIDDEN_KEY, {});
     var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
-      if (!card || card.offsetWidth > (window.innerWidth || 400) * 0.8) continue;
+      if (!card || card.offsetWidth > (window.innerWidth || 400) * 0.84) continue;
       var txt = norm(card.textContent);
       if (!txt) continue;
 
-      var matchedTag = "";
-      var keys = Object.keys(tags);
-      for (var k = 0; k < keys.length; k++) {
-        if (keys[k] && tags[keys[k]] && txt.indexOf(keys[k]) !== -1) {
-          matchedTag = tags[keys[k]];
+      var isHiddenProd = false;
+      var hKeys = Object.keys(hiddenMap);
+      for (var h = 0; h < hKeys.length; h++) {
+        if (hKeys[h] && hiddenMap[hKeys[h]] && txt.indexOf(hKeys[h]) !== -1) {
+          isHiddenProd = true;
           break;
+        }
+      }
+
+      if (isHiddenProd) {
+        if (adminVisible) {
+          card.removeAttribute("data-ab-prod-hidden-cust");
+          card.setAttribute("data-ab-prod-hidden-admin", "1");
+        } else {
+          card.removeAttribute("data-ab-prod-hidden-admin");
+          card.setAttribute("data-ab-prod-hidden-cust", "1");
+        }
+      } else {
+        card.removeAttribute("data-ab-prod-hidden-cust");
+        card.removeAttribute("data-ab-prod-hidden-admin");
+      }
+
+      var matchedTag = isHiddenProd ? "hide" : "";
+      if (!matchedTag) {
+        var keys = Object.keys(tags);
+        for (var k = 0; k < keys.length; k++) {
+          if (keys[k] && tags[keys[k]] && txt.indexOf(keys[k]) !== -1) {
+            matchedTag = tags[keys[k]];
+            break;
+          }
         }
       }
 
@@ -34509,8 +34771,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         continue;
       }
 
-      var label = matchedTag === "hot" ? "🔥 عرض" : (matchedTag === "new" ? "✨ جديد" : "⛔ غير متوفر");
-      var cls = "ab-ap-card-tag " + (matchedTag === "hot" ? "ab-ap-tag-hot" : (matchedTag === "new" ? "ab-ap-tag-new" : "ab-ap-tag-out"));
+      var label = matchedTag === "hide" ? "🙈 مخفي" : (matchedTag === "hot" ? "🔥 عرض" : (matchedTag === "new" ? "✨ جديد" : "⛔ غير متوفر"));
+      var cls = "ab-ap-card-tag " + (matchedTag === "hide" ? "ab-ap-tag-hide" : (matchedTag === "hot" ? "ab-ap-tag-hot" : (matchedTag === "new" ? "ab-ap-tag-new" : "ab-ap-tag-out")));
 
       if (!oldBadge) {
         oldBadge = document.createElement("span");
@@ -34526,34 +34788,55 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // 2) شريط الإعلان الترويجي النشط (عند تفعيله من المدير)
+  // 2) شريط الإعلان الترويجي + ملاحظة المتجر الثابتة أسفل الفاتورة
   // ---------------------------------------------------------------------------
-  function syncPromoRibbon() {
-    var promo = loadJson(PROMO_KEY, { enabled: false, text: "" });
+  function syncPromoAndStoreCfg() {
+    var promo = loadJson(PROMO_KEY, { enabled: false, text: "", theme: "gold" });
     var ribbon = document.getElementById("abAdminPromoRibbon");
     if (!promo || !promo.enabled || !norm(promo.text)) {
       if (ribbon && ribbon.parentNode) ribbon.parentNode.removeChild(ribbon);
-      return;
-    }
-
-    if (!ribbon) {
-      ribbon = document.createElement("div");
-      ribbon.id = "abAdminPromoRibbon";
-    }
-    var fullTxt = "📢 " + norm(promo.text);
-    if (ribbon.textContent !== fullTxt) ribbon.textContent = fullTxt;
-
-    if (!document.body.contains(ribbon)) {
-      var searchInp = document.querySelector('input[placeholder*="ابحث"]');
-      if (searchInp && searchInp.parentElement && searchInp.parentElement.parentElement) {
-        var host = searchInp.parentElement.parentElement;
-        host.parentNode.insertBefore(ribbon, host);
+    } else {
+      if (!ribbon) {
+        ribbon = document.createElement("div");
+        ribbon.id = "abAdminPromoRibbon";
       }
+      var theme = promo.theme || "gold";
+      ribbon.className = "ab-promo-" + theme;
+      var fullTxt = "📢 " + norm(promo.text);
+      if (ribbon.textContent !== fullTxt) ribbon.textContent = fullTxt;
+
+      if (!document.body.contains(ribbon)) {
+        var searchInp = document.querySelector('input[placeholder*="ابحث"]');
+        if (searchInp && searchInp.parentElement && searchInp.parentElement.parentElement) {
+          var host = searchInp.parentElement.parentElement;
+          host.parentNode.insertBefore(ribbon, host);
+        }
+      }
+    }
+
+    // ملاحظة المتجر الثابتة في الفاتورة
+    var cfg = loadJson(STORE_CFG_KEY, {});
+    var noteTxt = norm(cfg && cfg.invoiceNote);
+    var noteBox = document.getElementById("abAdminInvoiceNoteBox");
+    var qtyCard = document.getElementById("abOfficialQtyMirrorCard");
+
+    if (noteTxt && qtyCard && qtyCard.parentNode) {
+      if (!noteBox) {
+        noteBox = document.createElement("div");
+        noteBox.id = "abAdminInvoiceNoteBox";
+      }
+      var nFull = "📌 " + noteTxt;
+      if (noteBox.textContent !== nFull) noteBox.textContent = nFull;
+      if (qtyCard.nextElementSibling !== noteBox) {
+        qtyCard.parentNode.insertBefore(noteBox, qtyCard.nextSibling);
+      }
+    } else if (noteBox && noteBox.parentNode) {
+      noteBox.parentNode.removeChild(noteBox);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 3) النوافذ الإدارية التفاعلية
+  // 3) النوافذ الإدارية التفاعلية (9 أدوات احترافية)
   // ---------------------------------------------------------------------------
   function ensureModal() {
     var m = document.getElementById("abAdminProModal");
@@ -34588,9 +34871,221 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (m) m.classList.remove("ab-open");
   }
 
-  // (أ) تقارير الطلبات
+  // (1) إدارة جميع المناديب (رؤية الكل + إضافة + تعديل الاسم/الرقم/المنطقة/الكود + إيقاف + حذف)
+  function openRepsManagerTool(editIndex) {
+    var reps = getAllRepsUnified();
+    var arch = getOrdersArchive();
+    var locked = loadJson(LOCKED_REP_KEY, null);
+    var activeCount = reps.filter(function (r) { return r && r.active !== false; }).length;
+
+    var editing = (typeof editIndex === "number" && editIndex >= 0 && reps[editIndex]) ? reps[editIndex] : null;
+    var formTitle = editing ? ("✏️ تعديل بيانات المندوب: " + norm(editing.name)) : "➕ إضافة مندوب جديد";
+
+    var html =
+      '<div class="ab-apm-stat-row">' +
+        '<div class="ab-apm-stat-card"><b>' + reps.length + '</b><span>إجمالي المناديب</span></div>' +
+        '<div class="ab-apm-stat-card"><b>' + activeCount + ' نشط / ' + (reps.length - activeCount) + ' موقوف</b><span>حالة الفريق</span></div>' +
+      '</div>' +
+
+      '<div class="ab-apm-card-box" style="background:#f0fdf4;border-color:#86efac;">' +
+        '<div style="font-weight:900;font-size:12.5px;color:#064e3b;margin-bottom:7px;">' + escHtml(formTitle) + '</div>' +
+        '<div class="ab-apm-form-grid">' +
+          '<input type="text" class="ab-apm-input" id="abRepNameInp" placeholder="اسم المندوب الكامل *" value="' + escHtml(editing ? editing.name : "") + '">' +
+          '<input type="tel" class="ab-apm-input" id="abRepPhoneInp" style="direction:ltr;text-align:right;" placeholder="رقم الجوال (77...)" value="' + escHtml(editing ? editing.phone : "") + '">' +
+        '</div>' +
+        '<div class="ab-apm-form-grid">' +
+          '<input type="text" class="ab-apm-input" id="abRepAreaInp" placeholder="المنطقة / خط السير (اختياري)" value="' + escHtml(editing ? (editing.area || "") : "") + '">' +
+          '<input type="text" class="ab-apm-input" id="abRepCodeInp" style="direction:ltr;text-align:right;" placeholder="كود المندوب (اختياري)" value="' + escHtml(editing ? (editing.code || "") : "") + '">' +
+        '</div>' +
+        '<div class="ab-apm-act-row" style="margin-top:2px;">' +
+          '<button type="button" class="ab-apm-primary" id="abRepSaveBtn">' + (editing ? "💾 حفظ التعديلات" : "➕ إضافة المندوب") + '</button>' +
+          (editing
+            ? '<button type="button" class="ab-apm-secondary" id="abRepCancelEditBtn">إلغاء التعديل</button>'
+            : '<button type="button" class="ab-apm-secondary" id="abRepCopyAllBtn">📋 نسخ قائمة المناديب</button>') +
+        '</div>' +
+      '</div>' +
+
+      '<input type="text" class="ab-apm-input" id="abRepSearchInp" placeholder="🔍 ابحث باسم المندوب أو رقمه أو منطقته...">' +
+      '<div id="abRepsCardsList"></div>';
+
+    openModal("👥 إدارة جميع المناديب (" + reps.length + ")", html);
+
+    function isLockedMatch(r) {
+      if (!locked || !r) return false;
+      if (cleanPhone(locked.phone) && cleanPhone(locked.phone) === cleanPhone(r.phone)) return true;
+      if (norm(locked.name) && norm(locked.name) === norm(r.name)) return true;
+      return false;
+    }
+
+    function renderRepsList(q) {
+      var list = getAllRepsUnified();
+      var qn = norm(q).toLowerCase();
+      var host = document.getElementById("abRepsCardsList");
+      if (!list.length) {
+        host.innerHTML = '<div style="text-align:center;color:#64748b;padding:14px;">لا يوجد مناديب مسجلون حالياً — أضف أول مندوب من النموذج أعلاه</div>';
+        return;
+      }
+
+      var rows = [];
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (!r) continue;
+        var hay = (norm(r.name) + " " + cleanPhone(r.phone) + " " + norm(r.area) + " " + norm(r.code)).toLowerCase();
+        if (qn && hay.indexOf(qn) === -1) continue;
+
+        var isAct = r.active !== false;
+        var isDef = isLockedMatch(r);
+        var ordCnt = countOrdersForRep(r, arch);
+        var waP = formatWaPhone(r.phone);
+
+        rows.push(
+          '<div class="ab-apm-card-box ' + (!isAct ? "ab-rep-off" : (isDef ? "ab-rep-def" : "")) + '">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+              '<div style="min-width:0;flex:1;">' +
+                '<div style="font-weight:900;font-size:13.5px;color:#064e3b;">' + (i + 1) + '. ' + escHtml(norm(r.name)) + '</div>' +
+                '<div style="font-size:11.5px;color:#334155;margin-top:2px;">' +
+                  '📞 <span style="direction:ltr;display:inline-block;">' + escHtml(cleanPhone(r.phone) || "بدون رقم") + '</span>' +
+                  (r.area ? (' &nbsp;•&nbsp; 📍 ' + escHtml(r.area)) : '') +
+                  (r.code ? (' &nbsp;•&nbsp; 🔑 ' + escHtml(r.code)) : '') +
+                '</div>' +
+                '<div style="font-size:10.5px;color:#64748b;margin-top:2px;">🧾 الطلبات المسجلة: <b>' + ordCnt + '</b></div>' +
+              '</div>' +
+              '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">' +
+                '<span class="' + (isAct ? "ab-apm-badge-ok" : "ab-apm-badge-off") + '">' + (isAct ? "● نشط" : "⛔ موقوف") + '</span>' +
+                (isDef ? '<span class="ab-apm-badge-ok" style="background:#fef3c7;color:#92400e;">⭐ افتراضي</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="ab-apm-tag-btns">' +
+              '<button type="button" class="ab-apm-mini-btn ab-sel" data-rep-edit="' + i + '">✏️ تعديل الاسم/البيانات</button>' +
+              '<button type="button" class="ab-apm-mini-btn" data-rep-toggle="' + i + '">' + (isAct ? "⏸️ إيقاف" : "▶️ تفعيل") + '</button>' +
+              (!isDef ? '<button type="button" class="ab-apm-mini-btn" data-rep-def="' + i + '">⭐ تعيين كافتراضي</button>' : '') +
+              (waP ? '<a class="ab-apm-mini-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '">💬 واتساب</a>' : '') +
+              (r.phone ? '<a class="ab-apm-mini-btn" href="tel:' + escHtml(cleanPhone(r.phone)) + '">📞 اتصال</a>' : '') +
+              '<button type="button" class="ab-apm-mini-btn ab-warn" data-rep-del="' + i + '">🗑️ حذف</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      host.innerHTML = rows.length ? rows.join("") : '<div style="text-align:center;color:#64748b;padding:12px;">لا توجد نتائج مطابقة للبحث</div>';
+
+      // أحداث أزرار التحكم لكل مندوب
+      var eBtns = host.querySelectorAll("[data-rep-edit]");
+      for (var a = 0; a < eBtns.length; a++) {
+        eBtns[a].addEventListener("click", function () {
+          openRepsManagerTool(parseInt(this.getAttribute("data-rep-edit"), 10));
+        });
+      }
+
+      var tBtns = host.querySelectorAll("[data-rep-toggle]");
+      for (var b = 0; b < tBtns.length; b++) {
+        tBtns[b].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-rep-toggle"), 10);
+          var curList = getAllRepsUnified();
+          if (!curList[idx]) return;
+          var oldR = JSON.parse(JSON.stringify(curList[idx]));
+          curList[idx].active = (curList[idx].active === false);
+          saveAllRepsUnified(curList, oldR, curList[idx]);
+          showMsg(curList[idx].active ? ("▶️ تم تفعيل المندوب: " + curList[idx].name) : ("⏸️ تم إيقاف المندوب مؤقتاً: " + curList[idx].name));
+          openRepsManagerTool(null);
+        });
+      }
+
+      var dBtns = host.querySelectorAll("[data-rep-def]");
+      for (var c = 0; c < dBtns.length; c++) {
+        dBtns[c].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-rep-def"), 10);
+          var curList = getAllRepsUnified();
+          if (!curList[idx]) return;
+          saveJson(LOCKED_REP_KEY, curList[idx]);
+          saveAllRepsUnified(curList);
+          showMsg("⭐ تم تعيين «" + curList[idx].name + "» كمندوب افتراضي");
+          openRepsManagerTool(null);
+        });
+      }
+
+      var delBtns = host.querySelectorAll("[data-rep-del]");
+      for (var d = 0; d < delBtns.length; d++) {
+        delBtns[d].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-rep-del"), 10);
+          var curList = getAllRepsUnified();
+          if (!curList[idx]) return;
+          if (!confirm("هل أنت متأكد من حذف المندوب «" + curList[idx].name + "»؟")) return;
+          var removed = curList.splice(idx, 1)[0];
+          saveAllRepsUnified(curList);
+          showMsg("🗑️ تم حذف المندوب: " + (removed ? removed.name : ""));
+          openRepsManagerTool(null);
+        });
+      }
+    }
+
+    renderRepsList("");
+
+    document.getElementById("abRepSearchInp").addEventListener("input", function () {
+      renderRepsList(this.value);
+    });
+
+    document.getElementById("abRepSaveBtn").addEventListener("click", function () {
+      var nm = norm(document.getElementById("abRepNameInp").value);
+      var ph = cleanPhone(document.getElementById("abRepPhoneInp").value);
+      var ar = norm(document.getElementById("abRepAreaInp").value);
+      var cd = norm(document.getElementById("abRepCodeInp").value);
+
+      if (!nm) {
+        showMsg("⚠️ أدخل اسم المندوب أولاً");
+        return;
+      }
+
+      var curList = getAllRepsUnified();
+      if (editing && curList[editIndex]) {
+        var oldCopy = JSON.parse(JSON.stringify(curList[editIndex]));
+        curList[editIndex].name = nm;
+        curList[editIndex].phone = ph;
+        curList[editIndex].area = ar;
+        curList[editIndex].code = cd;
+        saveAllRepsUnified(curList, oldCopy, curList[editIndex]);
+        showMsg("✅ تم تحديث بيانات المندوب: " + nm);
+      } else {
+        var newRep = {
+          id: "rep_" + Date.now(),
+          name: nm,
+          phone: ph,
+          area: ar,
+          code: cd,
+          active: true
+        };
+        curList.push(newRep);
+        saveAllRepsUnified(curList);
+        showMsg("✅ تمت إضافة المندوب: " + nm);
+      }
+      syncAdminSuite();
+      openRepsManagerTool(null);
+    });
+
+    var cancelBtn = document.getElementById("abRepCancelEditBtn");
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", function () { openRepsManagerTool(null); });
+    }
+    var copyAllBtn = document.getElementById("abRepCopyAllBtn");
+    if (copyAllBtn) {
+      copyAllBtn.addEventListener("click", function () {
+        var curList = getAllRepsUnified();
+        var txt = "👥 *قائمة مناديب أبوسيف للتجارة العامة (" + curList.length + ")*\n\n" +
+          curList.map(function (r, idx) {
+            return (idx + 1) + ") " + norm(r.name) +
+              (r.phone ? (" — 📞 " + cleanPhone(r.phone)) : "") +
+              (r.area ? (" (" + norm(r.area) + ")") : "") +
+              (r.active === false ? " [موقوف]" : "");
+          }).join("\n");
+        copyText(txt, "✅ تم نسخ قائمة جميع المناديب");
+      });
+    }
+  }
+
+  // (2) تقارير الطلبات وأداء المناديب
   function openReportsTool() {
     var arch = getOrdersArchive();
+    var reps = getAllRepsUnified();
     var totalOrders = arch.length;
     var cashCount = 0, creditCount = 0;
     var totalBags = 0, totalCartons = 0;
@@ -34615,19 +35110,27 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
+    var repPerfHtml = reps.length
+      ? reps.map(function (r) {
+          var c = countOrdersForRep(r, arch);
+          return '<div class="ab-apm-item-row"><span>🚚 ' + escHtml(norm(r.name)) + '</span><b>' + c + ' طلب</b></div>';
+        }).join("")
+      : '<div style="color:#64748b;font-size:12px;">لا يوجد مناديب بعد</div>';
+
     var topProds = Object.keys(prodFreq).sort(function (a, b) { return prodFreq[b] - prodFreq[a]; }).slice(0, 6);
     var topHtml = topProds.length
       ? topProds.map(function (n, idx) {
           return '<div class="ab-apm-item-row"><span><b>' + (idx + 1) + '.</b> ' + escHtml(n) + '</span><b>' + prodFreq[n] + '</b></div>';
         }).join("")
-      : '<div style="text-align:center;color:#64748b;padding:12px;">لا توجد طلبات مسجلة في الأرشيف بعد</div>';
+      : '<div style="text-align:center;color:#64748b;padding:10px;">لا توجد طلبات مسجلة في الأرشيف بعد</div>';
 
     var summaryText =
-      "📊 ملخص طلبات أبوسيف للتجارة العامة\n" +
+      "📊 *تقرير أبوسيف للتجارة العامة*\n" +
       "• إجمالي الطلبات: " + totalOrders + " (آجل: " + creditCount + " | نقد: " + cashCount + ")\n" +
       "• مجموع الأكياس: " + totalBags + " كيس\n" +
       "• مجموع الكراتين: " + totalCartons + " كرتون\n" +
-      (topProds.length ? ("\n⭐ أكثر الأصناف طلباً:\n" + topProds.map(function (n, idx) { return (idx + 1) + ") " + n + " (" + prodFreq[n] + ")"; }).join("\n")) : "");
+      (reps.length ? ("\n🚚 *أداء المناديب:*\n" + reps.map(function (r) { return "• " + norm(r.name) + ": " + countOrdersForRep(r, arch) + " طلب"; }).join("\n")) : "") +
+      (topProds.length ? ("\n\n⭐ *أكثر الأصناف طلباً:*\n" + topProds.map(function (n, idx) { return (idx + 1) + ") " + n + " (" + prodFreq[n] + ")"; }).join("\n")) : "");
 
     var html =
       '<div class="ab-apm-stat-row">' +
@@ -34636,49 +35139,152 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         '<div class="ab-apm-stat-card"><b>' + totalBags + '</b><span>مجموع الأكياس</span></div>' +
         '<div class="ab-apm-stat-card"><b>' + totalCartons + '</b><span>مجموع الكراتين</span></div>' +
       '</div>' +
-      '<div style="font-weight:800;margin:8px 0 6px;color:#064e3b;">⭐ أكثر الأصناف طلباً:</div>' +
-      topHtml +
+      '<div style="font-weight:800;margin:8px 0 5px;color:#064e3b;">🚚 أداء المناديب:</div>' + repPerfHtml +
+      '<div style="font-weight:800;margin:10px 0 5px;color:#064e3b;">⭐ أكثر الأصناف طلباً:</div>' + topHtml +
       '<div class="ab-apm-act-row">' +
         '<button type="button" class="ab-apm-primary" id="abApmCopyRepBtn">📋 نسخ التقرير</button>' +
         '<a class="ab-apm-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(summaryText) + '">💬 إرسال واتساب</a>' +
       '</div>';
 
-    openModal("📊 تقارير الطلبات والملخص", html);
+    openModal("📊 تقارير الطلبات والمناديب", html);
     document.getElementById("abApmCopyRepBtn").addEventListener("click", function () {
-      copyText(summaryText, "✅ تم نسخ ملخص التقرير");
+      copyText(summaryText, "✅ تم نسخ التقرير الكامل");
     });
   }
 
-  // (ب) إدارة توفر الأصناف والشارات
+  // (3) سجل الطلبات الكامل (تصفح + بحث + نسخ + حذف)
+  function openOrdersLogTool() {
+    var arch = getOrdersArchive();
+    var html =
+      '<input type="text" class="ab-apm-input" id="abOrdSearchInp" placeholder="🔍 ابحث برقم الطلب أو اسم العميل أو المندوب...">' +
+      '<div id="abOrdListHost"></div>';
+
+    openModal("📋 سجل الطلبات الكامل (" + arch.length + ")", html);
+
+    function renderOrds(q) {
+      var list = getOrdersArchive();
+      var qn = norm(q).toLowerCase();
+      var host = document.getElementById("abOrdListHost");
+      if (!list.length) {
+        host.innerHTML = '<div style="text-align:center;color:#64748b;padding:14px;">لا توجد طلبات محفوظة في الأرشيف</div>';
+        return;
+      }
+
+      var cards = [];
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i] || {};
+        var oid = norm(o.orderId || o.id || ("#" + (i + 1)));
+        var cust = norm(o.customerName || o.custName || o.shopName || "عميل");
+        var repN = norm(o.repName || (o.rep && o.rep.name) || "");
+        var dt = norm(o.date || o.time || o.createdAt || "");
+        var pay = norm(o.payment || o.payMethod || "آجل");
+        var items = Array.isArray(o.items) ? o.items : [];
+        var hay = (oid + " " + cust + " " + repN + " " + pay).toLowerCase();
+        if (qn && hay.indexOf(qn) === -1) continue;
+
+        var itemsBrief = items.slice(0, 4).map(function (it) {
+          return "• " + escHtml(norm(it.name)) + " × <b>" + escHtml(String(it.qty || it.quantity || 0)) + "</b>";
+        }).join("<br>");
+        if (items.length > 4) itemsBrief += "<br><i>+ " + (items.length - 4) + " أصناف أخرى...</i>";
+
+        cards.push(
+          '<div class="ab-apm-card-box">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+              '<b style="color:#064e3b;font-size:13px;">🧾 ' + escHtml(oid) + ' — ' + escHtml(cust) + '</b>' +
+              '<span class="ab-apm-badge-ok">' + escHtml(pay) + '</span>' +
+            '</div>' +
+            '<div style="font-size:11px;color:#64748b;margin-bottom:5px;">' +
+              (repN ? ('🚚 ' + escHtml(repN) + ' • ') : '') +
+              (dt ? ('🕒 ' + escHtml(dt) + ' • ') : '') +
+              '📦 ' + items.length + ' صنف' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#1e293b;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin-bottom:7px;">' +
+              (itemsBrief || "بدون تفاصيل أصناف") +
+            '</div>' +
+            '<div class="ab-apm-tag-btns">' +
+              '<button type="button" class="ab-apm-mini-btn ab-sel" data-ord-copy="' + i + '">📋 نسخ الطلب</button>' +
+              '<button type="button" class="ab-apm-mini-btn ab-warn" data-ord-del="' + i + '">🗑️ حذف من السجل</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      host.innerHTML = cards.length ? cards.join("") : '<div style="text-align:center;color:#64748b;padding:12px;">لا توجد طلبات مطابقة</div>';
+
+      var cBtns = host.querySelectorAll("[data-ord-copy]");
+      for (var c = 0; c < cBtns.length; c++) {
+        cBtns[c].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-ord-copy"), 10);
+          var o = getOrdersArchive()[idx];
+          if (!o) return;
+          var txt = "🧾 طلب " + norm(o.orderId || o.id || "") + "\n" +
+            "🏪 العميل: " + norm(o.customerName || o.custName || "") + "\n" +
+            "💳 الدفع: " + norm(o.payment || o.payMethod || "آجل") + "\n" +
+            (o.repName ? ("🚚 المندوب: " + norm(o.repName) + "\n") : "") +
+            "\nالأصناف:\n" +
+            (Array.isArray(o.items) ? o.items.map(function (it, k) {
+              return (k + 1) + ") " + norm(it.name) + " — الكمية: " + (it.qty || it.quantity || 0);
+            }).join("\n") : "");
+          copyText(txt, "✅ تم نسخ تفاصيل الطلب");
+        });
+      }
+
+      var dBtns = host.querySelectorAll("[data-ord-del]");
+      for (var d = 0; d < dBtns.length; d++) {
+        dBtns[d].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-ord-del"), 10);
+          if (!confirm("حذف هذا الطلب من السجل؟")) return;
+          var arr = loadJson("ab_orders_archive_v1", []);
+          if (Array.isArray(arr) && arr[idx]) {
+            arr.splice(idx, 1);
+            saveJson("ab_orders_archive_v1", arr);
+            showMsg("🗑️ تم حذف الطلب من السجل");
+            renderOrds(document.getElementById("abOrdSearchInp").value);
+            syncAdminSuite();
+          }
+        });
+      }
+    }
+
+    renderOrds("");
+    document.getElementById("abOrdSearchInp").addEventListener("input", function () {
+      renderOrds(this.value);
+    });
+  }
+
+  // (4) إدارة الأصناف: شارات + إخفاء مؤقت عن العملاء
   function openBadgesTool() {
     var prods = getCatalogProducts();
     var html =
-      '<input type="text" class="ab-apm-input" id="abApmProdSearch" placeholder="🔍 ابحث باسم الصنف لوضع شارة (عرض / جديد / نفذت)...">' +
+      '<input type="text" class="ab-apm-input" id="abApmProdSearch" placeholder="🔍 ابحث باسم الصنف (شارة عرض / جديد / نفذت / إخفاء)...">' +
       '<div id="abApmProdList"></div>' +
       '<div class="ab-apm-act-row">' +
-        '<button type="button" class="ab-apm-secondary" id="abApmClearTagsBtn">🧹 إزالة كل الشارات</button>' +
+        '<button type="button" class="ab-apm-secondary" id="abApmClearTagsBtn">🧹 إعادة الكل للوضع الطبيعي</button>' +
         '<button type="button" class="ab-apm-primary" id="abApmDoneTagsBtn">✓ حفظ وإغلاق</button>' +
       '</div>';
 
-    openModal("📦 توفر الأصناف والشارات", html);
+    openModal("📦 الأصناف والشارات والإخفاء", html);
 
     function renderList(q) {
       var tags = loadJson(TAGS_KEY, {});
+      var hiddenMap = loadJson(HIDDEN_KEY, {});
       var qn = norm(q).toLowerCase();
       var container = document.getElementById("abApmProdList");
       var filtered = prods.filter(function (p) {
         return !qn || p.name.toLowerCase().indexOf(qn) !== -1;
-      }).slice(0, 45);
+      }).slice(0, 60);
 
       container.innerHTML = filtered.map(function (p) {
         var cur = tags[p.name] || "";
+        var isHid = !!hiddenMap[p.name];
         return (
           '<div class="ab-apm-item-row" data-pname="' + escHtml(p.name) + '">' +
-            '<span style="font-size:12px;font-weight:700;flex:1;min-width:0;">' + escHtml(p.name) + '</span>' +
+            '<span style="font-size:11.5px;font-weight:800;flex:1;min-width:0;">' + escHtml(p.name) + '</span>' +
             '<div class="ab-apm-tag-btns">' +
               '<button type="button" class="ab-apm-mini-btn ' + (cur === "hot" ? "ab-sel" : "") + '" data-settag="hot">🔥 عرض</button>' +
               '<button type="button" class="ab-apm-mini-btn ' + (cur === "new" ? "ab-sel" : "") + '" data-settag="new">✨ جديد</button>' +
               '<button type="button" class="ab-apm-mini-btn ' + (cur === "out" ? "ab-sel" : "") + '" data-settag="out">⛔ نفذت</button>' +
+              '<button type="button" class="ab-apm-mini-btn ' + (isHid ? "ab-warn" : "") + '" data-togglehide="1">' + (isHid ? "👁️ إظهار" : "🙈 إخفاء") + '</button>' +
             '</div>' +
           '</div>'
         );
@@ -34694,7 +35300,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           if (curTags[pname] === val) delete curTags[pname];
           else curTags[pname] = val;
           saveJson(TAGS_KEY, curTags);
-          applyProductBadgesToCards();
+          applyProductBadgesAndVisibility(true);
+          renderList(document.getElementById("abApmProdSearch").value);
+        });
+      }
+
+      var hBtns = container.querySelectorAll("[data-togglehide]");
+      for (var h = 0; h < hBtns.length; h++) {
+        hBtns[h].addEventListener("click", function () {
+          var row = this.closest("[data-pname]");
+          var pname = row ? row.getAttribute("data-pname") : "";
+          var curHid = loadJson(HIDDEN_KEY, {});
+          if (curHid[pname]) delete curHid[pname];
+          else curHid[pname] = true;
+          saveJson(HIDDEN_KEY, curHid);
+          applyProductBadgesAndVisibility(true);
           renderList(document.getElementById("abApmProdSearch").value);
         });
       }
@@ -34706,19 +35326,26 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
     document.getElementById("abApmClearTagsBtn").addEventListener("click", function () {
       saveJson(TAGS_KEY, {});
-      applyProductBadgesToCards();
+      saveJson(HIDDEN_KEY, {});
+      applyProductBadgesAndVisibility(true);
       renderList(document.getElementById("abApmProdSearch").value);
-      showMsg("🧹 تمت إزالة جميع الشارات");
+      showMsg("🧹 تمت إزالة جميع الشارات وإظهار كل الأصناف");
     });
     document.getElementById("abApmDoneTagsBtn").addEventListener("click", closeModal);
   }
 
-  // (ج) شريط الإعلان والتعميم الفوري
+  // (5) شريط الإعلان والتعميم الفوري (3 ألوان)
   function openPromoTool() {
-    var promo = loadJson(PROMO_KEY, { enabled: false, text: "" });
+    var promo = loadJson(PROMO_KEY, { enabled: false, text: "", theme: "gold" });
+    var th = promo.theme || "gold";
     var html =
-      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">اكتب نص الإعلان أو العرض ليظهر كشريط ذهبي مميز أعلى الكتالوج أو لإرساله مباشرة عبر واتساب:</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">اكتب نص الإعلان أو العرض واختر لونه ليظهر أعلى الكتالوج أو لإرساله كتعميم واتساب:</div>' +
       '<textarea class="ab-apm-input" id="abApmPromoTxt" rows="3" placeholder="مثال: 🔥 وصول تشكيلة بطاطس طبيعي رنجو الجديدة — اطلب الآن...">' + escHtml(promo.text || "") + '</textarea>' +
+      '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
+        '<button type="button" class="ab-apm-mini-btn ' + (th === "gold" ? "ab-sel" : "") + '" data-ptheme="gold">🟡 ذهبي</button>' +
+        '<button type="button" class="ab-apm-mini-btn ' + (th === "green" ? "ab-sel" : "") + '" data-ptheme="green">🟢 أخضر</button>' +
+        '<button type="button" class="ab-apm-mini-btn ' + (th === "red" ? "ab-sel" : "") + '" data-ptheme="red">🔴 عاجل</button>' +
+      '</div>' +
       '<div class="ab-apm-act-row">' +
         '<button type="button" class="ab-apm-primary" id="abApmPromoSaveBtn">' + (promo.enabled ? "💾 تحديث الشريط" : "✅ تفعيل الشريط") + '</button>' +
         '<button type="button" class="ab-apm-secondary" id="abApmPromoOffBtn">⏸️ إيقاف الشريط</button>' +
@@ -34729,18 +35356,28 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     openModal("📢 إعلان وتعميم فوري", html);
 
+    var selectedTheme = th;
+    var tBtns = document.querySelectorAll("[data-ptheme]");
+    for (var i = 0; i < tBtns.length; i++) {
+      tBtns[i].addEventListener("click", function () {
+        selectedTheme = this.getAttribute("data-ptheme");
+        for (var j = 0; j < tBtns.length; j++) tBtns[j].classList.remove("ab-sel");
+        this.classList.add("ab-sel");
+      });
+    }
+
     document.getElementById("abApmPromoSaveBtn").addEventListener("click", function () {
       var tx = norm(document.getElementById("abApmPromoTxt").value);
       if (!tx) { showMsg("⚠️ اكتب نص الإعلان أولاً"); return; }
-      saveJson(PROMO_KEY, { enabled: true, text: tx });
-      syncPromoRibbon();
+      saveJson(PROMO_KEY, { enabled: true, text: tx, theme: selectedTheme });
+      syncPromoAndStoreCfg();
       showMsg("✅ تم تفعيل شريط الإعلان أعلى التطبيق");
       closeModal();
     });
     document.getElementById("abApmPromoOffBtn").addEventListener("click", function () {
       var tx = norm(document.getElementById("abApmPromoTxt").value);
-      saveJson(PROMO_KEY, { enabled: false, text: tx });
-      syncPromoRibbon();
+      saveJson(PROMO_KEY, { enabled: false, text: tx, theme: selectedTheme });
+      syncPromoAndStoreCfg();
       showMsg("⏸️ تم إيقاف شريط الإعلان");
       closeModal();
     });
@@ -34752,18 +35389,50 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (د) روابط ودعوات المناديب
+  // (6) إعدادات المتجر والفاتورة (ملاحظة ثابتة أسفل الفاتورة + تنبيه الحد الأدنى)
+  function openStoreConfigTool() {
+    var cfg = loadJson(STORE_CFG_KEY, { invoiceNote: "", minUnits: "" });
+    var html =
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">تحكّم بالملاحظة الثابتة التي تظهر للعملاء داخل الفاتورة، أو ضع حداً أدنى تنبيهياً للطلب:</div>' +
+      '<label style="font-size:11.5px;font-weight:800;color:#064e3b;display:block;margin-bottom:4px;">📌 ملاحظة ثابتة داخل الفاتورة (اختياري):</label>' +
+      '<textarea class="ab-apm-input" id="abCfgNoteInp" rows="2" placeholder="مثال: التوصيل يومياً من 8 صباحاً حتى 6 مساءً — شكراً لتعاملكم معنا">' + escHtml(cfg.invoiceNote || "") + '</textarea>' +
+      '<label style="font-size:11.5px;font-weight:800;color:#064e3b;display:block;margin-bottom:4px;">⚖️ تنبيه الحد الأدنى للكمية (عدد الوحدات، اتركه فارغاً للإلغاء):</label>' +
+      '<input type="number" class="ab-apm-input" id="abCfgMinInp" style="direction:ltr;text-align:right;" placeholder="مثال: 10" value="' + escHtml(cfg.minUnits || "") + '">' +
+      '<div class="ab-apm-act-row">' +
+        '<button type="button" class="ab-apm-primary" id="abCfgSaveBtn">💾 حفظ الإعدادات</button>' +
+        '<button type="button" class="ab-apm-secondary" id="abCfgResetBtn">🧹 مسح الإعدادات</button>' +
+      '</div>';
+
+    openModal("🏢 إعدادات المتجر والفاتورة", html);
+
+    document.getElementById("abCfgSaveBtn").addEventListener("click", function () {
+      var note = norm(document.getElementById("abCfgNoteInp").value);
+      var minU = toEnDigits(norm(document.getElementById("abCfgMinInp").value)).replace(/\D+/g, "");
+      saveJson(STORE_CFG_KEY, { invoiceNote: note, minUnits: minU });
+      syncPromoAndStoreCfg();
+      showMsg("✅ تم حفظ إعدادات المتجر والفاتورة");
+      closeModal();
+    });
+    document.getElementById("abCfgResetBtn").addEventListener("click", function () {
+      saveJson(STORE_CFG_KEY, { invoiceNote: "", minUnits: "" });
+      syncPromoAndStoreCfg();
+      showMsg("🧹 تم مسح الإعدادات الإضافية");
+      closeModal();
+    });
+  }
+
+  // (7) روابط ودعوات المناديب
   function openRepLinksTool() {
-    var reps = getRepsList();
+    var reps = getAllRepsUnified();
     var listHtml = reps.length
       ? reps.map(function (r, idx) {
           var nm = norm(r.name || ("مندوب " + (idx + 1)));
-          var ph = toEnDigits(norm(r.phone || ""));
+          var ph = cleanPhone(r.phone || "");
           return (
             '<div class="ab-apm-item-row">' +
               '<div style="min-width:0;flex:1;">' +
-                '<div style="font-weight:800;font-size:12.5px;color:#064e3b;">' + escHtml(nm) + '</div>' +
-                '<div style="font-size:11px;color:#64748b;direction:ltr;text-align:right;">' + escHtml(ph) + '</div>' +
+                '<div style="font-weight:800;font-size:12.5px;color:#064e3b;">' + escHtml(nm) + (r.active === false ? ' <span style="color:#b91c1c;font-size:10px;">(موقوف)</span>' : '') + '</div>' +
+                '<div style="font-size:11px;color:#64748b;direction:ltr;text-align:right;">' + escHtml(ph) + (r.area ? (' • ' + escHtml(r.area)) : '') + '</div>' +
               '</div>' +
               '<div class="ab-apm-tag-btns">' +
                 '<button type="button" class="ab-apm-mini-btn ab-sel" data-rep-copy="' + idx + '">📋 نسخ الدعوة</button>' +
@@ -34772,7 +35441,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
             '</div>'
           );
         }).join("")
-      : '<div style="text-align:center;color:#64748b;padding:10px;">أضف مناديبك من زر «👥 المناديب» لتوليد روابطهم تلقائياً</div>';
+      : '<div style="text-align:center;color:#64748b;padding:10px;">أضف مناديبك من «👥 إدارة المناديب» لتوليد روابطهم تلقائياً</div>';
 
     var html =
       '<div style="font-size:12px;color:#475569;margin-bottom:8px;">انسخ رسالة التثبيت والطلب الجاهزة لأي مندوب وأرسلها له أو لعملائه بضغطة زر:</div>' +
@@ -34787,7 +35456,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         "اطلب بضاعتك في ثوانٍ بلمسة واحدة (يعمل حتى بدون نت):\n" +
         APP_URL + "\n\n" +
         "🚚 مندوبك المعتمد: *" + norm(r.name) + "*\n" +
-        (r.phone ? ("📞 جوال المندوب: " + toEnDigits(norm(r.phone))) : "")
+        (r.area ? ("📍 المنطقة: " + norm(r.area) + "\n") : "") +
+        (r.phone ? ("📞 جوال المندوب: " + cleanPhone(r.phone)) : "")
       );
     }
 
@@ -34813,7 +35483,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (هـ) نسخ احتياطي واستعادة الإعدادات
+  // (8) نسخ احتياطي واستعادة ومزامنة المناديب
   function openBackupTool() {
     var snap = {};
     try {
@@ -34825,20 +35495,25 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     } catch (e) {}
     var jsonStr = JSON.stringify(snap, null, 2);
+    var repsOnlyStr = JSON.stringify({ ab_imp_reps_list_v3: JSON.stringify(getAllRepsUnified()) }, null, 2);
 
     var html =
-      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">احفظ نسخة احتياطية كاملة لإعدادات النظام والمناديب والأرشيف، أو الصق نسخة سابقة لاستعادتها:</div>' +
-      '<div class="ab-apm-act-row" style="margin-top:0;margin-bottom:10px;">' +
-        '<button type="button" class="ab-apm-primary" id="abApmCopyBkBtn">📋 نسخ النسخة</button>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">احفظ نسخة احتياطية كاملة لإعدادات النظام والمناديب والأرشيف، أو انقل قائمة المناديب لجهاز آخر:</div>' +
+      '<div class="ab-apm-act-row" style="margin-top:0;margin-bottom:8px;">' +
+        '<button type="button" class="ab-apm-primary" id="abApmCopyBkBtn">📋 نسخ النسخة الكاملة</button>' +
         '<button type="button" class="ab-apm-secondary" id="abApmDlBkBtn">⬇️ تنزيل ملف JSON</button>' +
       '</div>' +
-      '<textarea class="ab-apm-input" id="abApmRestoreTa" rows="4" style="direction:ltr;font-size:11px;" placeholder="الصق نص النسخة الاحتياطية هنا للاستعادة..."></textarea>' +
-      '<button type="button" class="ab-apm-secondary" id="abApmDoRestoreBtn" style="width:100%;">♻️ استعادة البيانات من النص</button>';
+      '<button type="button" class="ab-apm-secondary" id="abApmCopyRepsOnlyBtn" style="width:100%;margin-bottom:10px;">👥 نسخ بيانات المناديب فقط للمزامنة</button>' +
+      '<textarea class="ab-apm-input" id="abApmRestoreTa" rows="4" style="direction:ltr;font-size:11px;" placeholder="الصق نص النسخة الاحتياطية أو بيانات المناديب هنا للاستعادة..."></textarea>' +
+      '<button type="button" class="ab-apm-primary" id="abApmDoRestoreBtn" style="width:100%;">♻️ استعادة البيانات من النص</button>';
 
-    openModal("🛡️ النسخ الاحتياطي والاستعادة", html);
+    openModal("🛡️ النسخ الاحتياطي والمزامنة", html);
 
     document.getElementById("abApmCopyBkBtn").addEventListener("click", function () {
       copyText(jsonStr, "✅ تم نسخ النسخة الاحتياطية الكاملة");
+    });
+    document.getElementById("abApmCopyRepsOnlyBtn").addEventListener("click", function () {
+      copyText(repsOnlyStr, "✅ تم نسخ بيانات المناديب للمزامنة");
     });
     document.getElementById("abApmDlBkBtn").addEventListener("click", function () {
       try {
@@ -34875,7 +35550,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (و) تبديل معاينة التطبيق كعميل
+  // (9) معاينة التطبيق كعميل
   function setCustomerPreview(on) {
     previewAsCustomer = !!on;
     var exitBtn = document.getElementById("abAdminPreviewExitBtn");
@@ -34897,14 +35572,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       else nativeCard.removeAttribute("data-ab-preview-hide-admin");
     }
 
-    // إخفاء زر «👑 المدير ▾» الصغير مؤقتاً أثناء المعاينة
     var btns = document.querySelectorAll("button, div, span");
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
       if (!b || b.id === "abAdminPreviewExitBtn" || (b.closest && b.closest("#abAdminProHub"))) continue;
       if (b.children.length > 2) continue;
       var t = norm(b.textContent);
-      if (t.length <= 22 && (t.indexOf("المدير ▾") !== -1 || t.indexOf("المدير • تبديل") !== -1)) {
+      if (t.length <= 24 && (t.indexOf("المدير ▾") !== -1 || t.indexOf("المدير • تبديل") !== -1)) {
         if (previewAsCustomer) b.setAttribute("data-ab-preview-hide-admin", "1");
         else b.removeAttribute("data-ab-preview-hide-admin");
       }
@@ -34916,28 +35590,54 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     syncAdminSuite();
   }
 
+  // تنبيه الحد الأدنى للطلب إن كان مفعّلاً من المدير
+  document.addEventListener("click", function (ev) {
+    try {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
+      if (!btn) return;
+      var t = norm(btn.textContent);
+      if (t.indexOf("اعتماد الطلب") !== -1 || t.indexOf("إرسال الطلب") !== -1) {
+        var cfg = loadJson(STORE_CFG_KEY, {});
+        var minU = parseInt(cfg && cfg.minUnits, 10) || 0;
+        if (minU > 0) {
+          var bEl = document.getElementById("abQmBagsCount");
+          var cEl = document.getElementById("abQmCartonsCount");
+          var bNum = bEl ? (parseFloat(toEnDigits(bEl.textContent)) || 0) : 0;
+          var cNum = cEl ? (parseFloat(toEnDigits(cEl.textContent)) || 0) : 0;
+          if ((bNum + cNum) > 0 && (bNum + cNum) < minU) {
+            showMsg("⚖️ تنبيه: الحد الأدنى الموصى به للطلب هو " + minU + " وحدة");
+          }
+        }
+      }
+    } catch (e) {}
+  }, true);
+
   // ---------------------------------------------------------------------------
-  // 4) بناء وتحديث مركز قيادة المدير وإخفاء/إظهار شريط المندوب حسب الصلاحية
+  // 4) بناء وتحديث مركز قيادة المدير (v2) وإخفاء شريط المندوب للمدير
   // ---------------------------------------------------------------------------
   function buildAdminHub() {
     var hub = document.createElement("div");
     hub.id = "abAdminProHub";
     hub.innerHTML =
       '<div class="ab-ap-head">' +
-        '<span class="ab-ap-title">👑 مركز قيادة المدير المتقدم</span>' +
-        '<span class="ab-ap-live-pill">● نشط</span>' +
+        '<span class="ab-ap-title">👑 مركز قيادة المدير الشامل</span>' +
+        '<span class="ab-ap-live-pill">● تحكم كامل</span>' +
       '</div>' +
       '<div class="ab-ap-kpis">' +
         '<div class="ab-ap-kpi"><div class="ab-ap-kpi-num" id="abApKpiProds">0</div><div class="ab-ap-kpi-lbl">📦 الأصناف</div></div>' +
-        '<div class="ab-ap-kpi"><div class="ab-ap-kpi-num" id="abApKpiReps">0</div><div class="ab-ap-kpi-lbl">🚚 المناديب</div></div>' +
+        '<div class="ab-ap-kpi"><div class="ab-ap-kpi-num" id="abApKpiReps">0</div><div class="ab-ap-kpi-lbl">👥 المناديب</div></div>' +
         '<div class="ab-ap-kpi"><div class="ab-ap-kpi-num" id="abApKpiOrders">0</div><div class="ab-ap-kpi-lbl">🧾 الطلبات</div></div>' +
+        '<div class="ab-ap-kpi"><div class="ab-ap-kpi-num" id="abApKpiTags">0</div><div class="ab-ap-kpi-lbl">🏷️ شارات/إخفاء</div></div>' +
       '</div>' +
       '<div class="ab-ap-grid">' +
-        '<button type="button" class="ab-ap-btn ab-ap-btn-gold" data-ap-act="reports"><span class="ab-ap-btn-ic">📊</span><span class="ab-ap-btn-tx">تقارير الطلبات</span></button>' +
-        '<button type="button" class="ab-ap-btn" data-ap-act="badges"><span class="ab-ap-btn-ic">📦</span><span class="ab-ap-btn-tx">توفر وشارات</span></button>' +
+        '<button type="button" class="ab-ap-btn ab-ap-btn-gold" data-ap-act="reps"><span class="ab-ap-btn-ic">👥</span><span class="ab-ap-btn-tx">إدارة المناديب</span></button>' +
+        '<button type="button" class="ab-ap-btn ab-ap-btn-gold" data-ap-act="reports"><span class="ab-ap-btn-ic">📊</span><span class="ab-ap-btn-tx">تقارير وأداء</span></button>' +
+        '<button type="button" class="ab-ap-btn" data-ap-act="orders"><span class="ab-ap-btn-ic">📋</span><span class="ab-ap-btn-tx">سجل الطلبات</span></button>' +
+        '<button type="button" class="ab-ap-btn" data-ap-act="badges"><span class="ab-ap-btn-ic">📦</span><span class="ab-ap-btn-tx">شارات وإخفاء</span></button>' +
         '<button type="button" class="ab-ap-btn" data-ap-act="promo"><span class="ab-ap-btn-ic">📢</span><span class="ab-ap-btn-tx">إعلان وتعميم</span></button>' +
-        '<button type="button" class="ab-ap-btn" data-ap-act="links"><span class="ab-ap-btn-ic">🔗</span><span class="ab-ap-btn-tx">روابط المناديب</span></button>' +
-        '<button type="button" class="ab-ap-btn" data-ap-act="backup"><span class="ab-ap-btn-ic">🛡️</span><span class="ab-ap-btn-tx">نسخ احتياطي</span></button>' +
+        '<button type="button" class="ab-ap-btn" data-ap-act="storecfg"><span class="ab-ap-btn-ic">🏢</span><span class="ab-ap-btn-tx">إعدادات الفاتورة</span></button>' +
+        '<button type="button" class="ab-ap-btn" data-ap-act="links"><span class="ab-ap-btn-ic">🔗</span><span class="ab-ap-btn-tx">دعوات المناديب</span></button>' +
+        '<button type="button" class="ab-ap-btn" data-ap-act="backup"><span class="ab-ap-btn-ic">🛡️</span><span class="ab-ap-btn-tx">نسخ ومزامنة</span></button>' +
         '<button type="button" class="ab-ap-btn" data-ap-act="preview"><span class="ab-ap-btn-ic">👁️</span><span class="ab-ap-btn-tx">معاينة كعميل</span></button>' +
       '</div>';
 
@@ -34945,9 +35645,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-ap-act]") : null;
       if (!btn) return;
       var act = btn.getAttribute("data-ap-act");
-      if (act === "reports") openReportsTool();
+      if (act === "reps") openRepsManagerTool(null);
+      else if (act === "reports") openReportsTool();
+      else if (act === "orders") openOrdersLogTool();
       else if (act === "badges") openBadgesTool();
       else if (act === "promo") openPromoTool();
+      else if (act === "storecfg") openStoreConfigTool();
       else if (act === "links") openRepLinksTool();
       else if (act === "backup") openBackupTool();
       else if (act === "preview") setCustomerPreview(true);
@@ -34993,19 +35696,22 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
         hub.style.setProperty("display", "block", "important");
 
+        var tagsCount = Object.keys(loadJson(TAGS_KEY, {})).length + Object.keys(loadJson(HIDDEN_KEY, {})).length;
         var elP = document.getElementById("abApKpiProds");
         var elR = document.getElementById("abApKpiReps");
         var elO = document.getElementById("abApKpiOrders");
+        var elT = document.getElementById("abApKpiTags");
         if (elP) elP.textContent = String(getCatalogProducts().length);
-        if (elR) elR.textContent = String(getRepsList().length);
+        if (elR) elR.textContent = String(getAllRepsUnified().length);
         if (elO) elO.textContent = String(getOrdersArchive().length);
+        if (elT) elT.textContent = String(tagsCount);
       } else if (hub) {
         hub.style.setProperty("display", "none", "important");
       }
 
-      // 3) تطبيق شارات الأصناف وشريط الإعلان الترويجي
-      applyProductBadgesToCards();
-      syncPromoRibbon();
+      // 3) تطبيق شارات الأصناف والإخفاء المؤقت + شريط الإعلان وملاحظة الفاتورة
+      applyProductBadgesAndVisibility(adminUiVisible);
+      syncPromoAndStoreCfg();
     } catch (e) {}
   }
 
