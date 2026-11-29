@@ -490,6 +490,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36438,6 +36440,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_END -->
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
@@ -36915,10 +36918,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="7">
+<script data-ab-cloud-sync="8">
 (function () {
-  if (window.__abCloudSyncV7) return;
-  window.__abCloudSyncV7 = true;
+  if (window.__abCloudSyncV8) return;
+  window.__abCloudSyncV8 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -36928,6 +36931,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   var DELETED_ORDS_KEY = "ab_cloud_deleted_orders_v1";
   var CFG_TS_KEY = "ab_cloud_cfg_ts_v1";
   var SOUND_PREF_KEY = "ab_cloud_alert_sound_v1";
+  var SAVED_STATE_SS_KEY = "ab_saved_inv_state_v8";
 
   var CONFIG_KEYS = [
     "ab_imp_reps_list_v3",
@@ -36945,13 +36949,30 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   var internalArchiveWrite = false;
   var cfgPushTimer = null;
   var searchTimer = null;
+  var metaPatchTimer = null;
   var lastSearchLogged = "";
   var currentTab = "overview";
   var cachedSnapshot = { visitors: {}, orders: {}, activity: {}, loadedAt: 0 };
 
   var ordersFetchEpoch = 0;
-  var savedInvoiceSig = "";
-  var savingInvoiceNow = false;
+
+  // حالة الحفظ المستقرة (محفوظة في الذاكرة و sessionStorage حتى لا ترتد أبداً)
+  var savedState = (function () {
+    try {
+      var raw = sessionStorage.getItem(SAVED_STATE_SS_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === "object") return p;
+      }
+    } catch (e) {}
+    return { cartSig: "", orderKey: "", orderId: "", metaSig: "", savedAt: 0 };
+  })();
+
+  function persistSavedState() {
+    try {
+      sessionStorage.setItem(SAVED_STATE_SS_KEY, JSON.stringify(savedState));
+    } catch (e) {}
+  }
 
   var audioCtx = null;
   var orderBaselineReady = false;
@@ -37076,7 +37097,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // سجل الفواتير المحذوفة نهائياً (يمنع عودة أي فاتورة محذوفة من أي جهاز أو كاش)
+  // سجل الفواتير المحذوفة نهائياً
   // ---------------------------------------------------------------------------
   function orderFingerprint(o) {
     var oid = norm(o && (o.orderId || o.id || ""));
@@ -37118,13 +37139,33 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var fp = orderFingerprint(orderObj);
       if (fp) del["fp:" + fp] = now;
     }
-    // الاحتفاظ بأحدث 250 سجل حذف لتفادي تضخم التخزين
     var ks = Object.keys(del);
     if (ks.length > 250) {
       ks.sort(function (a, b) { return (Number(del[a]) || 0) - (Number(del[b]) || 0); });
       for (var i = 0; i < ks.length - 250; i++) delete del[ks[i]];
     }
     saveJson(DELETED_ORDS_KEY, del);
+  }
+
+  function unmarkOrderDeleted(key, orderObj) {
+    var del = getDeletedOrdersMap();
+    var changed = false;
+    var kList = [];
+    if (key) kList.push("k:" + safeKey(key));
+    if (orderObj && typeof orderObj === "object") {
+      if (orderObj.key) kList.push("k:" + safeKey(orderObj.key));
+      var oid = norm(orderObj.orderId || orderObj.id || "");
+      if (oid) kList.push("id:" + safeKey(oid));
+      var fp = orderFingerprint(orderObj);
+      if (fp) kList.push("fp:" + fp);
+    }
+    for (var i = 0; i < kList.length; i++) {
+      if (del[kList[i]]) {
+        delete del[kList[i]];
+        changed = true;
+      }
+    }
+    if (changed) saveJson(DELETED_ORDS_KEY, del);
   }
 
   function filterDeletedOrdersMap(rawMap) {
@@ -37157,12 +37198,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (last && isOrderDeleted(fk, last)) {
         localStorage.removeItem("ab_last_confirm_order_v1");
       }
-      // إزالة أي محاولة رفع مؤجلة لنفس الفاتورة من طابور الأوفلاين
       var q = loadJson(QUEUE_KEY, []);
       if (Array.isArray(q) && q.length) {
         var nextQ = q.filter(function (item) {
           if (!item || !item.p) return false;
-          if (item.m === "PUT" && item.p.indexOf("/orders/") === 0) {
+          if ((item.m === "PUT" || item.m === "PATCH") && item.p.indexOf("/orders/") === 0) {
             if (fk && item.p.indexOf("/orders/" + encodeURIComponent(fk) + ".json") === 0) return false;
             if (item.d && isOrderDeleted(fk, item.d)) return false;
           }
@@ -37178,11 +37218,15 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     ordersFetchEpoch++;
     markOrderDeleted(fk, orderObj);
 
+    if (savedState.orderKey && (savedState.orderKey === fk || (orderObj && orderObj.key === savedState.orderKey))) {
+      savedState = { cartSig: "", orderKey: "", orderId: "", metaSig: "", savedAt: 0 };
+      persistSavedState();
+    }
+
     var keysToDelete = {};
     if (fk) keysToDelete[fk] = true;
     if (orderObj && orderObj.key) keysToDelete[orderObj.key] = true;
 
-    // البحث عن أي نسخة مكررة لنفس الفاتورة في الكاش لحذفها أيضاً
     var allK = Object.keys(cachedSnapshot.orders || {});
     for (var i = 0; i < allK.length; i++) {
       var ck = allK[i];
@@ -37421,25 +37465,28 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function getCurrentRepInfo(scopeEl) {
     if (scopeEl) {
       try {
-        var txt = norm(scopeEl.textContent);
-        var m = txt.match(/إلى\s*مندوبك\s*[:：]\s*([^\n\r،,]+?)(?:\s+حفظ|\s+نسخ|\s+تغيير|$)/);
-        if (m && norm(m[1]) && norm(m[1]).length <= 45) {
-          var liveRepName = norm(m[1]);
-          var reps = loadJson("ab_imp_reps_list_v3", []);
-          var foundPh = "";
-          if (Array.isArray(reps)) {
-            for (var i = 0; i < reps.length; i++) {
-              if (reps[i] && norm(reps[i].name) === liveRepName) {
-                foundPh = toEnDigits(norm(reps[i].phone || reps[i].code || ""));
-                break;
+        var sendBtns = scopeEl.querySelectorAll("button, a, [role='button']");
+        for (var b = 0; b < sendBtns.length; b++) {
+          var bt = norm(sendBtns[b].textContent);
+          var bm = bt.match(/إلى\s*مندوبك\s*[:：]\s*(.+)$/);
+          if (bm && norm(bm[1]) && norm(bm[1]).length <= 45) {
+            var liveRepName = norm(bm[1]);
+            var reps = loadJson("ab_imp_reps_list_v3", []);
+            var foundPh = "";
+            if (Array.isArray(reps)) {
+              for (var i = 0; i < reps.length; i++) {
+                if (reps[i] && norm(reps[i].name) === liveRepName) {
+                  foundPh = toEnDigits(norm(reps[i].phone || reps[i].code || ""));
+                  break;
+                }
               }
             }
+            if (!foundPh) {
+              var lk = loadJson("ab_secret_locked_rep_v2", null);
+              if (lk && norm(lk.name) === liveRepName) foundPh = toEnDigits(norm(lk.phone || ""));
+            }
+            return { name: liveRepName, phone: foundPh };
           }
-          if (!foundPh) {
-            var lk = loadJson("ab_secret_locked_rep_v2", null);
-            if (lk && norm(lk.name) === liveRepName) foundPh = toEnDigits(norm(lk.phone || ""));
-          }
-          return { name: liveRepName, phone: foundPh };
         }
       } catch (e) {}
     }
@@ -37491,6 +37538,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
       var btns = document.querySelectorAll("button, div");
       for (var i = 0; i < btns.length; i++) {
+        if (btns[i].closest && btns[i].closest("#abMandatorySaveInvoiceWrap")) continue;
         var t = norm(btns[i].textContent);
         if (t.length <= 36 && t.indexOf("الفاتورة") !== -1) {
           var m = toEnDigits(t).match(/الفاتورة\s*(\d+)/);
@@ -37521,7 +37569,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // طبقة الاتصال الصامت بـ Firebase REST API (تمييز دقيق بين {} الفارغ و null الخطأ)
+  // طبقة الاتصال الصامت بـ Firebase REST API مع مهلة 8 ثوانٍ لمنع أي تعليق
   // ---------------------------------------------------------------------------
   function enqueueOffline(method, path, data) {
     var q = loadJson(QUEUE_KEY, []);
@@ -37545,7 +37593,20 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return Promise.resolve(null);
     }
 
+    var ctrl = null;
+    var tId = null;
+    if (typeof AbortController === "function") {
+      try {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        tId = setTimeout(function () {
+          try { ctrl.abort(); } catch (eA) {}
+        }, 8000);
+      } catch (eC) {}
+    }
+
     return fetch(url, opts).then(function (res) {
+      if (tId) clearTimeout(tId);
       if (!res.ok) {
         cloudOnline = false;
         lastCloudErr = (res.status === 401 || res.status === 403)
@@ -37568,6 +37629,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
       });
     }).catch(function () {
+      if (tId) clearTimeout(tId);
       cloudOnline = false;
       if (allowQueue && method !== "GET") enqueueOffline(method, path, data);
       return null;
@@ -37581,7 +37643,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     saveJson(QUEUE_KEY, []);
     for (var i = 0; i < q.length; i++) {
       (function (item) {
-        if (item.m === "PUT" && item.p && item.p.indexOf("/orders/") === 0 && item.d && isOrderDeleted("", item.d)) {
+        if ((item.m === "PUT" || item.m === "PATCH") && item.p && item.p.indexOf("/orders/") === 0 && item.d && isOrderDeleted("", item.d)) {
           return;
         }
         fbRequest(item.m, item.p, item.d, true);
@@ -37590,7 +37652,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // محرك استخراج أصناف وكميات الفاتورة بدقة 100% + زر الحفظ الإجباري
+  // محرك استخراج أصناف وكميات الفاتورة بدقة 100% + زر الحفظ الإجباري الثابت (v8)
   // ---------------------------------------------------------------------------
   function isExcludedButton(el) {
     if (!el) return true;
@@ -38080,7 +38142,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    if (!customerName) customerName = detectCustomerName() || areaName || "عميل";
+    if (!customerName) customerName = areaName || detectCustomerName() || "عميل";
     else if (areaName && customerName.indexOf(areaName) === -1) {
       customerName = customerName + " (" + areaName + ")";
     }
@@ -38109,14 +38171,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     };
   }
 
-  function computeInvoiceSignature(inv) {
+  // بصمة ثابتة تعتمد فقط على الأصناف والكميات (لا تتأثر بتغيّر النصوص أو التخزين بعد الحفظ)
+  function computeCartLockSignature(inv) {
     if (!inv) return "";
     var parts = (Array.isArray(inv.items) ? inv.items : []).map(function (it) {
       return norm(it.name) + ":" + String(it.qty);
     }).sort().join("|");
+    if (parts) return parts;
     var cartCount = detectCartCount();
-    if (!parts && cartCount <= 0) return "";
-    return norm(inv.customerName) + "|" + norm(inv.customerPhone) + "|" + norm(inv.payment) + "|" + norm(inv.repName) + "|" + norm(inv.notes) + "|" + (parts || ("cnt:" + cartCount));
+    if (cartCount <= 0) return "";
+    return "cnt:" + cartCount + "|b:" + (Number(inv.bags) || 0) + "|c:" + (Number(inv.cartons) || 0);
+  }
+
+  function computeMetaSignature(inv) {
+    if (!inv) return "";
+    return norm(inv.customerName) + "|" + norm(inv.customerPhone) + "|" + norm(inv.payment) + "|" + norm(inv.repName) + "|" + norm(inv.notes);
   }
 
   function isFinalOutputButton(btn) {
@@ -38128,7 +38197,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function saveCurrentInvoiceToCloudAndLocal(ctx, isExplicitClick) {
-    if (savingInvoiceNow) return Promise.resolve(false);
     var scope = ctx ? ctx.scope : null;
     var inv = extractLiveInvoiceData(scope);
     var cartCnt = detectCartCount();
@@ -38138,19 +38206,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return Promise.resolve(false);
     }
 
-    var sig = computeInvoiceSignature(inv);
-    if (!isExplicitClick && savedInvoiceSig === sig) {
+    var cartSig = computeCartLockSignature(inv);
+    var metaSig = computeMetaSignature(inv);
+
+    // إذا كانت نفس السلة محفوظة مسبقاً ولم تتغير بياناتها، لا تكرّر الحفظ ولا تغيّر حالتها
+    var isUpdateSameOrder = !!(savedState.orderKey && savedState.cartSig === cartSig);
+    if (isUpdateSameOrder && savedState.metaSig === metaSig) {
+      syncMandatorySaveUI();
+      if (isExplicitClick) showMsg("✅ الفاتورة محفوظة وموثقة مسبقاً — يمكنك الإرسال الآن");
       return Promise.resolve(true);
     }
 
-    savingInvoiceNow = true;
-    var saveBtn = document.getElementById("abMandatorySaveInvoiceBtn");
-    if (saveBtn) saveBtn.textContent = "⏳ جاري حفظ وتثبيت الفاتورة...";
-
     var nowTs = Date.now();
-    var ordId = "INV-" + String(nowTs).slice(-6);
+    var fp = isUpdateSameOrder ? savedState.orderKey : safeKey("inv_" + nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6));
+    var ordId = (isUpdateSameOrder && savedState.orderId) ? savedState.orderId : ("INV-" + String(nowTs).slice(-6));
     var dateTxt = fmtDateTime(nowTs);
-    var fp = safeKey("inv_" + nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6));
 
     var itemsToSave = inv.items.length
       ? inv.items
@@ -38176,7 +38246,18 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       savedExplicitly: true
     };
 
-    var synced = loadJson(SYNCED_ORDS_KEY, {});
+    // 1) تثبيت حالة الحفظ فوراً في الذاكرة و sessionStorage وفتح الإرسال دون أي انتظار
+    ordersFetchEpoch++;
+    savedState = {
+      cartSig: cartSig,
+      orderKey: fp,
+      orderId: ordId,
+      metaSig: metaSig,
+      savedAt: nowTs
+    };
+    persistSavedState();
+    unmarkOrderDeleted(fp, cloudOrder);
+
     var localEntry = {
       key: fp,
       orderId: ordId,
@@ -38192,6 +38273,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       date: dateTxt,
       ts: nowTs
     };
+
+    var synced = loadJson(SYNCED_ORDS_KEY, {});
     synced[orderFingerprint(localEntry)] = nowTs;
     synced[fp] = nowTs;
     saveJson(SYNCED_ORDS_KEY, synced);
@@ -38200,7 +38283,15 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     try {
       var arch = loadJson("ab_orders_archive_v1", []);
       if (!Array.isArray(arch)) arch = [];
-      arch.unshift(localEntry);
+      var replaced = false;
+      for (var i = 0; i < arch.length; i++) {
+        if (arch[i] && (arch[i].key === fp || arch[i].orderId === ordId)) {
+          arch[i] = localEntry;
+          replaced = true;
+          break;
+        }
+      }
+      if (!replaced) arch.unshift(localEntry);
       if (arch.length > 100) arch = arch.slice(0, 100);
       saveJson("ab_orders_archive_v1", arch);
       saveJson("ab_last_confirm_order_v1", localEntry);
@@ -38210,25 +38301,42 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     cachedSnapshot.orders[fp] = cloudOrder;
     knownOrderKeys[fp] = true;
     updateHubLiveButtonSummary();
+    syncMandatorySaveUI();
 
-    return fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true).then(function () {
-      savingInvoiceNow = false;
-      savedInvoiceSig = sig;
-      logCloudActivity(
-        "order",
-        "💾 حفظ فاتورة (" + cloudOrder.customerName + ") - " + cloudOrder.items.length + " صنف (" + cloudOrder.payment + ")",
-        { name: cloudOrder.repName, phone: cloudOrder.repPhone }
-      );
-      syncMandatorySaveUI();
-      showMsg("✅ تم حفظ وتثبيت فاتورة الطلب بنجاح — يمكنك الإرسال الآن");
+    if (isExplicitClick) {
+      showMsg(isUpdateSameOrder
+        ? "✅ تم تحديث بيانات الفاتورة المحفوظة بنجاح"
+        : "✅ تم حفظ وتثبيت فاتورة الطلب بنجاح — يمكنك الإرسال الآن");
+    }
+
+    // 2) الرفع الفوري الصامت إلى Firebase (مع مهلة 8 ثوانٍ وطابور أوفلاين عند انقطاع النت)
+    return fbRequest("PUT", "/orders/" + encodeURIComponent(fp) + ".json", cloudOrder, true).then(function () {
+      if (!isUpdateSameOrder) {
+        logCloudActivity(
+          "order",
+          "💾 حفظ فاتورة (" + cloudOrder.customerName + ") - " + cloudOrder.items.length + " صنف (" + cloudOrder.payment + ")",
+          { name: cloudOrder.repName, phone: cloudOrder.repPhone }
+        );
+      }
       return true;
     }).catch(function () {
-      savingInvoiceNow = false;
-      savedInvoiceSig = sig;
-      syncMandatorySaveUI();
-      showMsg("✅ تم حفظ فاتورة الطلب بنجاح — يمكنك الإرسال الآن");
       return true;
     });
+  }
+
+  function scheduleSilentMetaUpdate(ctx) {
+    if (!ctx || !ctx.scope) return;
+    if (!savedState.orderKey || !savedState.cartSig) return;
+    if (metaPatchTimer) clearTimeout(metaPatchTimer);
+    metaPatchTimer = setTimeout(function () {
+      metaPatchTimer = null;
+      var liveCtx = findActiveInvoiceContext();
+      if (!liveCtx || !liveCtx.scope) return;
+      var inv = extractLiveInvoiceData(liveCtx.scope);
+      if (computeCartLockSignature(inv) === savedState.cartSig && computeMetaSignature(inv) !== savedState.metaSig) {
+        saveCurrentInvoiceToCloudAndLocal(liveCtx, false);
+      }
+    }, 900);
   }
 
   function syncMandatorySaveUI() {
@@ -38239,8 +38347,15 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var inv = extractLiveInvoiceData(ctx.scope);
     var hasItems = inv.items.length > 0 || detectCartCount() > 0;
-    var curSig = hasItems ? computeInvoiceSignature(inv) : "";
-    var isSaved = hasItems && curSig && (savedInvoiceSig === curSig);
+    var curCartSig = hasItems ? computeCartLockSignature(inv) : "";
+
+    // تفريغ حالة الحفظ فقط عند تفريغ السلة بالكامل
+    if (!hasItems && savedState.cartSig) {
+      savedState = { cartSig: "", orderKey: "", orderId: "", metaSig: "", savedAt: 0 };
+      persistSavedState();
+    }
+
+    var isSaved = !!(hasItems && curCartSig && savedState.cartSig && savedState.cartSig === curCartSig);
 
     var outputBtns = [];
     var allBtns = ctx.scope.querySelectorAll("button, a, [role='button']");
@@ -38277,11 +38392,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (isSaved) {
       wrap.classList.add("ab-saved-ok");
       if (hintEl) hintEl.textContent = "✅ تم حفظ وتوثيق الفاتورة في الأرشيف بنجاح:";
-      if (btnEl && !savingInvoiceNow) btnEl.textContent = "✅ تم حفظ فاتورة الطلب — يمكنك الإرسال الآن";
+      if (btnEl) btnEl.textContent = "✅ تم حفظ فاتورة الطلب — يمكنك الإرسال الآن";
     } else {
       wrap.classList.remove("ab-saved-ok");
       if (hintEl) hintEl.textContent = "📌 خطوة أساسية لتوثيق الفاتورة وحفظها قبل الإرسال:";
-      if (btnEl && !savingInvoiceNow) btnEl.textContent = "💾 حفظ فاتورة الطلب (مطلوب)";
+      if (btnEl) btnEl.textContent = "💾 حفظ فاتورة الطلب (مطلوب)";
     }
 
     for (var j = 0; j < outputBtns.length; j++) {
@@ -38431,8 +38546,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       synced[fp] = Date.now();
       synced[orderFingerprint(o)] = Date.now();
       changed = true;
+      ordersFetchEpoch++;
       cachedSnapshot.orders[fp] = cloudOrder;
-      fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true);
+      fbRequest("PUT", "/orders/" + encodeURIComponent(fp) + ".json", cloudOrder, true);
       logCloudActivity("order", "طلب جديد (" + cloudOrder.customerName + ") - " + cleanItems.length + " صنف", {
         name: cloudOrder.repName,
         phone: cloudOrder.repPhone
@@ -38489,7 +38605,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           var k = CONFIG_KEYS[i];
           if (typeof d[k] === "string") {
             if (k === DELETED_ORDS_KEY) {
-              // دمج قائمة المحذوفات المحلية والسحابية حتى لا تُفقد أي عملية حذف
               var localDel = getDeletedOrdersMap();
               var remoteDel = {};
               try { remoteDel = JSON.parse(d[k]) || {}; } catch (eD) {}
@@ -38507,7 +38622,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // مراقبة localStorage لاكتشاف الحذف من الأرشيف المحلي ومزامنته للسحابة فوراً
   try {
     var origSetItem = Storage.prototype.setItem;
     if (origSetItem && !Storage.prototype.__abCloudHooked) {
@@ -38523,7 +38637,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           if (key === "ab_orders_archive_v1" && !internalArchiveWrite) {
             var nextArch = loadJson("ab_orders_archive_v1", []);
             if (Array.isArray(prevArch) && Array.isArray(nextArch) && nextArch.length < prevArch.length) {
-              // تم حذف فاتورة من سجل الطلبات المحلي: حذفها نهائياً من السحابة وآخر طلب أيضاً
               var nextFps = {};
               for (var n = 0; n < nextArch.length; n++) nextFps[orderFingerprint(nextArch[n])] = true;
               for (var p = 0; p < prevArch.length; p++) {
@@ -38551,6 +38664,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var ctx = findActiveInvoiceContext();
     if (ctx && ctx.scope && ctx.scope.contains(el)) {
       setTimeout(syncMandatorySaveUI, 60);
+      scheduleSilentMetaUpdate(ctx);
       return;
     }
 
@@ -38577,6 +38691,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (!el) return;
     if (el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub, #abCloudOrderAlertBanner, #abMandatorySaveInvoiceWrap")) return;
     var t = norm(el.textContent);
+
+    // عند تعديل طريقة الدفع أو المندوب بعد الحفظ، نحدّث نفس الفاتورة بصمت دون إعادة القفل
+    var invCtx = findActiveInvoiceContext();
+    if (invCtx && invCtx.scope && invCtx.scope.contains(el)) {
+      scheduleSilentMetaUpdate(invCtx);
+    }
 
     var tEn = toEnDigits(t);
     if (/^(?:10|20|30|40|50|100|200|300)$/.test(tEn)) {
