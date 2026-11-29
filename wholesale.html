@@ -450,6 +450,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33014,6 +33016,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_DEV_STAMP_LUXURY_START -->
 <style id="abDevLuxuryStyle">
   /* إخفاء البطاقة القديمة بصرياً مع بقائها سليمة في الـ DOM */
@@ -33142,14 +33145,19 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   .ab-dev-slim-sub {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
     font-size: 9.5px !important;
     font-weight: 700 !important;
     line-height: 1.2 !important;
-    color: #059669 !important;
+    color: rgba(6, 95, 70, 0.78) !important;
+    letter-spacing: 0.35px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     margin-top: 1px !important;
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
   }
 
   .ab-dev-slim-actions {
@@ -33225,14 +33233,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     display: block !important;
   }
 </style>
-<script data-ab-dev-luxury="3">
+<script data-ab-dev-luxury="4">
 (function () {
-  if (window.__abDevStampLuxuryV3) return;
-  window.__abDevStampLuxuryV3 = true;
+  if (window.__abDevStampLuxuryV4) return;
+  window.__abDevStampLuxuryV4 = true;
 
   var DEV_PHONE = "771458609";
   var DEV_WA_PHONE = "967771458609";
-  var DEV_WA_MSG = "السلام عليكم أبوضياء، أرغب بالاستفسار عن تطوير وبرمجة تطبيق أو نظام تجاري.";
+  var DEV_WA_MSG = "السلام عليكم أبوضياء، أرغب بالاستفسار عن حلول وأنظمة تجارية ذكية.";
 
   var WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.34-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.25c0-5.46 4.44-9.9 9.92-9.9 2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.9-9.9 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.1 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>';
   var PHONE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>';
@@ -33247,8 +33255,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     function addIfValid(el) {
       if (!el || el === document.body || el === document.documentElement) return;
-      if (el.getAttribute("data-ab-dev-slim-card") === "3") return;
-      if (el.closest && el.closest('[data-ab-dev-slim-card="3"]')) return;
+      if (el.getAttribute("data-ab-dev-slim-card") === "4") return;
+      if (el.closest && el.closest('[data-ab-dev-slim-card="4"]')) return;
       if (list.indexOf(el) === -1) list.push(el);
     }
 
@@ -33258,8 +33266,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var nodes = document.querySelectorAll("div, section, footer, aside");
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (!el || el.getAttribute("data-ab-dev-slim-card") === "3") continue;
-      if (el.closest && el.closest('[data-ab-dev-slim-card="3"]')) continue;
+      if (!el || el.getAttribute("data-ab-dev-slim-card") === "4") continue;
+      if (el.closest && el.closest('[data-ab-dev-slim-card="4"]')) continue;
       var t = norm(el.textContent);
       if (!t || t.length > 160) continue;
       var isDevStamp = (
@@ -33286,7 +33294,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function buildSlimBar(logoSrc, waHref, telHref) {
     var bar = document.createElement("div");
     bar.className = "ab-dev-slim-bar";
-    bar.setAttribute("data-ab-dev-slim-card", "3");
+    bar.setAttribute("data-ab-dev-slim-card", "4");
 
     var logoInner = logoSrc
       ? ('<img src="' + logoSrc.replace(/"/g, "&quot;") + '" alt="أبوضياء">')
@@ -33296,8 +33304,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       '<div class="ab-dev-slim-brand">' +
         '<div class="ab-dev-slim-logo"><div class="ab-dev-slim-logo-in">' + logoInner + '</div></div>' +
         '<div class="ab-dev-slim-txt">' +
-          '<div class="ab-dev-slim-title">تطوير وبرمجة أبوضياء</div>' +
-          '<div class="ab-dev-slim-sub">✦ تطوير معتمد</div>' +
+          '<div class="ab-dev-slim-title">أبوضياء للحلول الذكية</div>' +
+          '<div class="ab-dev-slim-sub">Powered by AbuDhiya</div>' +
         '</div>' +
       '</div>' +
       '<div class="ab-dev-slim-actions">' +
@@ -33320,12 +33328,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (!oldEl || !oldEl.parentNode) continue;
 
         var nextEl = oldEl.nextElementSibling;
-        if (oldEl.getAttribute("data-ab-dev-old-hidden") === "1" && nextEl && nextEl.getAttribute("data-ab-dev-slim-card") === "3") {
+        if (oldEl.getAttribute("data-ab-dev-old-hidden") === "1" && nextEl && nextEl.getAttribute("data-ab-dev-slim-card") === "4") {
           continue;
         }
 
-        // إزالة أي نسخة v1 أو v2 سابقة بجواره إن وجدت
-        while (nextEl && (nextEl.getAttribute("data-ab-dev-luxury-card") === "1" || nextEl.getAttribute("data-ab-dev-slim-card") === "2")) {
+        // إزالة أي نسخة v1/v2/v3 سابقة بجواره إن وجدت
+        while (nextEl && (
+          nextEl.getAttribute("data-ab-dev-luxury-card") === "1" ||
+          nextEl.getAttribute("data-ab-dev-slim-card") === "2" ||
+          nextEl.getAttribute("data-ab-dev-slim-card") === "3"
+        )) {
           var toDel = nextEl;
           nextEl = nextEl.nextElementSibling;
           if (toDel.parentNode) toDel.parentNode.removeChild(toDel);
@@ -33338,7 +33350,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
         oldEl.setAttribute("data-ab-dev-old-hidden", "1");
 
-        if (!nextEl || nextEl.getAttribute("data-ab-dev-slim-card") !== "3") {
+        if (!nextEl || nextEl.getAttribute("data-ab-dev-slim-card") !== "4") {
           var slimBar = buildSlimBar(logoSrc, waHref, telHref);
           oldEl.parentNode.insertBefore(slimBar, oldEl.nextSibling);
         }
