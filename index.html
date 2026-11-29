@@ -488,6 +488,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33419,6 +33421,592 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
+
+
+<!-- ABUDHIYA_FULL_BLEED_IMGS_START -->
+<style id="abFullBleedImgsStyle">
+  /* 1) محاذاة البطاقات المتجاورة بنفس الارتفاع */
+  html body [data-ab-tight-grid="6"] {
+    align-items: stretch !important;
+  }
+
+  /* 2) إزالة الفراغات الميتة داخل كل بطاقة منتج */
+  html body [data-ab-tight-card="6"] {
+    padding: 6px 6px 8px 6px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3) فكّ الارتفاع الثابت والقصّ والخلفية الرمادية مع line-height طبيعي لعدم ضغط الشارات */
+  html body [data-ab-tight-wrap="6"],
+  html body [data-ab-tight-frame="6"] {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    line-height: normal !important;
+    box-sizing: border-box !important;
+  }
+
+  html body [data-ab-tight-frame="6"] {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* 4) عرض صورة المنتج كاملة بحجمها ونسبتها الطبيعية بدون أي قصّ */
+  html body [data-ab-tight-frame="6"] img[data-ab-tight-img="6"],
+  html body img[data-ab-tight-img="6"] {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 120px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+    background: transparent !important;
+  }
+
+  html body [data-ab-tight-frame="6"] .ab-fb-ambient {
+    display: none !important;
+  }
+
+  /* 5) تقريب اسم الصنف وتثبيت أزرار الكميات في الأسفل */
+  html body [data-ab-tight-card="6"] [data-ab-tight-title="6"] {
+    margin: 2px 0 3px 0 !important;
+    padding: 0 2px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    line-height: 1.32 !important;
+  }
+
+  html body [data-ab-tight-card="6"] [data-ab-tight-btns="6"] {
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+    padding-top: 3px !important;
+  }
+
+  html body [data-ab-tight-card="6"] [data-ab-tight-float="6"],
+  html body [data-ab-tight-frame="6"] [data-ab-tight-float="6"] {
+    line-height: normal !important;
+    z-index: 15 !important;
+  }
+
+  /* 6) إصلاح شارة رقم الكمية المختارة (10× / 40×) لتظهر كاملة وواضحة بدون انضغاط */
+  html body [data-ab-qty-badge="6"] {
+    line-height: 1.35 !important;
+    height: auto !important;
+    min-height: 22px !important;
+    max-height: none !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    z-index: 20 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 7) رفع شريط توقيع «أبوضياء للحلول الذكية» كاملاً فوق الشريط السفلي العائم */
+  html body .ab-dev-slim-bar {
+    margin-bottom: 94px !important;
+  }
+</style>
+<script data-ab-full-bleed-imgs="6">
+(function () {
+  if (window.__abTightProductCardsV6) return;
+  window.__abTightProductCardsV6 = true;
+
+  var trimmedCache = {};
+  var scanCanvas = null;
+  var scanCtx = null;
+  var outCanvas = null;
+  var outCtx = null;
+  var bodyObserverAttached = false;
+  var pendingTimer = null;
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function toEnDigits(s) {
+    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function setImp(el, prop, val) {
+    try {
+      el.style.setProperty(prop, val, "important");
+    } catch (e) {}
+  }
+
+  function isExcludedEl(el) {
+    if (!el || !el.closest) return true;
+    return !!el.closest(
+      "#qtyModal, #abRoleOnboardOverlay, #abInstallGateOverlay, #abPostInstallExitOverlay, " +
+      ".ab-dev-slim-bar, [data-ab-dev-slim-card], #abDevStamp, header, footer, table"
+    );
+  }
+
+  function ensureCanvases() {
+    if (!scanCanvas) {
+      scanCanvas = document.createElement("canvas");
+      scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+    }
+    if (!outCanvas) {
+      outCanvas = document.createElement("canvas");
+      outCtx = outCanvas.getContext("2d");
+    }
+  }
+
+  function trimPureWhiteMarginOnly(img, origSrc) {
+    if (origSrc && origSrc in trimmedCache) return trimmedCache[origSrc];
+
+    var nw = img.naturalWidth || 0;
+    var nh = img.naturalHeight || 0;
+    if (nw < 24 || nh < 24) return null;
+
+    try {
+      ensureCanvases();
+      if (!scanCtx || !outCtx) return null;
+
+      var maxScan = 140;
+      var sc = Math.min(1, maxScan / Math.max(nw, nh));
+      var sw = Math.max(12, Math.round(nw * sc));
+      var sh = Math.max(12, Math.round(nh * sc));
+      scanCanvas.width = sw;
+      scanCanvas.height = sh;
+      scanCtx.clearRect(0, 0, sw, sh);
+      scanCtx.drawImage(img, 0, 0, sw, sh);
+
+      var data = scanCtx.getImageData(0, 0, sw, sh).data;
+
+      function isPureWhiteOrAlpha(x, y) {
+        var i = (y * sw + x) * 4;
+        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 25) return true;
+        return (r >= 245 && g >= 245 && b >= 245);
+      }
+
+      var cornersWhite = 0;
+      var cPts = [[1, 1], [sw - 2, 1], [1, sh - 2], [sw - 2, sh - 2]];
+      for (var c = 0; c < cPts.length; c++) {
+        if (isPureWhiteOrAlpha(cPts[c][0], cPts[c][1])) cornersWhite++;
+      }
+      if (cornersWhite < 2) {
+        if (origSrc) trimmedCache[origSrc] = null;
+        return null;
+      }
+
+      var minY = 0;
+      while (minY < sh) {
+        var hitTop = 0;
+        for (var x1 = 0; x1 < sw; x1++) if (!isPureWhiteOrAlpha(x1, minY)) hitTop++;
+        if (hitTop > Math.max(1, sw * 0.015)) break;
+        minY++;
+      }
+
+      var maxY = sh - 1;
+      while (maxY > minY) {
+        var hitBot = 0;
+        for (var x2 = 0; x2 < sw; x2++) if (!isPureWhiteOrAlpha(x2, maxY)) hitBot++;
+        if (hitBot > Math.max(1, sw * 0.015)) break;
+        maxY--;
+      }
+
+      var minX = 0;
+      while (minX < sw) {
+        var hitL = 0;
+        for (var y1 = minY; y1 <= maxY; y1++) if (!isPureWhiteOrAlpha(minX, y1)) hitL++;
+        if (hitL > Math.max(1, (maxY - minY + 1) * 0.015)) break;
+        minX++;
+      }
+
+      var maxX = sw - 1;
+      while (maxX > minX) {
+        var hitR = 0;
+        for (var y2 = minY; y2 <= maxY; y2++) if (!isPureWhiteOrAlpha(maxX, y2)) hitR++;
+        if (hitR > Math.max(1, (maxY - minY + 1) * 0.015)) break;
+        maxX--;
+      }
+
+      var trimW = maxX - minX + 1;
+      var trimH = maxY - minY + 1;
+      if (trimW < sw * 0.14 || trimH < sh * 0.14 || (trimW >= sw * 0.96 && trimH >= sh * 0.96)) {
+        if (origSrc) trimmedCache[origSrc] = null;
+        return null;
+      }
+
+      var inv = 1 / sc;
+      var pad = 2;
+      var sx = Math.max(0, Math.floor(minX * inv) - pad);
+      var sy = Math.max(0, Math.floor(minY * inv) - pad);
+      var ex = Math.min(nw, Math.ceil((maxX + 1) * inv) + pad);
+      var ey = Math.min(nh, Math.ceil((maxY + 1) * inv) + pad);
+      var sW = Math.max(16, ex - sx);
+      var sH = Math.max(16, ey - sy);
+
+      var outScale = Math.min(1, 440 / Math.max(sW, sH));
+      var outW = Math.max(16, Math.round(sW * outScale));
+      var outH = Math.max(16, Math.round(sH * outScale));
+
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      outCtx.imageSmoothingEnabled = true;
+      try { outCtx.imageSmoothingQuality = "high"; } catch (eQ) {}
+      outCtx.clearRect(0, 0, outW, outH);
+      outCtx.drawImage(img, sx, sy, sW, sH, 0, 0, outW, outH);
+
+      var url = outCanvas.toDataURL("image/png");
+      if (origSrc && url && url.length > 100) {
+        trimmedCache[origSrc] = url;
+      }
+      return url;
+    } catch (e) {
+      if (origSrc) trimmedCache[origSrc] = null;
+      return null;
+    }
+  }
+
+  function hasQtyButtons(el) {
+    if (!el) return false;
+    var nodes = el.querySelectorAll("button, [role='button'], [onclick], span, div, a");
+    var hits = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || n.children.length > 0) continue;
+      var bt = toEnDigits(norm(n.textContent));
+      if (/^(?:10|20|30|40|50|100|200|300)$/.test(bt)) {
+        hits++;
+        if (hits >= 3) return true;
+      }
+    }
+    return false;
+  }
+
+  function forceUnclipBoxInline(box, isFrame) {
+    if (!box) return;
+    setImp(box, "width", "100%");
+    setImp(box, "height", "auto");
+    setImp(box, "min-height", "0px");
+    setImp(box, "max-height", "none");
+    setImp(box, "aspect-ratio", "auto");
+    setImp(box, "overflow", "visible");
+    setImp(box, "overflow-x", "visible");
+    setImp(box, "overflow-y", "visible");
+    setImp(box, "background", "transparent");
+    setImp(box, "background-color", "transparent");
+    setImp(box, "background-image", "none");
+    setImp(box, "border", "0px");
+    setImp(box, "border-radius", "0px");
+    setImp(box, "box-shadow", "none");
+    setImp(box, "margin", "0px");
+    setImp(box, "padding", isFrame ? "2px 0px" : "0px");
+    setImp(box, "line-height", "normal");
+    if (isFrame) {
+      setImp(box, "display", "flex");
+      setImp(box, "align-items", "center");
+      setImp(box, "justify-content", "center");
+    }
+  }
+
+  function forceUnclipImgInline(img) {
+    if (!img) return;
+    setImp(img, "position", "relative");
+    setImp(img, "top", "auto");
+    setImp(img, "left", "auto");
+    setImp(img, "right", "auto");
+    setImp(img, "bottom", "auto");
+    setImp(img, "display", "block");
+    setImp(img, "width", "auto");
+    setImp(img, "height", "auto");
+    setImp(img, "max-width", "100%");
+    setImp(img, "max-height", "120px");
+    setImp(img, "min-width", "0px");
+    setImp(img, "min-height", "0px");
+    setImp(img, "aspect-ratio", "auto");
+    setImp(img, "object-fit", "contain");
+    setImp(img, "object-position", "center center");
+    setImp(img, "transform", "none");
+    setImp(img, "clip-path", "none");
+    setImp(img, "margin", "0px auto");
+    setImp(img, "padding", "0px");
+    setImp(img, "border", "0px");
+    setImp(img, "border-radius", "0px");
+    setImp(img, "background", "transparent");
+  }
+
+  function fixQtyBadgesInCard(card) {
+    if (!card) return;
+    var nodes = card.querySelectorAll("span, div, b, strong");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.children.length > 1) continue;
+      var t = toEnDigits(norm(el.textContent));
+      if (/^(?:\d+\s*[x×]|[x×]\s*\d+)$/i.test(t)) {
+        el.setAttribute("data-ab-qty-badge", "6");
+        setImp(el, "line-height", "1.35");
+        setImp(el, "height", "auto");
+        setImp(el, "min-height", "22px");
+        setImp(el, "max-height", "none");
+        setImp(el, "padding", "2px 9px");
+        setImp(el, "overflow", "visible");
+        setImp(el, "z-index", "20");
+      } else if (el.getAttribute("data-ab-qty-badge") === "6") {
+        el.removeAttribute("data-ab-qty-badge");
+      }
+    }
+  }
+
+  function applyTightImage(img, frame) {
+    if (!img || !frame) return;
+    img.setAttribute("data-ab-tight-img", "6");
+    forceUnclipBoxInline(frame, true);
+    forceUnclipImgInline(img);
+
+    var oldAmb = frame.querySelector(".ab-fb-ambient");
+    if (oldAmb && oldAmb.parentNode) oldAmb.parentNode.removeChild(oldAmb);
+
+    if (img.getAttribute("data-ab-tight-trimmed") === "6") return;
+    if (!img.complete || !img.naturalWidth) return;
+
+    var origSrc = img.getAttribute("data-ab-orig-src") || img.currentSrc || img.getAttribute("src") || "";
+    if (!origSrc) return;
+    if (!img.getAttribute("data-ab-orig-src") && origSrc.indexOf("data:image/") !== 0) {
+      img.setAttribute("data-ab-orig-src", origSrc);
+    }
+
+    var trimmedUrl = trimPureWhiteMarginOnly(img, origSrc);
+    img.setAttribute("data-ab-tight-trimmed", "6");
+    if (trimmedUrl) {
+      img.src = trimmedUrl;
+    }
+  }
+
+  function findCardForProductImg(img) {
+    var winW = window.innerWidth || 400;
+    var cur = img.parentElement;
+    for (var step = 0; step < 7 && cur && cur !== document.body; step++) {
+      var idLow = String(cur.id || "").toLowerCase();
+      if (idLow === "prodgrid" || idLow === "cataloggrid" || idLow === "app" || idLow === "main") break;
+
+      var t = norm(cur.textContent);
+      if (t.indexOf("اضغط لعرض الأحجام") !== -1 || t.indexOf("عرض الأحجام والنكهات") !== -1) {
+        return null;
+      }
+      if (t.indexOf("من أحدث الأصناف") !== -1 && t.indexOf("اطلب الآن") !== -1) {
+        return null;
+      }
+
+      if (hasQtyButtons(cur)) {
+        var imgsInside = cur.querySelectorAll("img").length;
+        if (imgsInside > 2) return null;
+        var w = cur.offsetWidth || 0;
+        if (w > 0 && w > winW * 0.82) return null;
+        var par = cur.parentElement;
+        if (par && par !== document.body) {
+          par.setAttribute("data-ab-tight-grid", "6");
+        }
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function markFloatingBadges(container) {
+    if (!container) return;
+    var kids = container.children;
+    for (var i = 0; i < kids.length; i++) {
+      var ch = kids[i];
+      if (!ch || ch.getAttribute("data-ab-tight-frame") === "6" || ch.getAttribute("data-ab-tight-wrap") === "6") continue;
+      try {
+        if (getComputedStyle(ch).position === "absolute") {
+          ch.setAttribute("data-ab-tight-float", "6");
+        }
+      } catch (e) {}
+    }
+  }
+
+  function processProductImg(img) {
+    if (!img || isExcludedEl(img)) return;
+    var src = img.getAttribute("src") || "";
+    if (!src) return;
+
+    var card = findCardForProductImg(img);
+    if (!card) return;
+
+    card.setAttribute("data-ab-tight-card", "6");
+    setImp(card, "height", "auto");
+    setImp(card, "max-height", "none");
+    markFloatingBadges(card);
+
+    var frame = null;
+    var par = img.parentElement;
+    if (par === card) {
+      frame = document.createElement("div");
+      frame.className = "ab-tight-frame";
+      card.insertBefore(frame, img);
+      frame.appendChild(img);
+    } else if (par && !par.querySelector("table, input") && !hasQtyButtons(par)) {
+      frame = par;
+      var up = frame.parentElement;
+      while (up && up !== card && up !== document.body) {
+        if (!hasQtyButtons(up)) {
+          up.setAttribute("data-ab-tight-wrap", "6");
+          forceUnclipBoxInline(up, false);
+        }
+        up = up.parentElement;
+      }
+    } else if (par) {
+      frame = document.createElement("div");
+      frame.className = "ab-tight-frame";
+      par.insertBefore(frame, img);
+      frame.appendChild(img);
+    }
+
+    if (!frame) return;
+    frame.setAttribute("data-ab-tight-frame", "6");
+    forceUnclipBoxInline(frame, true);
+    markFloatingBadges(frame);
+
+    var kids = card.children;
+    for (var k = 0; k < kids.length; k++) {
+      var el = kids[k];
+      if (!el || el === frame || el.contains(frame) || el.getAttribute("data-ab-tight-float") === "6") continue;
+      if (hasQtyButtons(el) || el.querySelector("button")) {
+        el.setAttribute("data-ab-tight-btns", "6");
+      } else if (norm(el.textContent).length > 0) {
+        el.setAttribute("data-ab-tight-title", "6");
+      }
+    }
+
+    fixQtyBadgesInCard(card);
+
+    img.setAttribute("data-ab-tight-done", "6");
+    img.setAttribute("data-ab-tight-img", "6");
+    forceUnclipImgInline(img);
+
+    if (img.complete && img.naturalWidth > 0) {
+      applyTightImage(img, frame);
+    } else if (!img.getAttribute("data-ab-tight-load-hook")) {
+      img.setAttribute("data-ab-tight-load-hook", "1");
+      img.addEventListener("load", function () {
+        applyTightImage(img, frame);
+      }, { once: true });
+    }
+  }
+
+  function healAnyBgImagesInCards() {
+    var bgEls = document.querySelectorAll('[style*="background-image"]');
+    for (var i = 0; i < bgEls.length; i++) {
+      var el = bgEls[i];
+      if (!el || isExcludedEl(el) || el.classList.contains("ab-fb-ambient")) continue;
+      if (el.querySelector("img")) continue;
+      var card = findCardForProductImg(el);
+      if (!card) continue;
+      setImp(el, "background-size", "contain");
+      setImp(el, "background-repeat", "no-repeat");
+      setImp(el, "background-position", "center center");
+      setImp(el, "background-color", "transparent");
+      setImp(el, "height", "118px");
+      setImp(el, "min-height", "118px");
+      setImp(el, "overflow", "visible");
+      setImp(el, "line-height", "normal");
+      fixQtyBadgesInCard(card);
+    }
+  }
+
+  function scanAllProductCards() {
+    try {
+      if (!document.body) return;
+      if (!bodyObserverAttached && typeof MutationObserver === "function") {
+        bodyObserverAttached = true;
+        try {
+          var obs = new MutationObserver(function () {
+            if (pendingTimer) return;
+            pendingTimer = setTimeout(function () {
+              pendingTimer = null;
+              scanAllProductCards();
+            }, 80);
+          });
+          obs.observe(document.body, { childList: true, subtree: true });
+        } catch (eObs) {}
+      }
+
+      var imgs = document.querySelectorAll("img");
+      for (var i = 0; i < imgs.length; i++) {
+        processProductImg(imgs[i]);
+      }
+      healAnyBgImagesInCards();
+
+      var cards = document.querySelectorAll('[data-ab-tight-card="6"]');
+      for (var c = 0; c < cards.length; c++) {
+        fixQtyBadgesInCard(cards[c]);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scanAllProductCards, { once: true });
+  } else {
+    scanAllProductCards();
+  }
+  window.addEventListener("load", function () {
+    scanAllProductCards();
+    setTimeout(scanAllProductCards, 250);
+    setTimeout(scanAllProductCards, 900);
+  });
+  document.addEventListener("click", function () {
+    setTimeout(scanAllProductCards, 40);
+    setTimeout(scanAllProductCards, 180);
+  }, false);
+  setInterval(scanAllProductCards, 1500);
+})();
+</script>
+<!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
+
+
+
+
+
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_START -->
 <style id="abAdminProSuiteStyle">
   /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير عند المعاينة + الأصناف/البطاقات المحذوفة */
@@ -35306,13 +35894,24 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           var idx = parseInt(this.getAttribute("data-ord-del"), 10);
           if (!confirm("حذف هذا الطلب من السجل؟")) return;
           var arr = loadJson("ab_orders_archive_v1", []);
-          if (Array.isArray(arr) && arr[idx]) {
-            arr.splice(idx, 1);
+          if (!Array.isArray(arr)) arr = [];
+          var removedOrd = null;
+          if (arr[idx]) {
+            removedOrd = arr.splice(idx, 1)[0];
             saveJson("ab_orders_archive_v1", arr);
-            showMsg("🗑️ تم حذف الطلب من السجل");
-            renderOrds(document.getElementById("abOrdSearchInp").value);
-            syncAdminSuite();
+          } else {
+            removedOrd = loadJson("ab_last_confirm_order_v1", null);
+            saveJson("ab_orders_archive_v1", []);
           }
+          try {
+            var lastOrd = loadJson("ab_last_confirm_order_v1", null);
+            if (!arr.length || (lastOrd && removedOrd && String(lastOrd.orderId || lastOrd.date || "") === String(removedOrd.orderId || removedOrd.date || ""))) {
+              localStorage.removeItem("ab_last_confirm_order_v1");
+            }
+          } catch (eDel) {}
+          showMsg("🗑️ تم حذف الطلب نهائياً من السجل");
+          renderOrds(document.getElementById("abOrdSearchInp").value);
+          syncAdminSuite();
         });
       }
     }
@@ -35839,590 +36438,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_END -->
 
-
-
-<!-- ABUDHIYA_FULL_BLEED_IMGS_START -->
-<style id="abFullBleedImgsStyle">
-  /* 1) محاذاة البطاقات المتجاورة بنفس الارتفاع */
-  html body [data-ab-tight-grid="6"] {
-    align-items: stretch !important;
-  }
-
-  /* 2) إزالة الفراغات الميتة داخل كل بطاقة منتج */
-  html body [data-ab-tight-card="6"] {
-    padding: 6px 6px 8px 6px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    gap: 5px !important;
-    position: relative !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 3) فكّ الارتفاع الثابت والقصّ والخلفية الرمادية مع line-height طبيعي لعدم ضغط الشارات */
-  html body [data-ab-tight-wrap="6"],
-  html body [data-ab-tight-frame="6"] {
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    overflow: visible !important;
-    background: transparent !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    margin: 0 !important;
-    padding: 2px 0 !important;
-    line-height: normal !important;
-    box-sizing: border-box !important;
-  }
-
-  html body [data-ab-tight-frame="6"] {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  /* 4) عرض صورة المنتج كاملة بحجمها ونسبتها الطبيعية بدون أي قصّ */
-  html body [data-ab-tight-frame="6"] img[data-ab-tight-img="6"],
-  html body img[data-ab-tight-img="6"] {
-    position: relative !important;
-    inset: auto !important;
-    top: auto !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    display: block !important;
-    width: auto !important;
-    height: auto !important;
-    max-width: 100% !important;
-    max-height: 120px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    aspect-ratio: auto !important;
-    object-fit: contain !important;
-    object-position: center center !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    transform: none !important;
-    clip-path: none !important;
-    filter: none !important;
-    background: transparent !important;
-  }
-
-  html body [data-ab-tight-frame="6"] .ab-fb-ambient {
-    display: none !important;
-  }
-
-  /* 5) تقريب اسم الصنف وتثبيت أزرار الكميات في الأسفل */
-  html body [data-ab-tight-card="6"] [data-ab-tight-title="6"] {
-    margin: 2px 0 3px 0 !important;
-    padding: 0 2px !important;
-    min-height: 0 !important;
-    height: auto !important;
-    line-height: 1.32 !important;
-  }
-
-  html body [data-ab-tight-card="6"] [data-ab-tight-btns="6"] {
-    margin-top: auto !important;
-    margin-bottom: 0 !important;
-    padding-top: 3px !important;
-  }
-
-  html body [data-ab-tight-card="6"] [data-ab-tight-float="6"],
-  html body [data-ab-tight-frame="6"] [data-ab-tight-float="6"] {
-    line-height: normal !important;
-    z-index: 15 !important;
-  }
-
-  /* 6) إصلاح شارة رقم الكمية المختارة (10× / 40×) لتظهر كاملة وواضحة بدون انضغاط */
-  html body [data-ab-qty-badge="6"] {
-    line-height: 1.35 !important;
-    height: auto !important;
-    min-height: 22px !important;
-    max-height: none !important;
-    padding: 2px 9px !important;
-    border-radius: 999px !important;
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    z-index: 20 !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 7) رفع شريط توقيع «أبوضياء للحلول الذكية» كاملاً فوق الشريط السفلي العائم */
-  html body .ab-dev-slim-bar {
-    margin-bottom: 94px !important;
-  }
-</style>
-<script data-ab-full-bleed-imgs="6">
-(function () {
-  if (window.__abTightProductCardsV6) return;
-  window.__abTightProductCardsV6 = true;
-
-  var trimmedCache = {};
-  var scanCanvas = null;
-  var scanCtx = null;
-  var outCanvas = null;
-  var outCtx = null;
-  var bodyObserverAttached = false;
-  var pendingTimer = null;
-
-  function norm(s) {
-    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  }
-
-  function toEnDigits(s) {
-    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
-      return String(d.charCodeAt(0) - 0x0660);
-    });
-  }
-
-  function setImp(el, prop, val) {
-    try {
-      el.style.setProperty(prop, val, "important");
-    } catch (e) {}
-  }
-
-  function isExcludedEl(el) {
-    if (!el || !el.closest) return true;
-    return !!el.closest(
-      "#qtyModal, #abRoleOnboardOverlay, #abInstallGateOverlay, #abPostInstallExitOverlay, " +
-      ".ab-dev-slim-bar, [data-ab-dev-slim-card], #abDevStamp, header, footer, table"
-    );
-  }
-
-  function ensureCanvases() {
-    if (!scanCanvas) {
-      scanCanvas = document.createElement("canvas");
-      scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
-    }
-    if (!outCanvas) {
-      outCanvas = document.createElement("canvas");
-      outCtx = outCanvas.getContext("2d");
-    }
-  }
-
-  function trimPureWhiteMarginOnly(img, origSrc) {
-    if (origSrc && origSrc in trimmedCache) return trimmedCache[origSrc];
-
-    var nw = img.naturalWidth || 0;
-    var nh = img.naturalHeight || 0;
-    if (nw < 24 || nh < 24) return null;
-
-    try {
-      ensureCanvases();
-      if (!scanCtx || !outCtx) return null;
-
-      var maxScan = 140;
-      var sc = Math.min(1, maxScan / Math.max(nw, nh));
-      var sw = Math.max(12, Math.round(nw * sc));
-      var sh = Math.max(12, Math.round(nh * sc));
-      scanCanvas.width = sw;
-      scanCanvas.height = sh;
-      scanCtx.clearRect(0, 0, sw, sh);
-      scanCtx.drawImage(img, 0, 0, sw, sh);
-
-      var data = scanCtx.getImageData(0, 0, sw, sh).data;
-
-      function isPureWhiteOrAlpha(x, y) {
-        var i = (y * sw + x) * 4;
-        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-        if (a < 25) return true;
-        return (r >= 245 && g >= 245 && b >= 245);
-      }
-
-      var cornersWhite = 0;
-      var cPts = [[1, 1], [sw - 2, 1], [1, sh - 2], [sw - 2, sh - 2]];
-      for (var c = 0; c < cPts.length; c++) {
-        if (isPureWhiteOrAlpha(cPts[c][0], cPts[c][1])) cornersWhite++;
-      }
-      if (cornersWhite < 2) {
-        if (origSrc) trimmedCache[origSrc] = null;
-        return null;
-      }
-
-      var minY = 0;
-      while (minY < sh) {
-        var hitTop = 0;
-        for (var x1 = 0; x1 < sw; x1++) if (!isPureWhiteOrAlpha(x1, minY)) hitTop++;
-        if (hitTop > Math.max(1, sw * 0.015)) break;
-        minY++;
-      }
-
-      var maxY = sh - 1;
-      while (maxY > minY) {
-        var hitBot = 0;
-        for (var x2 = 0; x2 < sw; x2++) if (!isPureWhiteOrAlpha(x2, maxY)) hitBot++;
-        if (hitBot > Math.max(1, sw * 0.015)) break;
-        maxY--;
-      }
-
-      var minX = 0;
-      while (minX < sw) {
-        var hitL = 0;
-        for (var y1 = minY; y1 <= maxY; y1++) if (!isPureWhiteOrAlpha(minX, y1)) hitL++;
-        if (hitL > Math.max(1, (maxY - minY + 1) * 0.015)) break;
-        minX++;
-      }
-
-      var maxX = sw - 1;
-      while (maxX > minX) {
-        var hitR = 0;
-        for (var y2 = minY; y2 <= maxY; y2++) if (!isPureWhiteOrAlpha(maxX, y2)) hitR++;
-        if (hitR > Math.max(1, (maxY - minY + 1) * 0.015)) break;
-        maxX--;
-      }
-
-      var trimW = maxX - minX + 1;
-      var trimH = maxY - minY + 1;
-      if (trimW < sw * 0.14 || trimH < sh * 0.14 || (trimW >= sw * 0.96 && trimH >= sh * 0.96)) {
-        if (origSrc) trimmedCache[origSrc] = null;
-        return null;
-      }
-
-      var inv = 1 / sc;
-      var pad = 2;
-      var sx = Math.max(0, Math.floor(minX * inv) - pad);
-      var sy = Math.max(0, Math.floor(minY * inv) - pad);
-      var ex = Math.min(nw, Math.ceil((maxX + 1) * inv) + pad);
-      var ey = Math.min(nh, Math.ceil((maxY + 1) * inv) + pad);
-      var sW = Math.max(16, ex - sx);
-      var sH = Math.max(16, ey - sy);
-
-      var outScale = Math.min(1, 440 / Math.max(sW, sH));
-      var outW = Math.max(16, Math.round(sW * outScale));
-      var outH = Math.max(16, Math.round(sH * outScale));
-
-      outCanvas.width = outW;
-      outCanvas.height = outH;
-      outCtx.imageSmoothingEnabled = true;
-      try { outCtx.imageSmoothingQuality = "high"; } catch (eQ) {}
-      outCtx.clearRect(0, 0, outW, outH);
-      outCtx.drawImage(img, sx, sy, sW, sH, 0, 0, outW, outH);
-
-      var url = outCanvas.toDataURL("image/png");
-      if (origSrc && url && url.length > 100) {
-        trimmedCache[origSrc] = url;
-      }
-      return url;
-    } catch (e) {
-      if (origSrc) trimmedCache[origSrc] = null;
-      return null;
-    }
-  }
-
-  function hasQtyButtons(el) {
-    if (!el) return false;
-    var nodes = el.querySelectorAll("button, [role='button'], [onclick], span, div, a");
-    var hits = 0;
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (!n || n.children.length > 0) continue;
-      var bt = toEnDigits(norm(n.textContent));
-      if (/^(?:10|20|30|40|50|100|200|300)$/.test(bt)) {
-        hits++;
-        if (hits >= 3) return true;
-      }
-    }
-    return false;
-  }
-
-  function forceUnclipBoxInline(box, isFrame) {
-    if (!box) return;
-    setImp(box, "width", "100%");
-    setImp(box, "height", "auto");
-    setImp(box, "min-height", "0px");
-    setImp(box, "max-height", "none");
-    setImp(box, "aspect-ratio", "auto");
-    setImp(box, "overflow", "visible");
-    setImp(box, "overflow-x", "visible");
-    setImp(box, "overflow-y", "visible");
-    setImp(box, "background", "transparent");
-    setImp(box, "background-color", "transparent");
-    setImp(box, "background-image", "none");
-    setImp(box, "border", "0px");
-    setImp(box, "border-radius", "0px");
-    setImp(box, "box-shadow", "none");
-    setImp(box, "margin", "0px");
-    setImp(box, "padding", isFrame ? "2px 0px" : "0px");
-    setImp(box, "line-height", "normal");
-    if (isFrame) {
-      setImp(box, "display", "flex");
-      setImp(box, "align-items", "center");
-      setImp(box, "justify-content", "center");
-    }
-  }
-
-  function forceUnclipImgInline(img) {
-    if (!img) return;
-    setImp(img, "position", "relative");
-    setImp(img, "top", "auto");
-    setImp(img, "left", "auto");
-    setImp(img, "right", "auto");
-    setImp(img, "bottom", "auto");
-    setImp(img, "display", "block");
-    setImp(img, "width", "auto");
-    setImp(img, "height", "auto");
-    setImp(img, "max-width", "100%");
-    setImp(img, "max-height", "120px");
-    setImp(img, "min-width", "0px");
-    setImp(img, "min-height", "0px");
-    setImp(img, "aspect-ratio", "auto");
-    setImp(img, "object-fit", "contain");
-    setImp(img, "object-position", "center center");
-    setImp(img, "transform", "none");
-    setImp(img, "clip-path", "none");
-    setImp(img, "margin", "0px auto");
-    setImp(img, "padding", "0px");
-    setImp(img, "border", "0px");
-    setImp(img, "border-radius", "0px");
-    setImp(img, "background", "transparent");
-  }
-
-  function fixQtyBadgesInCard(card) {
-    if (!card) return;
-    var nodes = card.querySelectorAll("span, div, b, strong");
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (!el || el.children.length > 1) continue;
-      var t = toEnDigits(norm(el.textContent));
-      if (/^(?:\d+\s*[x×]|[x×]\s*\d+)$/i.test(t)) {
-        el.setAttribute("data-ab-qty-badge", "6");
-        setImp(el, "line-height", "1.35");
-        setImp(el, "height", "auto");
-        setImp(el, "min-height", "22px");
-        setImp(el, "max-height", "none");
-        setImp(el, "padding", "2px 9px");
-        setImp(el, "overflow", "visible");
-        setImp(el, "z-index", "20");
-      } else if (el.getAttribute("data-ab-qty-badge") === "6") {
-        el.removeAttribute("data-ab-qty-badge");
-      }
-    }
-  }
-
-  function applyTightImage(img, frame) {
-    if (!img || !frame) return;
-    img.setAttribute("data-ab-tight-img", "6");
-    forceUnclipBoxInline(frame, true);
-    forceUnclipImgInline(img);
-
-    var oldAmb = frame.querySelector(".ab-fb-ambient");
-    if (oldAmb && oldAmb.parentNode) oldAmb.parentNode.removeChild(oldAmb);
-
-    if (img.getAttribute("data-ab-tight-trimmed") === "6") return;
-    if (!img.complete || !img.naturalWidth) return;
-
-    var origSrc = img.getAttribute("data-ab-orig-src") || img.currentSrc || img.getAttribute("src") || "";
-    if (!origSrc) return;
-    if (!img.getAttribute("data-ab-orig-src") && origSrc.indexOf("data:image/") !== 0) {
-      img.setAttribute("data-ab-orig-src", origSrc);
-    }
-
-    var trimmedUrl = trimPureWhiteMarginOnly(img, origSrc);
-    img.setAttribute("data-ab-tight-trimmed", "6");
-    if (trimmedUrl) {
-      img.src = trimmedUrl;
-    }
-  }
-
-  function findCardForProductImg(img) {
-    var winW = window.innerWidth || 400;
-    var cur = img.parentElement;
-    for (var step = 0; step < 7 && cur && cur !== document.body; step++) {
-      var idLow = String(cur.id || "").toLowerCase();
-      if (idLow === "prodgrid" || idLow === "cataloggrid" || idLow === "app" || idLow === "main") break;
-
-      var t = norm(cur.textContent);
-      if (t.indexOf("اضغط لعرض الأحجام") !== -1 || t.indexOf("عرض الأحجام والنكهات") !== -1) {
-        return null;
-      }
-      if (t.indexOf("من أحدث الأصناف") !== -1 && t.indexOf("اطلب الآن") !== -1) {
-        return null;
-      }
-
-      if (hasQtyButtons(cur)) {
-        var imgsInside = cur.querySelectorAll("img").length;
-        if (imgsInside > 2) return null;
-        var w = cur.offsetWidth || 0;
-        if (w > 0 && w > winW * 0.82) return null;
-        var par = cur.parentElement;
-        if (par && par !== document.body) {
-          par.setAttribute("data-ab-tight-grid", "6");
-        }
-        return cur;
-      }
-      cur = cur.parentElement;
-    }
-    return null;
-  }
-
-  function markFloatingBadges(container) {
-    if (!container) return;
-    var kids = container.children;
-    for (var i = 0; i < kids.length; i++) {
-      var ch = kids[i];
-      if (!ch || ch.getAttribute("data-ab-tight-frame") === "6" || ch.getAttribute("data-ab-tight-wrap") === "6") continue;
-      try {
-        if (getComputedStyle(ch).position === "absolute") {
-          ch.setAttribute("data-ab-tight-float", "6");
-        }
-      } catch (e) {}
-    }
-  }
-
-  function processProductImg(img) {
-    if (!img || isExcludedEl(img)) return;
-    var src = img.getAttribute("src") || "";
-    if (!src) return;
-
-    var card = findCardForProductImg(img);
-    if (!card) return;
-
-    card.setAttribute("data-ab-tight-card", "6");
-    setImp(card, "height", "auto");
-    setImp(card, "max-height", "none");
-    markFloatingBadges(card);
-
-    var frame = null;
-    var par = img.parentElement;
-    if (par === card) {
-      frame = document.createElement("div");
-      frame.className = "ab-tight-frame";
-      card.insertBefore(frame, img);
-      frame.appendChild(img);
-    } else if (par && !par.querySelector("table, input") && !hasQtyButtons(par)) {
-      frame = par;
-      var up = frame.parentElement;
-      while (up && up !== card && up !== document.body) {
-        if (!hasQtyButtons(up)) {
-          up.setAttribute("data-ab-tight-wrap", "6");
-          forceUnclipBoxInline(up, false);
-        }
-        up = up.parentElement;
-      }
-    } else if (par) {
-      frame = document.createElement("div");
-      frame.className = "ab-tight-frame";
-      par.insertBefore(frame, img);
-      frame.appendChild(img);
-    }
-
-    if (!frame) return;
-    frame.setAttribute("data-ab-tight-frame", "6");
-    forceUnclipBoxInline(frame, true);
-    markFloatingBadges(frame);
-
-    var kids = card.children;
-    for (var k = 0; k < kids.length; k++) {
-      var el = kids[k];
-      if (!el || el === frame || el.contains(frame) || el.getAttribute("data-ab-tight-float") === "6") continue;
-      if (hasQtyButtons(el) || el.querySelector("button")) {
-        el.setAttribute("data-ab-tight-btns", "6");
-      } else if (norm(el.textContent).length > 0) {
-        el.setAttribute("data-ab-tight-title", "6");
-      }
-    }
-
-    fixQtyBadgesInCard(card);
-
-    img.setAttribute("data-ab-tight-done", "6");
-    img.setAttribute("data-ab-tight-img", "6");
-    forceUnclipImgInline(img);
-
-    if (img.complete && img.naturalWidth > 0) {
-      applyTightImage(img, frame);
-    } else if (!img.getAttribute("data-ab-tight-load-hook")) {
-      img.setAttribute("data-ab-tight-load-hook", "1");
-      img.addEventListener("load", function () {
-        applyTightImage(img, frame);
-      }, { once: true });
-    }
-  }
-
-  function healAnyBgImagesInCards() {
-    var bgEls = document.querySelectorAll('[style*="background-image"]');
-    for (var i = 0; i < bgEls.length; i++) {
-      var el = bgEls[i];
-      if (!el || isExcludedEl(el) || el.classList.contains("ab-fb-ambient")) continue;
-      if (el.querySelector("img")) continue;
-      var card = findCardForProductImg(el);
-      if (!card) continue;
-      setImp(el, "background-size", "contain");
-      setImp(el, "background-repeat", "no-repeat");
-      setImp(el, "background-position", "center center");
-      setImp(el, "background-color", "transparent");
-      setImp(el, "height", "118px");
-      setImp(el, "min-height", "118px");
-      setImp(el, "overflow", "visible");
-      setImp(el, "line-height", "normal");
-      fixQtyBadgesInCard(card);
-    }
-  }
-
-  function scanAllProductCards() {
-    try {
-      if (!document.body) return;
-      if (!bodyObserverAttached && typeof MutationObserver === "function") {
-        bodyObserverAttached = true;
-        try {
-          var obs = new MutationObserver(function () {
-            if (pendingTimer) return;
-            pendingTimer = setTimeout(function () {
-              pendingTimer = null;
-              scanAllProductCards();
-            }, 80);
-          });
-          obs.observe(document.body, { childList: true, subtree: true });
-        } catch (eObs) {}
-      }
-
-      var imgs = document.querySelectorAll("img");
-      for (var i = 0; i < imgs.length; i++) {
-        processProductImg(imgs[i]);
-      }
-      healAnyBgImagesInCards();
-
-      var cards = document.querySelectorAll('[data-ab-tight-card="6"]');
-      for (var c = 0; c < cards.length; c++) {
-        fixQtyBadgesInCard(cards[c]);
-      }
-    } catch (e) {}
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", scanAllProductCards, { once: true });
-  } else {
-    scanAllProductCards();
-  }
-  window.addEventListener("load", function () {
-    scanAllProductCards();
-    setTimeout(scanAllProductCards, 250);
-    setTimeout(scanAllProductCards, 900);
-  });
-  document.addEventListener("click", function () {
-    setTimeout(scanAllProductCards, 40);
-    setTimeout(scanAllProductCards, 180);
-  }, false);
-  setInterval(scanAllProductCards, 1500);
-})();
-</script>
-<!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
-
-
-
-
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
@@ -36900,16 +36915,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="6">
+<script data-ab-cloud-sync="7">
 (function () {
-  if (window.__abCloudSyncV6) return;
-  window.__abCloudSyncV6 = true;
+  if (window.__abCloudSyncV7) return;
+  window.__abCloudSyncV7 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
   var VISITS_CNT_KEY = "ab_cloud_visits_cnt_v1";
   var QUEUE_KEY = "ab_cloud_offline_queue_v1";
   var SYNCED_ORDS_KEY = "ab_cloud_synced_orders_v1";
+  var DELETED_ORDS_KEY = "ab_cloud_deleted_orders_v1";
   var CFG_TS_KEY = "ab_cloud_cfg_ts_v1";
   var SOUND_PREF_KEY = "ab_cloud_alert_sound_v1";
 
@@ -36919,18 +36935,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     "ab_admin_prod_tags_v1",
     "ab_admin_hidden_prods_v1",
     "ab_admin_promo_banner_v1",
-    "ab_admin_store_cfg_v1"
+    "ab_admin_store_cfg_v1",
+    "ab_cloud_deleted_orders_v1"
   ];
 
   var cloudOnline = true;
   var lastCloudErr = "";
   var applyingRemoteConfig = false;
+  var internalArchiveWrite = false;
   var cfgPushTimer = null;
   var searchTimer = null;
   var lastSearchLogged = "";
   var currentTab = "overview";
   var cachedSnapshot = { visitors: {}, orders: {}, activity: {}, loadedAt: 0 };
 
+  var ordersFetchEpoch = 0;
   var savedInvoiceSig = "";
   var savingInvoiceNow = false;
 
@@ -37054,6 +37073,142 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var previewExit = document.getElementById("abAdminPreviewExitBtn");
     if (previewExit && isElVisible(previewExit)) return false;
     return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // سجل الفواتير المحذوفة نهائياً (يمنع عودة أي فاتورة محذوفة من أي جهاز أو كاش)
+  // ---------------------------------------------------------------------------
+  function orderFingerprint(o) {
+    var oid = norm(o && (o.orderId || o.id || ""));
+    var dt = norm(o && (o.date || o.dateText || o.time || o.createdAt || ""));
+    var cust = norm(o && (o.customerName || o.custName || o.shopName || ""));
+    var cnt = Array.isArray(o && o.items) ? o.items.length : 0;
+    var first = (cnt > 0 && o.items[0]) ? (norm(o.items[0].name) + "_" + (o.items[0].qty || o.items[0].quantity || 0)) : "";
+    return safeKey((oid || dt || "ord") + "_" + cust.slice(0, 12) + "_" + cnt + "_" + first.slice(0, 14));
+  }
+
+  function getDeletedOrdersMap() {
+    var m = loadJson(DELETED_ORDS_KEY, {});
+    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+  }
+
+  function isOrderDeleted(key, orderObj) {
+    var del = getDeletedOrdersMap();
+    if (key && del["k:" + safeKey(key)]) return true;
+    if (orderObj && typeof orderObj === "object") {
+      if (orderObj.key && del["k:" + safeKey(orderObj.key)]) return true;
+      if (orderObj.__k && del["k:" + safeKey(orderObj.__k)]) return true;
+      var oid = norm(orderObj.orderId || orderObj.id || "");
+      if (oid && del["id:" + safeKey(oid)]) return true;
+      var fp = orderFingerprint(orderObj);
+      if (fp && del["fp:" + fp]) return true;
+    }
+    return false;
+  }
+
+  function markOrderDeleted(key, orderObj) {
+    var del = getDeletedOrdersMap();
+    var now = Date.now();
+    if (key) del["k:" + safeKey(key)] = now;
+    if (orderObj && typeof orderObj === "object") {
+      if (orderObj.key) del["k:" + safeKey(orderObj.key)] = now;
+      if (orderObj.__k) del["k:" + safeKey(orderObj.__k)] = now;
+      var oid = norm(orderObj.orderId || orderObj.id || "");
+      if (oid) del["id:" + safeKey(oid)] = now;
+      var fp = orderFingerprint(orderObj);
+      if (fp) del["fp:" + fp] = now;
+    }
+    // الاحتفاظ بأحدث 250 سجل حذف لتفادي تضخم التخزين
+    var ks = Object.keys(del);
+    if (ks.length > 250) {
+      ks.sort(function (a, b) { return (Number(del[a]) || 0) - (Number(del[b]) || 0); });
+      for (var i = 0; i < ks.length - 250; i++) delete del[ks[i]];
+    }
+    saveJson(DELETED_ORDS_KEY, del);
+  }
+
+  function filterDeletedOrdersMap(rawMap) {
+    var out = {};
+    if (!rawMap || typeof rawMap !== "object") return out;
+    var keys = Object.keys(rawMap);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var o = rawMap[k];
+      if (!o || typeof o !== "object") continue;
+      if (isOrderDeleted(k, o)) continue;
+      out[k] = o;
+    }
+    return out;
+  }
+
+  function removeOrderFromLocalStorage(fk, orderObj) {
+    internalArchiveWrite = true;
+    try {
+      var arch = loadJson("ab_orders_archive_v1", []);
+      if (Array.isArray(arch) && arch.length) {
+        var nextArch = arch.filter(function (it) {
+          return !isOrderDeleted(fk, it);
+        });
+        if (nextArch.length !== arch.length) {
+          saveJson("ab_orders_archive_v1", nextArch);
+        }
+      }
+      var last = loadJson("ab_last_confirm_order_v1", null);
+      if (last && isOrderDeleted(fk, last)) {
+        localStorage.removeItem("ab_last_confirm_order_v1");
+      }
+      // إزالة أي محاولة رفع مؤجلة لنفس الفاتورة من طابور الأوفلاين
+      var q = loadJson(QUEUE_KEY, []);
+      if (Array.isArray(q) && q.length) {
+        var nextQ = q.filter(function (item) {
+          if (!item || !item.p) return false;
+          if (item.m === "PUT" && item.p.indexOf("/orders/") === 0) {
+            if (fk && item.p.indexOf("/orders/" + encodeURIComponent(fk) + ".json") === 0) return false;
+            if (item.d && isOrderDeleted(fk, item.d)) return false;
+          }
+          return true;
+        });
+        if (nextQ.length !== q.length) saveJson(QUEUE_KEY, nextQ);
+      }
+    } catch (e) {}
+    internalArchiveWrite = false;
+  }
+
+  function deleteOrderPermanently(fk, orderObj) {
+    ordersFetchEpoch++;
+    markOrderDeleted(fk, orderObj);
+
+    var keysToDelete = {};
+    if (fk) keysToDelete[fk] = true;
+    if (orderObj && orderObj.key) keysToDelete[orderObj.key] = true;
+
+    // البحث عن أي نسخة مكررة لنفس الفاتورة في الكاش لحذفها أيضاً
+    var allK = Object.keys(cachedSnapshot.orders || {});
+    for (var i = 0; i < allK.length; i++) {
+      var ck = allK[i];
+      if (ck === fk || isOrderDeleted(ck, cachedSnapshot.orders[ck])) {
+        keysToDelete[ck] = true;
+        delete cachedSnapshot.orders[ck];
+        knownOrderKeys[ck] = true;
+      }
+    }
+
+    removeOrderFromLocalStorage(fk, orderObj);
+    updateHubLiveButtonSummary();
+    renderCloudMonitorBody();
+
+    var delList = Object.keys(keysToDelete);
+    var reqs = delList.map(function (k) {
+      return fbRequest("DELETE", "/orders/" + encodeURIComponent(k) + ".json", undefined, true);
+    });
+
+    if (isAdminRole()) {
+      scheduleAdminConfigPush();
+    }
+
+    return Promise.all(reqs).then(function () {
+      showMsg("🗑️ تم حذف الفاتورة نهائياً");
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -37200,7 +37355,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (!knownOrderKeys[k]) {
         knownOrderKeys[k] = true;
         var o = ordersMap[k];
-        if (o && typeof o === "object") {
+        if (o && typeof o === "object" && !isOrderDeleted(k, o)) {
           if (!(o.devId === myDev && o.role === "مدير")) {
             freshOrders.push(o);
           }
@@ -37366,7 +37521,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // طبقة الاتصال الصامت بـ Firebase REST API مع طابور أوفلاين ذكي
+  // طبقة الاتصال الصامت بـ Firebase REST API (تمييز دقيق بين {} الفارغ و null الخطأ)
   // ---------------------------------------------------------------------------
   function enqueueOffline(method, path, data) {
     var q = loadJson(QUEUE_KEY, []);
@@ -37401,7 +37556,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
       cloudOnline = true;
       lastCloudErr = "";
-      return res.json().catch(function () { return {}; });
+      return res.text().then(function (txt) {
+        if (method === "DELETE") return { ok: true };
+        var clean = String(txt || "").trim();
+        if (!clean || clean === "null") return {};
+        try {
+          var parsed = JSON.parse(clean);
+          return parsed == null ? {} : parsed;
+        } catch (e) {
+          return {};
+        }
+      });
     }).catch(function () {
       cloudOnline = false;
       if (allowQueue && method !== "GET") enqueueOffline(method, path, data);
@@ -37416,13 +37581,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     saveJson(QUEUE_KEY, []);
     for (var i = 0; i < q.length; i++) {
       (function (item) {
+        if (item.m === "PUT" && item.p && item.p.indexOf("/orders/") === 0 && item.d && isOrderDeleted("", item.d)) {
+          return;
+        }
         fbRequest(item.m, item.p, item.d, true);
       })(q[i]);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // محرك استخراج أصناف وكميات الفاتورة بدقة 100% (v6 - إصلاح خطأ 1 كيس vs 30 كيس)
+  // محرك استخراج أصناف وكميات الفاتورة بدقة 100% + زر الحفظ الإجباري
   // ---------------------------------------------------------------------------
   function isExcludedButton(el) {
     if (!el) return true;
@@ -37535,7 +37703,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (!nm || q <= 0) return;
         if (/^(الإجمالي|المجموع|الصنف|المنتج|الكمية|الكميه|الوحدة|العدد|الاجمالي|مجموع|الفاتورة|الأصناف)$/.test(nm)) return;
         if (seen[nm]) {
-          // في حال تكرار الصنف نأخذ الكمية الأكبر والأدق
           if (q > seen[nm].qty) seen[nm].qty = q;
           if (norm(unit)) seen[nm].unit = norm(unit);
           return;
@@ -37553,7 +37720,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return s;
   }
 
-  // إزالة أرقام التعبئة داخل أسماء الأصناف مثل 1*30 أو 50×1 قبل البحث عن رقم الكمية
   function stripPackMultipliers(text) {
     return toEnDigits(norm(text)).replace(/\b\d+\s*[*×xX]\s*\d+\b/g, " ");
   }
@@ -37565,7 +37731,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (/كرتون|كراتين|carton/i.test(txt)) unit = "كرتون";
     else if (/كيس|أكياس|اكياس|bag/i.test(txt)) unit = "كيس";
 
-    // أولوية قصوى لحقل الإدخال <input> داخل الخلية
     var inp = cell.querySelector('input[type="number"], input[type="tel"], input[type="text"], input:not([type])');
     if (inp && norm(inp.value) !== "") {
       var iv = parseFloat(toEnDigits(norm(inp.value)).replace(/[^\d.]/g, "")) || 0;
@@ -37579,7 +37744,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return { qty: qv, hasInput: false, hasUnitOrTimes: hasUnitOrTimes, unit: unit };
   }
 
-  // المصدر (1): السلة الحقيقية في ذاكرة التطبيق (الأدق على الإطلاق)
   function extractItemsFromMemoryCart(prods) {
     var col = makeItemCollector(prods);
     try {
@@ -37631,7 +37795,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return col.items;
   }
 
-  // المصدر (2): شارات الكميات المختارة على بطاقات الكتالوج (10× / 30× / 40×)
   function extractItemsFromCatalogBadges(prods) {
     var col = makeItemCollector(prods);
     var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
@@ -37665,12 +37828,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return col.items;
   }
 
-  // المصدر (3): قارئ جدول وصفوف الفاتورة الذكي (يتجاهل عمود التسلسل #1 وأرقام التعبئة 1*30)
   function extractItemsFromInvoiceDom(scope, prods) {
     var col = makeItemCollector(prods);
     if (!scope) return col.items;
 
-    // 3-أ) جداول الفاتورة <table> مع قراءة عناوين الأعمدة <th>
     var tables = scope.querySelectorAll("table");
     for (var ti = 0; ti < tables.length; ti++) {
       var tbl = tables[ti];
@@ -37701,7 +37862,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           qv = qInfo.qty;
           uv = qInfo.unit || (colUnit !== -1 && tds[colUnit] ? norm(tds[colUnit].textContent) : "");
         } else {
-          // تحديد عمود الاسم (أطول نص غير رقمي بحت)
           var nameIdx = -1;
           var bestLen = 0;
           for (var c = 0; c < tds.length; c++) {
@@ -37716,7 +37876,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
             }
           }
 
-          // تحديد عمود الكمية (أولوية: input ثم خلية فيها وحدة/×/أزرار ثم من آخر عمود مع استبعاد عمود التسلسل 0)
           var skipSerial0 = (tds.length >= 3 && (colSerial === 0 || (function () {
             var c0 = toEnDigits(norm(tds[0].textContent)).replace(/\.$/, "");
             return /^\d{1,2}$/.test(c0) && (parseInt(c0, 10) === dataRowIdx || nameIdx === 1);
@@ -37746,7 +37905,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // 3-ب) إذا لم تُعرض الفاتورة داخل <table> (بل كبطاقات <div> لكل صنف)
     if (!col.items.length && prods.length) {
       var prodMap = {};
       for (var p = 0; p < prods.length; p++) {
@@ -37759,7 +37917,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         var lt = norm(el.textContent);
         if (!prodMap[lt]) continue;
 
-        // الصعود لصف الصنف الواحد داخل الفاتورة وقراءة الكمية منه
         var rowBox = el.parentElement;
         for (var up = 0; up < 4 && rowBox && rowBox !== scope; up++) {
           var qInp = rowBox.querySelector('input[type="number"], input[type="tel"], input[type="text"]');
@@ -37787,7 +37944,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return col.items;
   }
 
-  // المصدر (4): مفاتيح السلة في localStorage
   function extractItemsFromStorageCart(prods) {
     var col = makeItemCollector(prods);
     try {
@@ -37820,7 +37976,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function detectExpectedUiUnitsTotal() {
-    // 1) من بطاقة الكميات الرسمية إن وجدت
     var bEl = document.getElementById("abQmBagsCount");
     var cEl = document.getElementById("abQmCartonsCount");
     if (bEl && cEl) {
@@ -37846,7 +38001,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var items = [];
     if (candidates.length) {
-      // أولاً: اختيار المصدر الذي يطابق تماماً مجموع الكميات الظاهر في الواجهة
       if (uiTotals.total > 0) {
         for (var i = 0; i < candidates.length; i++) {
           if (sumItemsQty(candidates[i]) === uiTotals.total) {
@@ -37855,7 +38009,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           }
         }
       }
-      // ثانياً: تفضيل السلة الحقيقية في الذاكرة ثم شارات البطاقات ثم قارئ الجدول الذكي
       if (!items.length) {
         if (memItems.length) {
           items = memItems;
@@ -37867,7 +38020,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // استخراج بيانات العميل/المنطقة وطريقة الدفع والملاحظات
     var customerName = "";
     var customerPhone = "";
     var areaName = "";
@@ -37880,7 +38032,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var inp = inputs[ii];
       if (!inp || !isElVisible(inp)) continue;
       if (inp.closest && inp.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub")) continue;
-      if (inp.closest && inp.closest("table")) continue; // تجاهل حقول الكميات داخل الجدول
+      if (inp.closest && inp.closest("table")) continue;
       var val = norm(inp.value);
       var meta = (String(inp.id || "") + " " + String(inp.name || "") + " " + String(inp.placeholder || "")).toLowerCase();
       if (meta.indexOf("ابحث") !== -1) continue;
@@ -38026,6 +38178,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var synced = loadJson(SYNCED_ORDS_KEY, {});
     var localEntry = {
+      key: fp,
       orderId: ordId,
       customerName: inv.customerName,
       customerPhone: inv.customerPhone,
@@ -38043,12 +38196,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     synced[fp] = nowTs;
     saveJson(SYNCED_ORDS_KEY, synced);
 
-    var arch = loadJson("ab_orders_archive_v1", []);
-    if (!Array.isArray(arch)) arch = [];
-    arch.unshift(localEntry);
-    if (arch.length > 100) arch = arch.slice(0, 100);
-    saveJson("ab_orders_archive_v1", arch);
-    saveJson("ab_last_confirm_order_v1", localEntry);
+    internalArchiveWrite = true;
+    try {
+      var arch = loadJson("ab_orders_archive_v1", []);
+      if (!Array.isArray(arch)) arch = [];
+      arch.unshift(localEntry);
+      if (arch.length > 100) arch = arch.slice(0, 100);
+      saveJson("ab_orders_archive_v1", arch);
+      saveJson("ab_last_confirm_order_v1", localEntry);
+    } catch (eAr) {}
+    internalArchiveWrite = false;
 
     cachedSnapshot.orders[fp] = cloudOrder;
     knownOrderKeys[fp] = true;
@@ -38213,17 +38370,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // 2) مزامنة أي طلبات محلية غير مرفوعة تلقائياً
+  // 2) مزامنة أي طلبات محلية غير مرفوعة (مع تجاهل أي فاتورة محذوفة نهائياً)
   // ---------------------------------------------------------------------------
-  function orderFingerprint(o) {
-    var oid = norm(o && (o.orderId || o.id || ""));
-    var dt = norm(o && (o.date || o.time || o.createdAt || ""));
-    var cust = norm(o && (o.customerName || o.custName || o.shopName || ""));
-    var cnt = Array.isArray(o && o.items) ? o.items.length : 0;
-    var first = (cnt > 0 && o.items[0]) ? (norm(o.items[0].name) + "_" + (o.items[0].qty || o.items[0].quantity || 0)) : "";
-    return safeKey((oid || dt || "ord") + "_" + cust.slice(0, 12) + "_" + cnt + "_" + first.slice(0, 14));
-  }
-
   function syncLocalOrdersToCloud() {
     var synced = loadJson(SYNCED_ORDS_KEY, {});
     var candidates = [];
@@ -38245,8 +38393,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     for (var j = 0; j < candidates.length; j++) {
       var o = candidates[j];
       if (!o || !Array.isArray(o.items) || !o.items.length) continue;
-      var fp = orderFingerprint(o);
-      if (synced[fp]) continue;
+      var fp = o.key ? safeKey(o.key) : orderFingerprint(o);
+      if (isOrderDeleted(fp, o)) continue;
+      if (synced[fp] || synced[orderFingerprint(o)]) continue;
 
       var bags = 0, cartons = 0;
       var cleanItems = [];
@@ -38280,6 +38429,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       };
 
       synced[fp] = Date.now();
+      synced[orderFingerprint(o)] = Date.now();
       changed = true;
       cachedSnapshot.orders[fp] = cloudOrder;
       fbRequest("PUT", "/orders/" + fp + ".json", cloudOrder, true);
@@ -38295,7 +38445,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // 3) مزامنة إعدادات المدير
+  // 3) مزامنة إعدادات المدير (بما فيها قائمة المحذوفات الدائمة)
   // ---------------------------------------------------------------------------
   function pushAdminConfigToCloud(silent) {
     if (!isAdminRole()) return;
@@ -38338,7 +38488,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         for (var i = 0; i < CONFIG_KEYS.length; i++) {
           var k = CONFIG_KEYS[i];
           if (typeof d[k] === "string") {
-            localStorage.setItem(k, d[k]);
+            if (k === DELETED_ORDS_KEY) {
+              // دمج قائمة المحذوفات المحلية والسحابية حتى لا تُفقد أي عملية حذف
+              var localDel = getDeletedOrdersMap();
+              var remoteDel = {};
+              try { remoteDel = JSON.parse(d[k]) || {}; } catch (eD) {}
+              var rks = Object.keys(remoteDel);
+              for (var r = 0; r < rks.length; r++) localDel[rks[r]] = remoteDel[rks[r]];
+              saveJson(DELETED_ORDS_KEY, localDel);
+            } else {
+              localStorage.setItem(k, d[k]);
+            }
           }
         }
         localStorage.setItem(CFG_TS_KEY, String(remote.updatedAt));
@@ -38347,15 +38507,35 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
+  // مراقبة localStorage لاكتشاف الحذف من الأرشيف المحلي ومزامنته للسحابة فوراً
   try {
     var origSetItem = Storage.prototype.setItem;
     if (origSetItem && !Storage.prototype.__abCloudHooked) {
       Storage.prototype.__abCloudHooked = true;
       Storage.prototype.setItem = function (key, val) {
+        var prevArch = null;
+        if (this === window.localStorage && key === "ab_orders_archive_v1" && !internalArchiveWrite) {
+          prevArch = loadJson("ab_orders_archive_v1", []);
+        }
         origSetItem.apply(this, arguments);
         if (this !== window.localStorage) return;
         try {
-          if (key === "ab_orders_archive_v1" || key === "ab_last_confirm_order_v1") {
+          if (key === "ab_orders_archive_v1" && !internalArchiveWrite) {
+            var nextArch = loadJson("ab_orders_archive_v1", []);
+            if (Array.isArray(prevArch) && Array.isArray(nextArch) && nextArch.length < prevArch.length) {
+              // تم حذف فاتورة من سجل الطلبات المحلي: حذفها نهائياً من السحابة وآخر طلب أيضاً
+              var nextFps = {};
+              for (var n = 0; n < nextArch.length; n++) nextFps[orderFingerprint(nextArch[n])] = true;
+              for (var p = 0; p < prevArch.length; p++) {
+                var rem = prevArch[p];
+                if (!nextFps[orderFingerprint(rem)]) {
+                  deleteOrderPermanently(rem && rem.key ? rem.key : orderFingerprint(rem), rem);
+                }
+              }
+            } else {
+              setTimeout(syncLocalOrdersToCloud, 180);
+            }
+          } else if (key === "ab_last_confirm_order_v1" && !internalArchiveWrite) {
             setTimeout(syncLocalOrdersToCloud, 180);
           } else if (CONFIG_KEYS.indexOf(key) !== -1 && !applyingRemoteConfig && isAdminRole()) {
             scheduleAdminConfigPush();
@@ -38526,9 +38706,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function pollOrdersFastForAdmin() {
     if (!isAdminUiActive() || document.visibilityState !== "visible") return;
+    var myEpoch = ordersFetchEpoch;
     fbRequest("GET", "/orders.json", undefined, false).then(function (ords) {
-      if (ords === null) return;
-      cachedSnapshot.orders = ords || {};
+      if (ords === null || myEpoch !== ordersFetchEpoch) return;
+      cachedSnapshot.orders = filterDeletedOrdersMap(ords);
       processIncomingOrdersForAlert(cachedSnapshot.orders);
       updateHubLiveButtonSummary();
       var m = document.getElementById("abCloudMonitorModal");
@@ -38543,6 +38724,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (body && !cachedSnapshot.loadedAt) {
       body.innerHTML = '<div style="text-align:center;padding:24px;color:#065f46;font-weight:800;">⏳ جاري جلب البيانات المباشرة من Firebase...</div>';
     }
+    var myEpoch = ordersFetchEpoch;
 
     Promise.all([
       fbRequest("GET", "/visitors.json", undefined, false),
@@ -38550,8 +38732,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       fbRequest("GET", "/activity.json", undefined, false)
     ]).then(function (res) {
       if (res[0] !== null) cachedSnapshot.visitors = res[0] || {};
-      if (res[1] !== null) {
-        cachedSnapshot.orders = res[1] || {};
+      if (res[1] !== null && myEpoch === ordersFetchEpoch) {
+        cachedSnapshot.orders = filterDeletedOrdersMap(res[1]);
         processIncomingOrdersForAlert(cachedSnapshot.orders);
       }
       if (res[2] !== null) cachedSnapshot.activity = res[2] || {};
@@ -38714,7 +38896,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
                 '<button type="button" class="ab-cm-mini ab-primary" data-cm-copy-ord="' + idx + '">📋 نسخ الفاتورة</button>' +
                 (waCust ? ('<a class="ab-cm-mini" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waCust + '">💬 واتساب العميل</a>') : '') +
                 (waRep ? ('<a class="ab-cm-mini" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waRep + '">💬 واتساب المندوب</a>') : '') +
-                '<button type="button" class="ab-cm-mini ab-danger" data-cm-del-ord="' + escHtml(String(o.__k || o.key || "")) + '">🗑️ حذف</button>' +
+                '<button type="button" class="ab-cm-mini ab-danger" data-cm-del-idx="' + idx + '">🗑️ حذف</button>' +
               '</div>' +
             '</div>'
           );
@@ -38738,17 +38920,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           });
         }
 
-        var dBtns = host.querySelectorAll("[data-cm-del-ord]");
+        var dBtns = host.querySelectorAll("[data-cm-del-idx]");
         for (var d = 0; d < dBtns.length; d++) {
           dBtns[d].addEventListener("click", function () {
-            var fk = this.getAttribute("data-cm-del-ord");
-            if (!fk || !confirm("حذف هذه الفاتورة من السجل السحابي؟")) return;
-            fbRequest("DELETE", "/orders/" + encodeURIComponent(fk) + ".json", undefined, false).then(function () {
-              delete cachedSnapshot.orders[fk];
-              updateHubLiveButtonSummary();
-              showMsg("🗑️ تم حذف الفاتورة");
-              renderCloudMonitorBody();
-            });
+            var o = list[parseInt(this.getAttribute("data-cm-del-idx"), 10)];
+            if (!o) return;
+            var fk = String(o.__k || o.key || "");
+            if (!fk || !confirm("حذف هذه الفاتورة نهائياً من السحابة والجهاز؟")) return;
+            deleteOrderPermanently(fk, o);
           });
         }
       }
@@ -38811,7 +38990,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
       document.getElementById("abCmClearActBtn").addEventListener("click", function () {
         if (!confirm("هل تريد مسح سجل الحركات القديم فقط؟ (الفواتير والزوار لن يُمسحوا)")) return;
-        fbRequest("DELETE", "/activity.json", undefined, false).then(function () {
+        fbRequest("DELETE", "/activity.json", undefined, true).then(function () {
           cachedSnapshot.activity = {};
           showMsg("🧹 تم تفريغ سجل الحركات");
           renderCloudMonitorBody();
