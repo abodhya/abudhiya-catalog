@@ -466,6 +466,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33930,12 +33932,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 <!-- ABUDHIYA_FULL_BLEED_IMGS_END -->
 
 
+
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_START -->
 <style id="abAdminProSuiteStyle">
-  /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير عند المعاينة كعميل */
+  /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير عند المعاينة + الأصناف/البطاقات المحذوفة */
   [data-ab-admin-hide-rep="1"],
   [data-ab-preview-hide-admin="1"],
-  [data-ab-prod-hidden-cust="1"] {
+  [data-ab-prod-hidden-cust="1"],
+  [data-ab-rep-card-deleted="1"] {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
@@ -33946,14 +33950,145 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     overflow: hidden !important;
   }
 
-  /* في وضع المدير يبقى الصنف المخفي ظاهراً بشكل باهت مع شارة «مخفي» ليسهل إرجاعه */
+  /* في وضع المدير يبقى الصنف المخفي ظاهراً بشكل باهت ليسهل إرجاعه */
   [data-ab-prod-hidden-admin="1"] {
     opacity: 0.56 !important;
     filter: grayscale(0.55) !important;
     outline: 1.5px dashed #64748b !important;
   }
 
-  /* 2) مركز قيادة المدير المتقدم v2 (Glassmorphism زمردي وذهبي) */
+  /* 2) توضيح وتفخيم ألوان نافذة «👑 مركز إدارة أبوسيف الشامل» (تباين عالي 100%) */
+  [data-ab-admin-center-title="1"] {
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  [data-ab-admin-center-desc="1"] {
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+  }
+  [data-ab-native-rep-card="1"] {
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 10px -6px rgba(15, 23, 42, 0.14) !important;
+  }
+  [data-ab-native-rep-card="1"][data-ab-rep-suspended="1"] {
+    background: #fef2f2 !important;
+    border-color: #fca5a5 !important;
+    opacity: 0.85 !important;
+  }
+  [data-ab-native-rep-name="1"] {
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+    font-weight: 900 !important;
+    font-size: 14px !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  [data-ab-native-rep-pass="1"] {
+    color: #0f766e !important;
+    -webkit-text-fill-color: #0f766e !important;
+    font-weight: 800 !important;
+    font-size: 12px !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+
+  .ab-native-rep-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    margin: 8px 0 10px !important;
+  }
+  .ab-native-rep-add-btn {
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    padding: 9px 12px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-shadow: 0 5px 14px -6px rgba(6, 78, 59, 0.45) !important;
+  }
+
+  .ab-native-card-tools {
+    width: 100% !important;
+    flex-basis: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin-top: 7px !important;
+    padding-top: 7px !important;
+    border-top: 1px dashed #cbd5e1 !important;
+  }
+  .ab-nct-btn {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border-radius: 8px !important;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+  }
+  .ab-nct-edit {
+    background: #064e3b !important;
+    border-color: #064e3b !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+  }
+  .ab-nct-wa {
+    background: #ecfdf5 !important;
+    border-color: #86efac !important;
+    color: #166534 !important;
+    -webkit-text-fill-color: #166534 !important;
+  }
+  .ab-nct-stat-off {
+    background: #fee2e2 !important;
+    border-color: #fca5a5 !important;
+    color: #991b1b !important;
+    -webkit-text-fill-color: #991b1b !important;
+    font-size: 10.5px !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    margin-inline-end: auto !important;
+  }
+
+  /* بطاقات المناديب الجدد المضافين من المدير داخل نافذة مركز الإدارة */
+  .ab-extra-rep-card {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    margin-top: 8px !important;
+    border-radius: 14px !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    direction: rtl !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3) مركز قيادة المدير المتقدم v3 (Glassmorphism زمردي وذهبي) */
   #abAdminProHub {
     margin: 8px 0 10px !important;
     padding: 11px 11px 12px !important;
@@ -33996,7 +34131,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     white-space: nowrap !important;
   }
 
-  /* 4 بطاقات مؤشرات حية */
   #abAdminProHub .ab-ap-kpis {
     display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
@@ -34027,7 +34161,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     white-space: nowrap !important;
   }
 
-  /* شبكة أزرار الإدارة المتقدمة (3×3) */
   #abAdminProHub .ab-ap-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
@@ -34077,12 +34210,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #fef3c7 !important;
   }
 
-  /* 3) زر العودة العائم عند «معاينة كعميل» */
+  /* 4) زر العودة العائم عند «معاينة كعميل» */
   #abAdminPreviewExitBtn {
     position: fixed !important;
     top: 10px !important;
     left: 10px !important;
-    z-index: 99990 !important;
+    z-index: 2147482000 !important;
     border: 1.5px solid #fcd34d !important;
     background: linear-gradient(135deg, #064e3b 0%, #065f46 100%) !important;
     color: #fef3c7 !important;
@@ -34099,7 +34232,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-family: Tahoma, Arial, sans-serif !important;
   }
 
-  /* 4) شريط الإعلان الترويجي النشط (ذهبي / أخضر / أحمر) */
+  /* 5) شريط الإعلان الترويجي + ملاحظة المتجر الثابتة */
   #abAdminPromoRibbon {
     margin: 6px 0 8px !important;
     padding: 8px 12px !important;
@@ -34126,7 +34259,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     color: #991b1b !important;
   }
 
-  /* ملاحظة المتجر الثابتة أسفل الفاتورة */
   #abAdminInvoiceNoteBox {
     margin: 8px 0 !important;
     padding: 8px 11px !important;
@@ -34140,7 +34272,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     direction: rtl !important;
   }
 
-  /* 5) شارات الأصناف على الكروت */
+  /* 6) شارات الأصناف على الكروت */
   .ab-ap-card-tag {
     position: absolute !important;
     top: 6px !important;
@@ -34160,12 +34292,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   .ab-ap-tag-hide { background: #475569 !important; color: #ffffff !important; }
   [data-ab-prod-out="1"] img { opacity: 0.45 !important; filter: grayscale(0.75) !important; }
 
-  /* 6) نافذة أدوات المدير المنبثقة */
+  /* 7) نافذة أدوات المدير المنبثقة (تظهر فوق جميع النوافذ) */
   #abAdminProModal {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 99995 !important;
-    background: rgba(2, 24, 18, 0.66) !important;
+    z-index: 2147483000 !important;
+    background: rgba(2, 24, 18, 0.68) !important;
     backdrop-filter: blur(5px) !important;
     -webkit-backdrop-filter: blur(5px) !important;
     display: none !important;
@@ -34182,11 +34314,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   #abAdminProModal .ab-apm-sheet {
     width: 100% !important;
     max-width: 500px !important;
-    max-height: 87vh !important;
+    max-height: 88vh !important;
     background: #ffffff !important;
     border-radius: 20px !important;
     border: 1.5px solid #a7f3d0 !important;
-    box-shadow: 0 22px 48px rgba(2, 44, 34, 0.42) !important;
+    box-shadow: 0 22px 48px rgba(2, 44, 34, 0.44) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
@@ -34377,19 +34509,28 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     gap: 6px !important;
   }
 </style>
-<script data-ab-admin-pro-suite="2">
+<script data-ab-admin-pro-suite="3">
 (function () {
-  if (window.__abAdminProSuiteV2) return;
-  window.__abAdminProSuiteV2 = true;
+  if (window.__abAdminProSuiteV3) return;
+  window.__abAdminProSuiteV3 = true;
 
   var TAGS_KEY = "ab_admin_prod_tags_v1";
   var HIDDEN_KEY = "ab_admin_hidden_prods_v1";
   var PROMO_KEY = "ab_admin_promo_banner_v1";
   var STORE_CFG_KEY = "ab_admin_store_cfg_v1";
   var REPS_KEY = "ab_imp_reps_list_v3";
+  var DELETED_REPS_KEY = "ab_admin_deleted_reps_v1";
   var LOCKED_REP_KEY = "ab_secret_locked_rep_v2";
   var APP_URL = "https://abudhiya-catalog.vercel.app/";
+  var SECRET_REP_PARAM = "rep";
   var previewAsCustomer = false;
+
+  var SEED_HIDDEN_REPS = [
+    { name: "سامي محمد باجبير", phone: "772496171", code: "772496171", origName: "سامي محمد باجبير", origPhone: "772496171", active: true },
+    { name: "اكرم محمد بن جبير", phone: "771507215", code: "771507215", origName: "اكرم محمد بن جبير", origPhone: "771507215", active: true },
+    { name: "امين عريض", phone: "771435329", code: "771435329", origName: "امين عريض", origPhone: "771435329", active: true },
+    { name: "محمد كرامة علي حيمد", phone: "771458609", code: "771458609", origName: "محمد كرامة علي حيمد", origPhone: "771458609", active: true }
+  ];
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -34482,6 +34623,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     } catch (e) {}
   }
 
+  function buildSecretRepUrl(rep) {
+    var ph = cleanPhone(rep && (rep.code || rep.phone));
+    var nm = norm(rep && rep.name);
+    var p = SECRET_REP_PARAM || "rep";
+    return APP_URL + "?" + encodeURIComponent(p) + "=" + encodeURIComponent(ph || nm) +
+      (nm ? ("&repName=" + encodeURIComponent(nm)) : "");
+  }
+
   function isRealAdminSession() {
     try {
       var role = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
@@ -34571,83 +34720,131 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // محرك قراءة ومزامنة جميع المناديب في النظام (من كل المصادر بدون فقدان أي حقل)
+  // محرك قراءة ومزامنة جميع المناديب (بما فيهم فريق المناديب المخفيين الأربعة)
   // ---------------------------------------------------------------------------
+  function isDeletedSeed(name, phone) {
+    var delMap = loadJson(DELETED_REPS_KEY, {});
+    var ph = cleanPhone(phone);
+    var nm = norm(name);
+    return !!((ph && delMap["p:" + ph]) || (nm && delMap["n:" + nm]));
+  }
+
+  function markSeedDeleted(rep) {
+    if (!rep) return;
+    var delMap = loadJson(DELETED_REPS_KEY, {});
+    var ph1 = cleanPhone(rep.origPhone);
+    var ph2 = cleanPhone(rep.phone);
+    var nm1 = norm(rep.origName);
+    var nm2 = norm(rep.name);
+    if (ph1) delMap["p:" + ph1] = true;
+    if (ph2) delMap["p:" + ph2] = true;
+    if (nm1) delMap["n:" + nm1] = true;
+    if (nm2) delMap["n:" + nm2] = true;
+    saveJson(DELETED_REPS_KEY, delMap);
+  }
+
   function getAllRepsUnified() {
     var reps = loadJson(REPS_KEY, null);
     var list = Array.isArray(reps) ? reps.slice() : [];
     var changed = false;
 
-    function repExists(cand) {
+    function findMatchIndex(cand) {
       var cn = norm(cand && cand.name);
-      var cp = cleanPhone(cand && cand.phone);
+      var cp = cleanPhone(cand && (cand.phone || cand.code));
+      var con = norm(cand && cand.origName);
+      var cop = cleanPhone(cand && cand.origPhone);
+
       for (var i = 0; i < list.length; i++) {
         var r = list[i] || {};
-        if (cp && cleanPhone(r.phone) === cp) return true;
-        if (cn && norm(r.name) === cn) return true;
+        var rp = cleanPhone(r.phone);
+        var rop = cleanPhone(r.origPhone);
+        var rn = norm(r.name);
+        var ron = norm(r.origName);
+
+        if (cop && (rop === cop || rp === cop)) return i;
+        if (cp && (rp === cp || rop === cp)) return i;
+        if (con && (ron === con || rn === con)) return i;
+        if (cn && (rn === cn || ron === cn)) return i;
       }
-      return false;
+      return -1;
     }
 
-    function absorbRep(cand) {
+    function absorbRep(cand, isSeed) {
       if (!cand || typeof cand !== "object") return;
       var nm = norm(cand.name || cand.fullName || cand.title);
-      var ph = cleanPhone(cand.phone || cand.mobile || cand.wa);
+      var ph = cleanPhone(cand.phone || cand.mobile || cand.wa || cand.pass || cand.password || cand.code);
       if (!nm && !ph) return;
-      if (!repExists({ name: nm, phone: ph })) {
+      if (isSeed && isDeletedSeed(nm, ph)) return;
+
+      var idx = findMatchIndex({ name: nm, phone: ph, origName: cand.origName || nm, origPhone: cand.origPhone || ph });
+      if (idx === -1) {
         var copy = {};
         var ks = Object.keys(cand);
         for (var k = 0; k < ks.length; k++) copy[ks[k]] = cand[ks[k]];
         copy.id = copy.id || ("rep_" + Date.now() + "_" + Math.floor(Math.random() * 9999));
         copy.name = nm || ("مندوب " + (list.length + 1));
         copy.phone = ph;
+        copy.code = norm(copy.code || copy.pass || copy.password || ph);
+        copy.origName = norm(copy.origName || copy.name);
+        copy.origPhone = cleanPhone(copy.origPhone || copy.phone);
         copy.area = norm(copy.area || copy.region || copy.zone || "");
-        copy.code = norm(copy.code || copy.pin || "");
         if (copy.active === undefined) copy.active = true;
         list.push(copy);
         changed = true;
+      } else {
+        // ضمان حفظ origName و origPhone للربط مع بطاقة النافذة الأصلية
+        if (!list[idx].origName && (cand.origName || nm)) { list[idx].origName = norm(cand.origName || nm); changed = true; }
+        if (!list[idx].origPhone && (cand.origPhone || ph)) { list[idx].origPhone = cleanPhone(cand.origPhone || ph); changed = true; }
+        if (!list[idx].code && ph) { list[idx].code = ph; changed = true; }
       }
     }
 
-    // 1) المندوب المثبّت حالياً
-    var locked = loadJson(LOCKED_REP_KEY, null);
-    if (locked && (locked.name || locked.phone)) absorbRep(locked);
+    // 1) فريق المناديب المخفيين الأربعة (تتم إضافتهم تلقائياً ما لم يحذفهم المدير)
+    for (var sd = 0; sd < SEED_HIDDEN_REPS.length; sd++) {
+      absorbRep(SEED_HIDDEN_REPS[sd], true);
+    }
 
-    // 2) أي مصفوفات مناديب معرفة في الذاكرة (REPS / SALES_REPS)
+    // 2) المندوب المثبّت حالياً
+    var locked = loadJson(LOCKED_REP_KEY, null);
+    if (locked && (locked.name || locked.phone)) absorbRep(locked, false);
+
+    // 3) أي مصفوفات مناديب معرفة في الذاكرة
     var globalSources = [
       typeof REPS !== "undefined" ? REPS : null,
       window.REPS,
       window.SALES_REPS,
-      window.DEFAULT_REPS
+      window.DEFAULT_REPS,
+      window.HIDDEN_REPS
     ];
     for (var g = 0; g < globalSources.length; g++) {
       if (Array.isArray(globalSources[g])) {
-        for (var j = 0; j < globalSources[g].length; j++) absorbRep(globalSources[g][j]);
+        for (var j = 0; j < globalSources[g].length; j++) absorbRep(globalSources[g][j], true);
       }
     }
 
-    // 3) فحص أي مفاتيح أخرى في localStorage تحفظ قوائم مناديب
+    // 4) فحص أي مفاتيح أخرى في localStorage تحفظ قوائم مناديب
     try {
       for (var s = 0; s < localStorage.length; s++) {
         var k = localStorage.key(s);
-        if (!k || k === REPS_KEY || k === LOCKED_REP_KEY) continue;
+        if (!k || k === REPS_KEY || k === LOCKED_REP_KEY || k === DELETED_REPS_KEY) continue;
         if (!/rep/i.test(k)) continue;
         var v = loadJson(k, null);
         if (Array.isArray(v)) {
-          for (var vi = 0; vi < v.length; vi++) absorbRep(v[vi]);
+          for (var vi = 0; vi < v.length; vi++) absorbRep(v[vi], false);
         } else if (v && typeof v === "object" && (v.name || v.phone)) {
-          absorbRep(v);
+          absorbRep(v, false);
         }
       }
     } catch (e) {}
 
-    // ضمان وجود حقل active ومعرف لكل مندوب
     for (var i = 0; i < list.length; i++) {
       if (!list[i] || typeof list[i] !== "object") continue;
       if (!list[i].id) { list[i].id = "rep_" + (i + 1) + "_" + Date.now(); changed = true; }
       if (list[i].active === undefined) { list[i].active = true; changed = true; }
-      if (list[i].area === undefined) { list[i].area = ""; }
-      if (list[i].code === undefined) { list[i].code = ""; }
+      if (list[i].area === undefined) list[i].area = "";
+      if (list[i].code === undefined) list[i].code = cleanPhone(list[i].phone);
+      if (!list[i].origName) list[i].origName = norm(list[i].name);
+      if (!list[i].origPhone) list[i].origPhone = cleanPhone(list[i].phone);
     }
 
     if (changed && list.length) {
@@ -34659,25 +34856,24 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function saveAllRepsUnified(list, editedOldRep, editedNewRep) {
     saveJson(REPS_KEY, list);
 
-    // مزامنة المندوب المثبّت (ab_secret_locked_rep_v2) إذا تم تعديل اسمه أو رقمه
+    // مزامنة المندوب المثبّت إذا تم تعديل اسمه أو رقمه
     try {
       var locked = loadJson(LOCKED_REP_KEY, null);
       if (locked && editedOldRep && editedNewRep) {
         var sameId = locked.id && editedOldRep.id && String(locked.id) === String(editedOldRep.id);
-        var samePhone = cleanPhone(locked.phone) && cleanPhone(locked.phone) === cleanPhone(editedOldRep.phone);
-        var sameName = norm(locked.name) && norm(locked.name) === norm(editedOldRep.name);
+        var samePhone = cleanPhone(locked.phone) && (cleanPhone(locked.phone) === cleanPhone(editedOldRep.phone) || cleanPhone(locked.phone) === cleanPhone(editedOldRep.origPhone));
+        var sameName = norm(locked.name) && (norm(locked.name) === norm(editedOldRep.name) || norm(locked.name) === norm(editedOldRep.origName));
         if (sameId || samePhone || sameName) {
           locked.name = editedNewRep.name;
           locked.phone = editedNewRep.phone;
           locked.area = editedNewRep.area || "";
-          locked.code = editedNewRep.code || "";
+          locked.code = editedNewRep.code || editedNewRep.phone || "";
           locked.active = editedNewRep.active !== false;
           saveJson(LOCKED_REP_KEY, locked);
         }
       }
     } catch (e1) {}
 
-    // تحديث مصفوفة الذاكرة إن وجدت
     try {
       if (Array.isArray(window.REPS)) {
         window.REPS.length = 0;
@@ -34685,11 +34881,283 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     } catch (e2) {}
 
-    // استدعاء أي دالة تحديث مناديب أصلية إن كانت متاحة
     try {
       if (typeof window.renderReps === "function") window.renderReps();
       if (typeof window.updateRepBanner === "function") window.updateRepBanner();
     } catch (e3) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // تحسين وتوضيح نافذة «👑 مركز إدارة أبوسيف الشامل» وربط بطاقات المناديب بالتعديل الفوري
+  // ---------------------------------------------------------------------------
+  function enhanceNativeAdminCenterModal() {
+    var titleEl = null;
+    var els = document.querySelectorAll("h1, h2, h3, h4, div, span, p");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el || el.children.length > 2) continue;
+      if (el.closest && el.closest("#abAdminProModal, #abAdminProHub")) continue;
+      var t = norm(el.textContent);
+      if (t.length >= 12 && t.length <= 48 && t.indexOf("مركز إدارة أبوسيف الشامل") !== -1) {
+        titleEl = el;
+        break;
+      }
+    }
+    if (!titleEl) return;
+
+    titleEl.setAttribute("data-ab-admin-center-title", "1");
+
+    // الصعود لحاوية النافذة نفسها
+    var modalBox = titleEl.parentElement;
+    for (var step = 0; step < 5 && modalBox && modalBox !== document.body; step++) {
+      var mt = norm(modalBox.textContent);
+      if (mt.indexOf("مركز إدارة أبوسيف الشامل") !== -1 && (mt.indexOf("نسخ الرابط") !== -1 || mt.indexOf("الحالات والنشر") !== -1)) {
+        break;
+      }
+      modalBox = modalBox.parentElement;
+    }
+    if (!modalBox || modalBox === document.body) return;
+
+    // توضيح وصف «فريق المناديب المخفيين...»
+    var descEl = null;
+    var allNodes = modalBox.querySelectorAll("div, p, span");
+    for (var d = 0; d < allNodes.length; d++) {
+      var dn = allNodes[d];
+      if (!dn || dn.children.length > 2) continue;
+      var dt = norm(dn.textContent);
+      if (dt.indexOf("فريق المناديب المخفيين") !== -1 && dt.length <= 180) {
+        dn.setAttribute("data-ab-admin-center-desc", "1");
+        descEl = dn;
+        break;
+      }
+    }
+
+    // إذا كان تبويب المناديب ظاهراً، نضيف شريط «➕ إضافة / إدارة المناديب» ونحسّن البطاقات
+    var copyBtns = [];
+    var mBtns = modalBox.querySelectorAll("button, a");
+    for (var b = 0; b < mBtns.length; b++) {
+      if (mBtns[b].closest && mBtns[b].closest(".ab-extra-rep-card, .ab-native-rep-bar, .ab-native-card-tools")) continue;
+      if (norm(mBtns[b].textContent).indexOf("نسخ الرابط") !== -1) {
+        copyBtns.push(mBtns[b]);
+      }
+    }
+    if (!copyBtns.length) return;
+
+    // إضافة زر «➕ إضافة مندوب جديد / إدارة كاملة» تحت الوصف
+    if (descEl && descEl.parentNode) {
+      var bar = modalBox.querySelector(".ab-native-rep-bar");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.className = "ab-native-rep-bar";
+        bar.innerHTML = '<button type="button" class="ab-native-rep-add-btn">➕ إضافة مندوب جديد / إدارة جميع المناديب</button>';
+        bar.querySelector("button").addEventListener("click", function () {
+          openRepsManagerTool(null);
+        });
+        descEl.parentNode.insertBefore(bar, descEl.nextSibling);
+      }
+    }
+
+    var reps = getAllRepsUnified();
+    var matchedRepIds = {};
+    var lastNativeCard = null;
+
+    for (var c = 0; c < copyBtns.length; c++) {
+      var cb = copyBtns[c];
+      // الصعود لبطاقة المندوب الواحدة التي تحتوي «كلمة المرور» و«نسخ الرابط»
+      var card = cb.parentElement;
+      for (var up = 0; up < 4 && card && card !== modalBox; up++) {
+        var ct = norm(card.textContent);
+        if (ct.indexOf("كلمة المرور") !== -1 && ct.indexOf("نسخ الرابط") !== -1) {
+          if (card.querySelectorAll("button").length <= 5) break;
+        }
+        card = card.parentElement;
+      }
+      if (!card || card === modalBox) continue;
+      lastNativeCard = card;
+      card.setAttribute("data-ab-native-rep-card", "1");
+
+      // جعل تخطيط البطاقة مرناً ليقبل صف أزرار التعديل أسفلها بنظافة
+      try {
+        var cst = getComputedStyle(card);
+        if (cst.display === "flex") card.style.setProperty("flex-wrap", "wrap", "important");
+      } catch (eFlex) {}
+
+      // تحديد عنصر الاسم وعنصر كلمة المرور داخل البطاقة
+      var nameEl = card.querySelector('[data-ab-native-rep-name="1"]');
+      var passEl = card.querySelector('[data-ab-native-rep-pass="1"]');
+
+      if (!nameEl || !passEl) {
+        var leaves = card.querySelectorAll("div, span, p, b, strong");
+        for (var l = 0; l < leaves.length; l++) {
+          var lf = leaves[l];
+          if (!lf || lf.closest("button, a, .ab-native-card-tools")) continue;
+          if (lf.children.length > 1) continue;
+          var lt = norm(lf.textContent);
+          if (!lt || lt.length > 65) continue;
+          if (!passEl && lt.indexOf("كلمة المرور") !== -1) {
+            passEl = lf;
+            passEl.setAttribute("data-ab-native-rep-pass", "1");
+          } else if (!nameEl && lt.indexOf("كلمة المرور") === -1 && lt.indexOf("نسخ الرابط") === -1 && lt.length >= 3) {
+            nameEl = lf;
+            nameEl.setAttribute("data-ab-native-rep-name", "1");
+          }
+        }
+      }
+
+      // حفظ القيم الأصلية للبطاقة مرة واحدة لربطها بالمندوب حتى بعد تعديل اسمه
+      var origPhone = card.getAttribute("data-ab-orig-rep-phone") || "";
+      var origName = card.getAttribute("data-ab-orig-rep-name") || "";
+      if (!origPhone && passEl) {
+        var pm = toEnDigits(norm(passEl.textContent)).match(/(\d{6,15})/);
+        if (pm) {
+          origPhone = pm[1];
+          card.setAttribute("data-ab-orig-rep-phone", origPhone);
+        }
+      }
+      if (!origName && nameEl) {
+        origName = norm(nameEl.textContent).replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, "").trim();
+        card.setAttribute("data-ab-orig-rep-name", origName);
+      }
+
+      // مطابقة البطاقة مع قائمة المناديب الموحدة
+      var repIdx = -1;
+      for (var r = 0; r < reps.length; r++) {
+        var rr = reps[r];
+        if (!rr) continue;
+        if (origPhone && (cleanPhone(rr.origPhone) === origPhone || cleanPhone(rr.phone) === origPhone)) {
+          repIdx = r; break;
+        }
+        if (origName && (norm(rr.origName) === origName || norm(rr.name) === origName)) {
+          repIdx = r; break;
+        }
+      }
+
+      // إذا حذف المدير هذا المندوب نُخفي بطاقته هنا
+      if (repIdx === -1 && isDeletedSeed(origName, origPhone)) {
+        card.setAttribute("data-ab-rep-card-deleted", "1");
+        continue;
+      } else {
+        card.removeAttribute("data-ab-rep-card-deleted");
+      }
+
+      if (repIdx !== -1) {
+        var repObj = reps[repIdx];
+        matchedRepIds[String(repObj.id || repIdx)] = true;
+
+        // تحديث الاسم وكلمة المرور في البطاقة إذا عدّلهما المدير
+        if (nameEl) {
+          var wantName = "🚚 " + norm(repObj.name);
+          if (norm(nameEl.textContent) !== norm(wantName)) {
+            nameEl.textContent = wantName;
+          }
+        }
+        if (passEl) {
+          var showCode = norm(repObj.code || repObj.phone || origPhone);
+          var wantPass = "كلمة المرور: " + showCode + (repObj.area ? (" • " + norm(repObj.area)) : "");
+          if (norm(passEl.textContent) !== norm(wantPass)) {
+            passEl.textContent = wantPass;
+          }
+        }
+
+        if (repObj.active === false) card.setAttribute("data-ab-rep-suspended", "1");
+        else card.removeAttribute("data-ab-rep-suspended");
+
+        // إضافة صف أزرار (✏️ تعديل | 💬 واتساب) أسفل البطاقة بدون المساس بزر «نسخ الرابط»
+        var tools = card.querySelector(".ab-native-card-tools");
+        if (!tools) {
+          tools = document.createElement("div");
+          tools.className = "ab-native-card-tools";
+          card.appendChild(tools);
+        }
+
+        var waP = formatWaPhone(repObj.phone || repObj.code);
+        var invMsg = "🏪 *تطبيق أبوسيف للتجارة العامة*\nرابطك السري كمندوب (" + norm(repObj.name) + "):\n" + buildSecretRepUrl(repObj);
+        var stateKey = norm(repObj.name) + "|" + showCode + "|" + (repObj.active === false ? "0" : "1");
+
+        if (tools.getAttribute("data-ab-tools-state") !== stateKey) {
+          tools.setAttribute("data-ab-tools-state", stateKey);
+          tools.innerHTML =
+            (repObj.active === false ? '<span class="ab-nct-stat-off">⛔ موقوف</span>' : '') +
+            '<button type="button" class="ab-nct-btn ab-nct-edit">✏️ تعديل الاسم/البيانات</button>' +
+            (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '?text=' + encodeURIComponent(invMsg) + '">💬 واتساب</a>') : '');
+
+          (function (targetIdx) {
+            var editB = tools.querySelector(".ab-nct-edit");
+            if (editB) {
+              editB.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                openRepsManagerTool(targetIdx);
+              });
+            }
+          })(repIdx);
+        }
+      }
+    }
+
+    // عرض أي مناديب جدد أضافهم المدير (غير موجودين في البطاقات الأصلية الأربع) داخل نفس النافذة
+    if (lastNativeCard && lastNativeCard.parentNode) {
+      var parentHost = lastNativeCard.parentNode;
+      var extraHost = parentHost.querySelector("#abExtraRepsInNativeModal");
+      var extraReps = [];
+      for (var er = 0; er < reps.length; er++) {
+        if (!matchedRepIds[String(reps[er].id || er)]) {
+          extraReps.push({ rep: reps[er], idx: er });
+        }
+      }
+
+      if (!extraReps.length) {
+        if (extraHost && extraHost.parentNode) extraHost.parentNode.removeChild(extraHost);
+      } else {
+        var sig = extraReps.map(function (x) {
+          return x.idx + ":" + norm(x.rep.name) + ":" + cleanPhone(x.rep.phone) + ":" + norm(x.rep.code) + ":" + (x.rep.active === false ? 0 : 1);
+        }).join("|");
+
+        if (!extraHost) {
+          extraHost = document.createElement("div");
+          extraHost.id = "abExtraRepsInNativeModal";
+          parentHost.insertBefore(extraHost, lastNativeCard.nextSibling);
+        }
+        if (extraHost.getAttribute("data-ab-extra-sig") !== sig) {
+          extraHost.setAttribute("data-ab-extra-sig", sig);
+          extraHost.innerHTML = extraReps.map(function (item) {
+            var r = item.rep;
+            var codeStr = norm(r.code || r.phone || "");
+            var waP = formatWaPhone(r.phone || r.code);
+            var url = buildSecretRepUrl(r);
+            var invMsg = "🏪 *تطبيق أبوسيف للتجارة العامة*\nرابطك السري كمندوب (" + norm(r.name) + "):\n" + url;
+            return (
+              '<div class="ab-extra-rep-card" ' + (r.active === false ? 'style="background:#fef2f2!important;border-color:#fca5a5!important;"' : '') + '>' +
+                '<div style="flex:1;min-width:140px;text-align:right;">' +
+                  '<div data-ab-native-rep-name="1">🚚 ' + escHtml(norm(r.name)) + '</div>' +
+                  '<div data-ab-native-rep-pass="1">كلمة المرور: ' + escHtml(codeStr) + (r.area ? (' • ' + escHtml(r.area)) : '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="ab-nct-btn" data-extra-copy="' + item.idx + '">🔗 نسخ الرابط</button>' +
+                '<div class="ab-native-card-tools">' +
+                  (r.active === false ? '<span class="ab-nct-stat-off">⛔ موقوف</span>' : '') +
+                  '<button type="button" class="ab-nct-btn ab-nct-edit" data-extra-edit="' + item.idx + '">✏️ تعديل الاسم/البيانات</button>' +
+                  (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '?text=' + encodeURIComponent(invMsg) + '">💬 واتساب</a>') : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+          var ecBtns = extraHost.querySelectorAll("[data-extra-copy]");
+          for (var x = 0; x < ecBtns.length; x++) {
+            ecBtns[x].addEventListener("click", function () {
+              var idx = parseInt(this.getAttribute("data-extra-copy"), 10);
+              var listNow = getAllRepsUnified();
+              if (listNow[idx]) copyText(buildSecretRepUrl(listNow[idx]), "✅ تم نسخ الرابط السري للمندوب");
+            });
+          }
+          var eeBtns = extraHost.querySelectorAll("[data-extra-edit]");
+          for (var y = 0; y < eeBtns.length; y++) {
+            eeBtns[y].addEventListener("click", function () {
+              openRepsManagerTool(parseInt(this.getAttribute("data-extra-edit"), 10));
+            });
+          }
+        }
+      }
+    }
   }
 
   function getOrdersArchive() {
@@ -34704,13 +35172,20 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function countOrdersForRep(rep, arch) {
     var rName = norm(rep && rep.name);
+    var rOrigName = norm(rep && rep.origName);
     var rPhone = cleanPhone(rep && rep.phone);
+    var rOrigPhone = cleanPhone(rep && rep.origPhone);
     var cnt = 0;
     for (var i = 0; i < arch.length; i++) {
       var o = arch[i] || {};
       var on = norm(o.repName || (o.rep && o.rep.name) || "");
       var op = cleanPhone(o.repPhone || (o.rep && o.rep.phone) || "");
-      if ((rPhone && op && op.indexOf(rPhone) !== -1) || (rName && on && on.indexOf(rName) !== -1)) {
+      if (
+        (rPhone && op && op.indexOf(rPhone) !== -1) ||
+        (rOrigPhone && op && op.indexOf(rOrigPhone) !== -1) ||
+        (rName && on && on.indexOf(rName) !== -1) ||
+        (rOrigName && on && on.indexOf(rOrigName) !== -1)
+      ) {
         cnt++;
       }
     }
@@ -34814,7 +35289,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // ملاحظة المتجر الثابتة في الفاتورة
     var cfg = loadJson(STORE_CFG_KEY, {});
     var noteTxt = norm(cfg && cfg.invoiceNote);
     var noteBox = document.getElementById("abAdminInvoiceNoteBox");
@@ -34871,7 +35345,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (m) m.classList.remove("ab-open");
   }
 
-  // (1) إدارة جميع المناديب (رؤية الكل + إضافة + تعديل الاسم/الرقم/المنطقة/الكود + إيقاف + حذف)
+  // (1) إدارة جميع المناديب (بما فيهم المناديب المخفيين الأربعة)
   function openRepsManagerTool(editIndex) {
     var reps = getAllRepsUnified();
     var arch = getOrdersArchive();
@@ -34895,7 +35369,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         '</div>' +
         '<div class="ab-apm-form-grid">' +
           '<input type="text" class="ab-apm-input" id="abRepAreaInp" placeholder="المنطقة / خط السير (اختياري)" value="' + escHtml(editing ? (editing.area || "") : "") + '">' +
-          '<input type="text" class="ab-apm-input" id="abRepCodeInp" style="direction:ltr;text-align:right;" placeholder="كود المندوب (اختياري)" value="' + escHtml(editing ? (editing.code || "") : "") + '">' +
+          '<input type="text" class="ab-apm-input" id="abRepCodeInp" style="direction:ltr;text-align:right;" placeholder="كلمة المرور / الكود" value="' + escHtml(editing ? (editing.code || editing.phone || "") : "") + '">' +
         '</div>' +
         '<div class="ab-apm-act-row" style="margin-top:2px;">' +
           '<button type="button" class="ab-apm-primary" id="abRepSaveBtn">' + (editing ? "💾 حفظ التعديلات" : "➕ إضافة المندوب") + '</button>' +
@@ -34912,8 +35386,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     function isLockedMatch(r) {
       if (!locked || !r) return false;
-      if (cleanPhone(locked.phone) && cleanPhone(locked.phone) === cleanPhone(r.phone)) return true;
-      if (norm(locked.name) && norm(locked.name) === norm(r.name)) return true;
+      if (cleanPhone(locked.phone) && (cleanPhone(locked.phone) === cleanPhone(r.phone) || cleanPhone(locked.phone) === cleanPhone(r.origPhone))) return true;
+      if (norm(locked.name) && (norm(locked.name) === norm(r.name) || norm(locked.name) === norm(r.origName))) return true;
       return false;
     }
 
@@ -34922,7 +35396,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var qn = norm(q).toLowerCase();
       var host = document.getElementById("abRepsCardsList");
       if (!list.length) {
-        host.innerHTML = '<div style="text-align:center;color:#64748b;padding:14px;">لا يوجد مناديب مسجلون حالياً — أضف أول مندوب من النموذج أعلاه</div>';
+        host.innerHTML = '<div style="text-align:center;color:#64748b;padding:14px;">لا يوجد مناديب مسجلون حالياً</div>';
         return;
       }
 
@@ -34936,7 +35410,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         var isAct = r.active !== false;
         var isDef = isLockedMatch(r);
         var ordCnt = countOrdersForRep(r, arch);
-        var waP = formatWaPhone(r.phone);
+        var waP = formatWaPhone(r.phone || r.code);
 
         rows.push(
           '<div class="ab-apm-card-box ' + (!isAct ? "ab-rep-off" : (isDef ? "ab-rep-def" : "")) + '">' +
@@ -34945,8 +35419,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
                 '<div style="font-weight:900;font-size:13.5px;color:#064e3b;">' + (i + 1) + '. ' + escHtml(norm(r.name)) + '</div>' +
                 '<div style="font-size:11.5px;color:#334155;margin-top:2px;">' +
                   '📞 <span style="direction:ltr;display:inline-block;">' + escHtml(cleanPhone(r.phone) || "بدون رقم") + '</span>' +
+                  (r.code ? (' &nbsp;•&nbsp; 🔑 <span style="direction:ltr;display:inline-block;">' + escHtml(r.code) + '</span>') : '') +
                   (r.area ? (' &nbsp;•&nbsp; 📍 ' + escHtml(r.area)) : '') +
-                  (r.code ? (' &nbsp;•&nbsp; 🔑 ' + escHtml(r.code)) : '') +
                 '</div>' +
                 '<div style="font-size:10.5px;color:#64748b;margin-top:2px;">🧾 الطلبات المسجلة: <b>' + ordCnt + '</b></div>' +
               '</div>' +
@@ -34957,8 +35431,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
             '</div>' +
             '<div class="ab-apm-tag-btns">' +
               '<button type="button" class="ab-apm-mini-btn ab-sel" data-rep-edit="' + i + '">✏️ تعديل الاسم/البيانات</button>' +
+              '<button type="button" class="ab-apm-mini-btn" data-rep-link="' + i + '">🔗 نسخ الرابط</button>' +
               '<button type="button" class="ab-apm-mini-btn" data-rep-toggle="' + i + '">' + (isAct ? "⏸️ إيقاف" : "▶️ تفعيل") + '</button>' +
-              (!isDef ? '<button type="button" class="ab-apm-mini-btn" data-rep-def="' + i + '">⭐ تعيين كافتراضي</button>' : '') +
+              (!isDef ? '<button type="button" class="ab-apm-mini-btn" data-rep-def="' + i + '">⭐ افتراضي</button>' : '') +
               (waP ? '<a class="ab-apm-mini-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '">💬 واتساب</a>' : '') +
               (r.phone ? '<a class="ab-apm-mini-btn" href="tel:' + escHtml(cleanPhone(r.phone)) + '">📞 اتصال</a>' : '') +
               '<button type="button" class="ab-apm-mini-btn ab-warn" data-rep-del="' + i + '">🗑️ حذف</button>' +
@@ -34969,11 +35444,19 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
       host.innerHTML = rows.length ? rows.join("") : '<div style="text-align:center;color:#64748b;padding:12px;">لا توجد نتائج مطابقة للبحث</div>';
 
-      // أحداث أزرار التحكم لكل مندوب
       var eBtns = host.querySelectorAll("[data-rep-edit]");
       for (var a = 0; a < eBtns.length; a++) {
         eBtns[a].addEventListener("click", function () {
           openRepsManagerTool(parseInt(this.getAttribute("data-rep-edit"), 10));
+        });
+      }
+
+      var lBtns = host.querySelectorAll("[data-rep-link]");
+      for (var lb = 0; lb < lBtns.length; lb++) {
+        lBtns[lb].addEventListener("click", function () {
+          var idx = parseInt(this.getAttribute("data-rep-link"), 10);
+          var curList = getAllRepsUnified();
+          if (curList[idx]) copyText(buildSecretRepUrl(curList[idx]), "✅ تم نسخ رابط المندوب السري");
         });
       }
 
@@ -34987,6 +35470,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           curList[idx].active = (curList[idx].active === false);
           saveAllRepsUnified(curList, oldR, curList[idx]);
           showMsg(curList[idx].active ? ("▶️ تم تفعيل المندوب: " + curList[idx].name) : ("⏸️ تم إيقاف المندوب مؤقتاً: " + curList[idx].name));
+          syncAdminSuite();
           openRepsManagerTool(null);
         });
       }
@@ -35000,6 +35484,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           saveJson(LOCKED_REP_KEY, curList[idx]);
           saveAllRepsUnified(curList);
           showMsg("⭐ تم تعيين «" + curList[idx].name + "» كمندوب افتراضي");
+          syncAdminSuite();
           openRepsManagerTool(null);
         });
       }
@@ -35012,8 +35497,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           if (!curList[idx]) return;
           if (!confirm("هل أنت متأكد من حذف المندوب «" + curList[idx].name + "»؟")) return;
           var removed = curList.splice(idx, 1)[0];
+          markSeedDeleted(removed);
           saveAllRepsUnified(curList);
           showMsg("🗑️ تم حذف المندوب: " + (removed ? removed.name : ""));
+          syncAdminSuite();
           openRepsManagerTool(null);
         });
       }
@@ -35029,7 +35516,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var nm = norm(document.getElementById("abRepNameInp").value);
       var ph = cleanPhone(document.getElementById("abRepPhoneInp").value);
       var ar = norm(document.getElementById("abRepAreaInp").value);
-      var cd = norm(document.getElementById("abRepCodeInp").value);
+      var cd = norm(document.getElementById("abRepCodeInp").value) || ph;
 
       if (!nm) {
         showMsg("⚠️ أدخل اسم المندوب أولاً");
@@ -35052,6 +35539,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           phone: ph,
           area: ar,
           code: cd,
+          origName: nm,
+          origPhone: ph,
           active: true
         };
         curList.push(newRep);
@@ -35152,7 +35641,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (3) سجل الطلبات الكامل (تصفح + بحث + نسخ + حذف)
+  // (3) سجل الطلبات الكامل
   function openOrdersLogTool() {
     var arch = getOrdersArchive();
     var html =
@@ -35252,7 +35741,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (4) إدارة الأصناف: شارات + إخفاء مؤقت عن العملاء
+  // (4) إدارة الأصناف: شارات + إخفاء مؤقت
   function openBadgesTool() {
     var prods = getCatalogProducts();
     var html =
@@ -35334,7 +35823,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     document.getElementById("abApmDoneTagsBtn").addEventListener("click", closeModal);
   }
 
-  // (5) شريط الإعلان والتعميم الفوري (3 ألوان)
+  // (5) شريط الإعلان والتعميم الفوري
   function openPromoTool() {
     var promo = loadJson(PROMO_KEY, { enabled: false, text: "", theme: "gold" });
     var th = promo.theme || "gold";
@@ -35389,7 +35878,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // (6) إعدادات المتجر والفاتورة (ملاحظة ثابتة أسفل الفاتورة + تنبيه الحد الأدنى)
+  // (6) إعدادات المتجر والفاتورة
   function openStoreConfigTool() {
     var cfg = loadJson(STORE_CFG_KEY, { invoiceNote: "", minUnits: "" });
     var html =
@@ -35441,10 +35930,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
             '</div>'
           );
         }).join("")
-      : '<div style="text-align:center;color:#64748b;padding:10px;">أضف مناديبك من «👥 إدارة المناديب» لتوليد روابطهم تلقائياً</div>';
+      : '<div style="text-align:center;color:#64748b;padding:10px;">أضف مناديبك من «👥 إدارة المناديب»</div>';
 
     var html =
-      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">انسخ رسالة التثبيت والطلب الجاهزة لأي مندوب وأرسلها له أو لعملائه بضغطة زر:</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">انسخ رسالة التثبيت والرابط السري لأي مندوب وأرسلها له أو لعملائه بضغطة زر:</div>' +
       listHtml +
       '<button type="button" class="ab-apm-primary" id="abApmCopyAppUrlBtn" style="width:100%;margin-top:6px;">🔗 نسخ رابط التطبيق الرسمي فقط</button>';
 
@@ -35454,7 +35943,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return (
         "🏪 *تطبيق أبوسيف للتجارة العامة — الطلب بالجملة*\n" +
         "اطلب بضاعتك في ثوانٍ بلمسة واحدة (يعمل حتى بدون نت):\n" +
-        APP_URL + "\n\n" +
+        buildSecretRepUrl(r) + "\n\n" +
         "🚚 مندوبك المعتمد: *" + norm(r.name) + "*\n" +
         (r.area ? ("📍 المنطقة: " + norm(r.area) + "\n") : "") +
         (r.phone ? ("📞 جوال المندوب: " + cleanPhone(r.phone)) : "")
@@ -35465,7 +35954,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     for (var i = 0; i < cBtns.length; i++) {
       cBtns[i].addEventListener("click", function () {
         var idx = parseInt(this.getAttribute("data-rep-copy"), 10);
-        if (reps[idx]) copyText(makeInviteMsg(reps[idx]), "✅ تم نسخ رسالة الدعوة للمندوب");
+        if (reps[idx]) copyText(makeInviteMsg(reps[idx]), "✅ تم نسخ رسالة الدعوة والرابط السري");
       });
     }
     var wBtns = document.querySelectorAll("[data-rep-wa]");
@@ -35495,10 +35984,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     } catch (e) {}
     var jsonStr = JSON.stringify(snap, null, 2);
-    var repsOnlyStr = JSON.stringify({ ab_imp_reps_list_v3: JSON.stringify(getAllRepsUnified()) }, null, 2);
+    var repsOnlyStr = JSON.stringify({
+      ab_imp_reps_list_v3: JSON.stringify(getAllRepsUnified()),
+      ab_admin_deleted_reps_v1: JSON.stringify(loadJson(DELETED_REPS_KEY, {}))
+    }, null, 2);
 
     var html =
-      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">احفظ نسخة احتياطية كاملة لإعدادات النظام والمناديب والأرشيف، أو انقل قائمة المناديب لجهاز آخر:</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">احفظ نسخة احتياطية كاملة لإعدادات النظام والمناديب والأرشيف، أو انقل تعديلات المناديب لجهاز آخر:</div>' +
       '<div class="ab-apm-act-row" style="margin-top:0;margin-bottom:8px;">' +
         '<button type="button" class="ab-apm-primary" id="abApmCopyBkBtn">📋 نسخ النسخة الكاملة</button>' +
         '<button type="button" class="ab-apm-secondary" id="abApmDlBkBtn">⬇️ تنزيل ملف JSON</button>' +
@@ -35590,7 +36082,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     syncAdminSuite();
   }
 
-  // تنبيه الحد الأدنى للطلب إن كان مفعّلاً من المدير
   document.addEventListener("click", function (ev) {
     try {
       var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
@@ -35613,7 +36104,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, true);
 
   // ---------------------------------------------------------------------------
-  // 4) بناء وتحديث مركز قيادة المدير (v2) وإخفاء شريط المندوب للمدير
+  // 4) بناء وتحديث مركز قيادة المدير (v3)
   // ---------------------------------------------------------------------------
   function buildAdminHub() {
     var hub = document.createElement("div");
@@ -35664,7 +36155,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var realAdmin = isRealAdminSession();
       var adminUiVisible = realAdmin && !previewAsCustomer;
 
-      // 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير وإعادته فوراً للعميل أو أثناء المعاينة
+      // 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير
       var repBanner = findCatalogRepBanner();
       if (repBanner) {
         if (adminUiVisible) {
@@ -35685,7 +36176,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         for (var h = 0; h < hiddenReps.length; h++) hiddenReps[h].removeAttribute("data-ab-admin-hide-rep");
       }
 
-      // 2) إظهار/إخفاء مركز قيادة المدير أسفل «لوحة تحكم المدير» مباشرةً
+      // 2) مركز قيادة المدير أسفل «لوحة تحكم المدير»
       var hub = document.getElementById("abAdminProHub");
       var nativeAdminCard = findNativeAdminPanelCard();
 
@@ -35709,7 +36200,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         hub.style.setProperty("display", "none", "important");
       }
 
-      // 3) تطبيق شارات الأصناف والإخفاء المؤقت + شريط الإعلان وملاحظة الفاتورة
+      // 3) تحسين نافذة «👑 مركز إدارة أبوسيف الشامل» وربط بطاقات المناديب
+      enhanceNativeAdminCenterModal();
+
+      // 4) شارات الأصناف + الإعلان + ملاحظة الفاتورة
       applyProductBadgesAndVisibility(adminUiVisible);
       syncPromoAndStoreCfg();
     } catch (e) {}
@@ -35722,14 +36216,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
   window.addEventListener("load", function () {
     syncAdminSuite();
-    setTimeout(syncAdminSuite, 350);
-    setTimeout(syncAdminSuite, 1100);
+    setTimeout(syncAdminSuite, 300);
+    setTimeout(syncAdminSuite, 1000);
   });
   document.addEventListener("click", function () {
-    setTimeout(syncAdminSuite, 150);
-    setTimeout(syncAdminSuite, 500);
+    setTimeout(syncAdminSuite, 90);
+    setTimeout(syncAdminSuite, 350);
   }, false);
-  setInterval(syncAdminSuite, 1400);
+  setInterval(syncAdminSuite, 1100);
 })();
 </script>
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_END -->
