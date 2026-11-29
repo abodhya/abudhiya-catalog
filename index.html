@@ -456,6 +456,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33378,103 +33380,110 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 <!-- ABUDHIYA_DEV_STAMP_LUXURY_END -->
 
 
+
 <!-- ABUDHIYA_FULL_BLEED_IMGS_START -->
 <style id="abFullBleedImgsStyle">
-  /* 1) إزالة كل الهوامش العلوية والجانبية لبطاقة المنتج لملء المربّع 100% طولاً وعرضاً */
-  [data-ab-fb-card="2"] {
-    padding: 0 0 8px 0 !important;
-    overflow: hidden !important;
+  /* 1) جعل شبكة المنتجات تلتف حول كل بطاقة بدون مطّ عمودي يخلق فراغات داخل الكروت */
+  [data-ab-tight-grid="3"] {
+    align-items: start !important;
+  }
+
+  /* 2) تقليص هوامش الكرت وتقريب العناصر من بعضها بدون أي فراغ ميت */
+  [data-ab-tight-card="3"] {
+    padding: 5px 6px 7px 6px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
     position: relative !important;
     box-sizing: border-box !important;
   }
 
-  /* تصفير أي غلاف وسيط يحيط بإطار الصورة داخل البطاقة */
-  [data-ab-fb-wrap="2"] {
-    width: 100% !important;
-    max-width: 100% !important;
+  /* تصفير أي غلاف وسيط حول إطار الصورة */
+  [data-ab-tight-wrap="3"] {
     margin: 0 !important;
     padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-sizing: border-box !important;
-  }
-
-  /* الحفاظ على تباعد أنيق لاسم الصنف وأزرار الكميات أسفل الصورة فقط */
-  [data-ab-fb-card="2"] > :not([data-ab-fb-frame="2"]):not([data-ab-fb-wrap="2"]):not([data-ab-fb-float="2"]) {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* 2) إطار الصورة المربّع (1:1) بصفر فراغ في الطول والعرض */
-  [data-ab-fb-frame="2"] {
-    position: relative !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    aspect-ratio: 1 / 1 !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    margin: 0 0 6px 0 !important;
-    padding: 0 !important;
+    background: transparent !important;
     border: 0 !important;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
-    display: block !important;
-    line-height: 0 !important;
-    font-size: 0 !important;
-    background: #ffffff !important;
     box-sizing: border-box !important;
   }
 
-  /* الصورة نفسها تملأ 100% عرضاً و100% طولاً بدون أي هوامش أو تباعد */
-  [data-ab-fb-frame="2"] img[data-ab-fb-img="2"] {
+  /* 3) إطار الصورة يلتف حول المنتج بارتفاع تلقائي (بلا ارتفاع ثابت وبلا فراغ أسفله أو فوقه) */
+  [data-ab-tight-frame="3"] {
     position: relative !important;
-    z-index: 1 !important;
     width: 100% !important;
-    height: 100% !important;
-    min-width: 100% !important;
-    min-height: 100% !important;
-    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
-    object-fit: cover !important;
-    object-position: center center !important;
+    aspect-ratio: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    line-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 4) إبقاء حجم المنتج وشكله طبيعياً تماماً مثل السابق (بدون زوم أو قصّ أو تشويه) */
+  [data-ab-tight-frame="3"] img[data-ab-tight-img="3"] {
     display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 122px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
     transform: none !important;
     filter: none !important;
     background: transparent !important;
   }
 
-  /* إزالة أي خلفية ضبابية متبقية من الإصدار السابق */
-  [data-ab-fb-frame="2"] .ab-fb-ambient {
+  /* إزالة أي خلفية ضبابية من الإصدارات السابقة */
+  [data-ab-tight-frame="3"] .ab-fb-ambient {
     display: none !important;
   }
 
-  /* إبقاء شارة الكمية الخضراء (50 x) وزر الحذف (×) طافيين بوضوح فوق الصورة */
-  [data-ab-fb-card="2"] [data-ab-fb-float="2"],
-  [data-ab-fb-frame="2"] [data-ab-fb-float="2"] {
+  /* 5) تقريب اسم الصنف وأزرار الكميات مباشرة أسفل الصورة بدون فجوة بيضاء */
+  [data-ab-tight-card="3"] [data-ab-tight-title="3"] {
+    margin: 2px 0 3px 0 !important;
+    padding: 0 2px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    line-height: 1.3 !important;
+  }
+
+  [data-ab-tight-card="3"] [data-ab-tight-btns="3"] {
+    margin-top: 2px !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* إبقاء شارة الكمية (50 x) وزر الحذف (×) طافيين بوضوح فوق الصورة */
+  [data-ab-tight-card="3"] [data-ab-tight-float="3"],
+  [data-ab-tight-frame="3"] [data-ab-tight-float="3"] {
     z-index: 10 !important;
   }
-
-  /* تقليص أي مسافة زائدة فوق اسم الصنف */
-  [data-ab-fb-card="2"] [data-ab-fb-title="2"] {
-    margin-top: 2px !important;
-    margin-bottom: 6px !important;
-    min-height: 0 !important;
-  }
 </style>
-<script data-ab-full-bleed-imgs="2">
+<script data-ab-full-bleed-imgs="3">
 (function () {
-  if (window.__abFullBleedImgsV2) return;
-  window.__abFullBleedImgsV2 = true;
+  if (window.__abTightProductCardsV3) return;
+  window.__abTightProductCardsV3 = true;
 
-  var croppedCache = {};
+  var trimmedCache = {};
   var observedGrids = new WeakSet();
   var scanCanvas = null;
   var scanCtx = null;
@@ -33505,10 +33514,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   /**
-   * قصّ فعلي للحواف البيضاء/الرمادية/الشفافة من الأربعة جوانب + ملء مربّع 100% عرضاً وطولاً
+   * إزالة الحواف البيضاء/الشفافة الفارغة المدمجة داخل الصورة فقط
+   * مع الحفاظ الكامل على النسبة الطبيعية للمنتج (بلا قصّ وبلا تكبير)
    */
-  function buildZeroGapSquareDataUrl(img, origSrc) {
-    if (origSrc && croppedCache[origSrc]) return croppedCache[origSrc];
+  function trimPureWhiteMarginOnly(img, origSrc) {
+    if (origSrc && origSrc in trimmedCache) return trimmedCache[origSrc];
 
     var nw = img.naturalWidth || 0;
     var nh = img.naturalHeight || 0;
@@ -33518,8 +33528,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       ensureCanvases();
       if (!scanCtx || !outCtx) return null;
 
-      // 1) مسح دقيق على نسخة مصغرة لإيجاد حدود المنتج الفعلية بدون أي حواف بيضاء أو رمادية
-      var maxScan = 110;
+      var maxScan = 140;
       var sc = Math.min(1, maxScan / Math.max(nw, nh));
       var sw = Math.max(12, Math.round(nw * sc));
       var sh = Math.max(12, Math.round(nh * sc));
@@ -33530,126 +33539,104 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
       var data = scanCtx.getImageData(0, 0, sw, sh).data;
 
-      function pixAt(x, y) {
-        var i = (y * sw + x) * 4;
-        return [data[i], data[i + 1], data[i + 2], data[i + 3]];
-      }
-
-      // أخذ عينة من الزوايا الأربع لاكتشاف لون الخلفية (أبيض / رمادي فاتح / شفاف)
-      var c1 = pixAt(1, 1);
-      var c2 = pixAt(sw - 2, 1);
-      var c3 = pixAt(1, sh - 2);
-      var c4 = pixAt(sw - 2, sh - 2);
-      var bgR = (c1[0] + c2[0] + c3[0] + c4[0]) / 4;
-      var bgG = (c1[1] + c2[1] + c3[1] + c4[1]) / 4;
-      var bgB = (c1[2] + c2[2] + c3[2] + c4[2]) / 4;
-      var bgIsLight = (bgR > 195 && bgG > 195 && bgB > 195);
-
-      function isBgPixel(x, y) {
+      function isPureWhiteOrAlpha(x, y) {
         var i = (y * sw + x) * 4;
         var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-        if (a < 32) return true;
-        if (r >= 235 && g >= 235 && b >= 235) return true;
-        if (bgIsLight && Math.abs(r - bgR) <= 24 && Math.abs(g - bgG) <= 24 && Math.abs(b - bgB) <= 24) {
-          return true;
-        }
-        return false;
+        if (a < 25) return true;
+        return (r >= 245 && g >= 245 && b >= 245);
       }
 
-      // فحص الكثافة من الأربعة جوانب لتجاهل أي شوائب JPEG خفيفة
+      // التحقق أولاً أن خلفية الزوايا بيضاء أو شفافة، وإلا نترك الصورة كما هي تماماً
+      var cornersWhite = 0;
+      var cPts = [[1, 1], [sw - 2, 1], [1, sh - 2], [sw - 2, sh - 2]];
+      for (var c = 0; c < cPts.length; c++) {
+        if (isPureWhiteOrAlpha(cPts[c][0], cPts[c][1])) cornersWhite++;
+      }
+      if (cornersWhite < 2) {
+        if (origSrc) trimmedCache[origSrc] = null;
+        return null;
+      }
+
       var minY = 0;
       while (minY < sh) {
-        var nonBgTop = 0;
-        for (var x1 = 0; x1 < sw; x1++) if (!isBgPixel(x1, minY)) nonBgTop++;
-        if (nonBgTop > Math.max(2, sw * 0.04)) break;
+        var hitTop = 0;
+        for (var x1 = 0; x1 < sw; x1++) if (!isPureWhiteOrAlpha(x1, minY)) hitTop++;
+        if (hitTop > Math.max(1, sw * 0.015)) break;
         minY++;
       }
 
       var maxY = sh - 1;
       while (maxY > minY) {
-        var nonBgBot = 0;
-        for (var x2 = 0; x2 < sw; x2++) if (!isBgPixel(x2, maxY)) nonBgBot++;
-        if (nonBgBot > Math.max(2, sw * 0.04)) break;
+        var hitBot = 0;
+        for (var x2 = 0; x2 < sw; x2++) if (!isPureWhiteOrAlpha(x2, maxY)) hitBot++;
+        if (hitBot > Math.max(1, sw * 0.015)) break;
         maxY--;
       }
 
       var minX = 0;
       while (minX < sw) {
-        var nonBgL = 0;
-        for (var y1 = minY; y1 <= maxY; y1++) if (!isBgPixel(minX, y1)) nonBgL++;
-        if (nonBgL > Math.max(2, (maxY - minY + 1) * 0.04)) break;
+        var hitL = 0;
+        for (var y1 = minY; y1 <= maxY; y1++) if (!isPureWhiteOrAlpha(minX, y1)) hitL++;
+        if (hitL > Math.max(1, (maxY - minY + 1) * 0.015)) break;
         minX++;
       }
 
       var maxX = sw - 1;
       while (maxX > minX) {
-        var nonBgR = 0;
-        for (var y2 = minY; y2 <= maxY; y2++) if (!isBgPixel(maxX, y2)) nonBgR++;
-        if (nonBgR > Math.max(2, (maxY - minY + 1) * 0.04)) break;
+        var hitR = 0;
+        for (var y2 = minY; y2 <= maxY; y2++) if (!isPureWhiteOrAlpha(maxX, y2)) hitR++;
+        if (hitR > Math.max(1, (maxY - minY + 1) * 0.015)) break;
         maxX--;
       }
 
-      // حماية في حال كانت الصورة كلها فاتحة جداً
-      if ((maxX - minX) < sw * 0.14 || (maxY - minY) < sh * 0.14) {
-        minX = 0; maxX = sw - 1; minY = 0; maxY = sh - 1;
+      var trimW = maxX - minX + 1;
+      var trimH = maxY - minY + 1;
+      // إذا لم يوجد هامش أبيض فعلي يزيد عن 4% نُبقي الصورة الأصلية دون مساس
+      if (trimW < sw * 0.14 || trimH < sh * 0.14 || (trimW >= sw * 0.96 && trimH >= sh * 0.96)) {
+        if (origSrc) trimmedCache[origSrc] = null;
+        return null;
       }
 
-      // تحويل الحدود إلى أبعاد الصورة الأصلية مع اقتطاع أمان داخلي 1.5% لضمان عدم بقاء أي خيط أبيض على الأطراف
       var inv = 1 / sc;
-      var bx = Math.max(0, minX * inv);
-      var by = Math.max(0, minY * inv);
-      var bw = Math.min(nw - bx, (maxX - minX + 1) * inv);
-      var bh = Math.min(nh - by, (maxY - minY + 1) * inv);
+      var pad = 2;
+      var sx = Math.max(0, Math.floor(minX * inv) - pad);
+      var sy = Math.max(0, Math.floor(minY * inv) - pad);
+      var ex = Math.min(nw, Math.ceil((maxX + 1) * inv) + pad);
+      var ey = Math.min(nh, Math.ceil((maxY + 1) * inv) + pad);
+      var sW = Math.max(16, ex - sx);
+      var sH = Math.max(16, ey - sy);
 
-      var bleedX = bw * 0.015;
-      var bleedY = bh * 0.015;
-      bx += bleedX;
-      by += bleedY;
-      bw = Math.max(12, bw - bleedX * 2);
-      bh = Math.max(12, bh - bleedY * 2);
+      // الحفاظ التام على النسبة الطبيعية للمنتج (لا تحويل إلى مربّع ولا قصّ من المنتج)
+      var outScale = Math.min(1, 440 / Math.max(sW, sH));
+      var outW = Math.max(16, Math.round(sW * outScale));
+      var outH = Math.max(16, Math.round(sH * outScale));
 
-      // 2) حساب مستطيل القصّ النهائي ليملأ المربّع 100% طولاً وعرضاً
-      //    (مع توازن ذكي خفيف جداً <= 12% لحفظ أكبر جزء من اسم الصنف دون أي تشويه ملحوظ)
-      var aspect = bw / bh;
-      var sx = bx, sy = by, sW = bw, sH = bh;
-
-      if (aspect > 1.12) {
-        sW = Math.min(bw, bh * 1.12);
-        sx = bx + (bw - sW) / 2;
-      } else if (aspect < 0.89) {
-        sH = Math.min(bh, bw / 0.89);
-        sy = by + (bh - sH) / 2;
-      }
-
-      // 3) رسم النسخة النهائية بدقة عالية في مربّع 460×460 ممتلئ بالكامل من الزاوية للزاوية
-      var OUT = 460;
-      outCanvas.width = OUT;
-      outCanvas.height = OUT;
+      outCanvas.width = outW;
+      outCanvas.height = outH;
       outCtx.imageSmoothingEnabled = true;
       try { outCtx.imageSmoothingQuality = "high"; } catch (eQ) {}
-      outCtx.fillStyle = "#ffffff";
-      outCtx.fillRect(0, 0, OUT, OUT);
-      outCtx.drawImage(img, sx, sy, sW, sH, 0, 0, OUT, OUT);
+      outCtx.clearRect(0, 0, outW, outH);
+      outCtx.drawImage(img, sx, sy, sW, sH, 0, 0, outW, outH);
 
-      var url = outCanvas.toDataURL("image/jpeg", 0.92);
+      var url = outCanvas.toDataURL("image/png");
       if (origSrc && url && url.length > 100) {
-        croppedCache[origSrc] = url;
+        trimmedCache[origSrc] = url;
       }
       return url;
     } catch (e) {
+      if (origSrc) trimmedCache[origSrc] = null;
       return null;
     }
   }
 
-  function applyZeroGapImage(img, frame) {
+  function applyTightImage(img, frame) {
     if (!img || !frame) return;
-    img.setAttribute("data-ab-fb-img", "2");
+    img.setAttribute("data-ab-tight-img", "3");
 
-    // إزالة أي طبقة خلفية ضبابية من v1
     var oldAmb = frame.querySelector(".ab-fb-ambient");
     if (oldAmb && oldAmb.parentNode) oldAmb.parentNode.removeChild(oldAmb);
 
-    if (img.getAttribute("data-ab-fb-cropped") === "2") return;
+    if (img.getAttribute("data-ab-tight-trimmed") === "3") return;
     if (!img.complete || !img.naturalWidth) return;
 
     var origSrc = img.getAttribute("data-ab-orig-src") || img.currentSrc || img.getAttribute("src") || "";
@@ -33658,10 +33645,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       img.setAttribute("data-ab-orig-src", origSrc);
     }
 
-    var croppedUrl = buildZeroGapSquareDataUrl(img, origSrc);
-    img.setAttribute("data-ab-fb-cropped", "2");
-    if (croppedUrl) {
-      img.src = croppedUrl;
+    var trimmedUrl = trimPureWhiteMarginOnly(img, origSrc);
+    img.setAttribute("data-ab-tight-trimmed", "3");
+    if (trimmedUrl) {
+      img.src = trimmedUrl;
     }
   }
 
@@ -33673,7 +33660,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (idLow === "prodgrid" || idLow === "cataloggrid" || idLow === "app" || idLow === "main") break;
 
       var t = norm(cur.textContent);
-      // استبعاد بطاقة «بطاطس طبيعي رنجو» الأفقية
+      // استبعاد بطاقة مجموعة البطاطس الأفقية
       if (t.indexOf("اضغط لعرض الأحجام") !== -1 || t.indexOf("عرض الأحجام والنكهات") !== -1) {
         return null;
       }
@@ -33693,6 +33680,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (isGridChild) {
           if (cur.offsetWidth > 0 && cur.offsetWidth > winW * 0.72) return null;
           if (cur.querySelectorAll("button").length >= 1 && cur.querySelectorAll("img").length === 1) {
+            par.setAttribute("data-ab-tight-grid", "3");
             return cur;
           }
         }
@@ -33707,10 +33695,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var kids = container.children;
     for (var i = 0; i < kids.length; i++) {
       var ch = kids[i];
-      if (!ch || ch.getAttribute("data-ab-fb-frame") === "2" || ch.getAttribute("data-ab-fb-wrap") === "2") continue;
+      if (!ch || ch.getAttribute("data-ab-tight-frame") === "3" || ch.getAttribute("data-ab-tight-wrap") === "3") continue;
       try {
         if (getComputedStyle(ch).position === "absolute") {
-          ch.setAttribute("data-ab-fb-float", "2");
+          ch.setAttribute("data-ab-tight-float", "3");
         }
       } catch (e) {}
     }
@@ -33718,10 +33706,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function processProductImg(img) {
     if (!img || isExcludedEl(img)) return;
-    if (img.getAttribute("data-ab-fb-done") === "2") {
-      if (img.complete && img.naturalWidth && img.getAttribute("data-ab-fb-cropped") !== "2") {
-        var f0 = img.closest('[data-ab-fb-frame="2"]');
-        if (f0) applyZeroGapImage(img, f0);
+    if (img.getAttribute("data-ab-tight-done") === "3") {
+      if (img.complete && img.naturalWidth && img.getAttribute("data-ab-tight-trimmed") !== "3") {
+        var f0 = img.closest('[data-ab-tight-frame="3"]');
+        if (f0) applyTightImage(img, f0);
       }
       return;
     }
@@ -33732,15 +33720,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var card = findCardForProductImg(img);
     if (!card) return;
 
-    card.setAttribute("data-ab-fb-card", "2");
+    card.setAttribute("data-ab-tight-card", "3");
     markFloatingBadges(card);
 
-    // تحديد أو إنشاء إطار المربّع المباشر للصورة، وتصفير أي غلاف وسيط بينه وبين البطاقة
     var frame = null;
     var par = img.parentElement;
     if (par === card) {
       frame = document.createElement("div");
-      frame.className = "ab-fb-frame";
+      frame.className = "ab-tight-frame";
       card.insertBefore(frame, img);
       frame.appendChild(img);
     } else if (par && par.querySelectorAll("img").length === 1 && !par.querySelector("table, input") && norm(par.textContent).length <= 16) {
@@ -33748,38 +33735,41 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var up = frame.parentElement;
       while (up && up !== card && up !== document.body) {
         if (up.querySelectorAll("button").length === 0 || norm(up.textContent).length <= 16) {
-          up.setAttribute("data-ab-fb-wrap", "2");
+          up.setAttribute("data-ab-tight-wrap", "3");
         }
         up = up.parentElement;
       }
     } else if (par) {
       frame = document.createElement("div");
-      frame.className = "ab-fb-frame";
+      frame.className = "ab-tight-frame";
       par.insertBefore(frame, img);
       frame.appendChild(img);
     }
 
     if (!frame) return;
-    frame.setAttribute("data-ab-fb-frame", "2");
+    frame.setAttribute("data-ab-tight-frame", "3");
     markFloatingBadges(frame);
 
-    // تقليص أي فراغ علوي زائد لعنوان المنتج أسفل الصورة
-    var anchorAfter = (frame.parentElement && frame.parentElement !== card && frame.parentElement.getAttribute("data-ab-fb-wrap") === "2")
-      ? frame.parentElement
-      : frame;
-    var nextEl = anchorAfter.nextElementSibling;
-    if (nextEl && nextEl.getAttribute("data-ab-fb-float") !== "2" && !nextEl.querySelector("button")) {
-      nextEl.setAttribute("data-ab-fb-title", "2");
+    // ضبط مسافات العنوان وأزرار الكميات مباشرة أسفل الصورة
+    var kids = card.children;
+    for (var k = 0; k < kids.length; k++) {
+      var el = kids[k];
+      if (!el || el === frame || el.contains(frame) || el.getAttribute("data-ab-tight-float") === "3") continue;
+      if (el.querySelector("button")) {
+        el.setAttribute("data-ab-tight-btns", "3");
+      } else if (norm(el.textContent).length > 0) {
+        el.setAttribute("data-ab-tight-title", "3");
+      }
     }
 
-    img.setAttribute("data-ab-fb-done", "2");
-    img.setAttribute("data-ab-fb-img", "2");
+    img.setAttribute("data-ab-tight-done", "3");
+    img.setAttribute("data-ab-tight-img", "3");
 
     if (img.complete && img.naturalWidth > 0) {
-      applyZeroGapImage(img, frame);
+      applyTightImage(img, frame);
     } else {
       img.addEventListener("load", function () {
-        applyZeroGapImage(img, frame);
+        applyTightImage(img, frame);
       }, { once: true });
     }
   }
