@@ -458,6 +458,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33381,40 +33383,45 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_FULL_BLEED_IMGS_START -->
 <style id="abFullBleedImgsStyle">
-  /* 1) جعل شبكة المنتجات تلتف حول كل بطاقة بدون مطّ عمودي يخلق فراغات داخل الكروت */
-  [data-ab-tight-grid="3"] {
-    align-items: start !important;
+  /* 1) محاذاة البطاقات المتجاورة بنفس الارتفاع بدون فجوات مزعجة */
+  [data-ab-tight-grid="4"] {
+    align-items: stretch !important;
   }
 
-  /* 2) تقليص هوامش الكرت وتقريب العناصر من بعضها بدون أي فراغ ميت */
-  [data-ab-tight-card="3"] {
-    padding: 5px 6px 7px 6px !important;
+  /* 2) إزالة الهوامش والفراغات الميتة داخل كل بطاقة منتج (الرئيسية والفرعية للبطاطس) */
+  [data-ab-tight-card="4"] {
+    padding: 6px 6px 8px 6px !important;
     height: auto !important;
     min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
-    gap: 4px !important;
+    gap: 5px !important;
     position: relative !important;
     box-sizing: border-box !important;
   }
 
-  /* تصفير أي غلاف وسيط حول إطار الصورة */
-  [data-ab-tight-wrap="3"] {
+  /* فك الارتفاع الثابت والقصّ (overflow: hidden) والخلفية الرمادية عن أي غلاف وسيط حول الصورة */
+  [data-ab-tight-wrap="4"] {
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
     background: transparent !important;
     border: 0 !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
   }
 
-  /* 3) إطار الصورة يلتف حول المنتج بارتفاع تلقائي (بلا ارتفاع ثابت وبلا فراغ أسفله أو فوقه) */
-  [data-ab-tight-frame="3"] {
+  /* 3) إطار الصورة يلتف حول المنتج بارتفاع تلقائي كامل (بدون قصّ أعلى أو أسفل الكيس) */
+  [data-ab-tight-frame="4"] {
     position: relative !important;
     width: 100% !important;
     height: auto !important;
@@ -33422,9 +33429,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     max-height: none !important;
     aspect-ratio: auto !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 2px 0 !important;
     border: 0 !important;
+    border-radius: 0 !important;
     background: transparent !important;
+    box-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -33433,62 +33442,67 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-sizing: border-box !important;
   }
 
-  /* 4) إبقاء حجم المنتج وشكله طبيعياً تماماً مثل السابق (بدون زوم أو قصّ أو تشويه) */
-  [data-ab-tight-frame="3"] img[data-ab-tight-img="3"] {
+  /* 4) عرض المنتج كاملاً بحجمه ونسبته الطبيعية بدون زوم أو اقتصاص */
+  [data-ab-tight-frame="4"] img[data-ab-tight-img="4"] {
     display: block !important;
     width: auto !important;
     height: auto !important;
     max-width: 100% !important;
-    max-height: 122px !important;
+    max-height: 118px !important;
     min-width: 0 !important;
     min-height: 0 !important;
     object-fit: contain !important;
-    object-position: center !important;
+    object-position: center center !important;
     margin: 0 auto !important;
     padding: 0 !important;
     border: 0 !important;
+    border-radius: 0 !important;
     transform: none !important;
     filter: none !important;
     background: transparent !important;
   }
 
-  /* إزالة أي خلفية ضبابية من الإصدارات السابقة */
-  [data-ab-tight-frame="3"] .ab-fb-ambient {
+  [data-ab-tight-frame="4"] .ab-fb-ambient {
     display: none !important;
   }
 
-  /* 5) تقريب اسم الصنف وأزرار الكميات مباشرة أسفل الصورة بدون فجوة بيضاء */
-  [data-ab-tight-card="3"] [data-ab-tight-title="3"] {
+  /* 5) تقريب اسم الصنف وتثبيت أزرار الكميات في أسفل الكرت لمحاذاة متناسقة */
+  [data-ab-tight-card="4"] [data-ab-tight-title="4"] {
     margin: 2px 0 3px 0 !important;
     padding: 0 2px !important;
     min-height: 0 !important;
     height: auto !important;
-    line-height: 1.3 !important;
+    line-height: 1.32 !important;
   }
 
-  [data-ab-tight-card="3"] [data-ab-tight-btns="3"] {
-    margin-top: 2px !important;
+  [data-ab-tight-card="4"] [data-ab-tight-btns="4"] {
+    margin-top: auto !important;
     margin-bottom: 0 !important;
-    padding-top: 0 !important;
+    padding-top: 3px !important;
   }
 
-  /* إبقاء شارة الكمية (50 x) وزر الحذف (×) طافيين بوضوح فوق الصورة */
-  [data-ab-tight-card="3"] [data-ab-tight-float="3"],
-  [data-ab-tight-frame="3"] [data-ab-tight-float="3"] {
+  [data-ab-tight-card="4"] [data-ab-tight-float="4"],
+  [data-ab-tight-frame="4"] [data-ab-tight-float="4"] {
     z-index: 10 !important;
   }
+
+  /* 6) رفع شريط توقيع «أبوضياء للحلول الذكية» بالكامل فوق الشريط السفلي العائم */
+  .ab-dev-slim-bar {
+    margin-bottom: 94px !important;
+  }
 </style>
-<script data-ab-full-bleed-imgs="3">
+<script data-ab-full-bleed-imgs="4">
 (function () {
-  if (window.__abTightProductCardsV3) return;
-  window.__abTightProductCardsV3 = true;
+  if (window.__abTightProductCardsV4) return;
+  window.__abTightProductCardsV4 = true;
 
   var trimmedCache = {};
-  var observedGrids = new WeakSet();
   var scanCanvas = null;
   var scanCtx = null;
   var outCanvas = null;
   var outCtx = null;
+  var bodyObserverAttached = false;
+  var pendingTimer = null;
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -33515,7 +33529,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   /**
    * إزالة الحواف البيضاء/الشفافة الفارغة المدمجة داخل الصورة فقط
-   * مع الحفاظ الكامل على النسبة الطبيعية للمنتج (بلا قصّ وبلا تكبير)
+   * مع الحفاظ التام على شكل وحجم المنتج بدون أي قصّ
    */
   function trimPureWhiteMarginOnly(img, origSrc) {
     if (origSrc && origSrc in trimmedCache) return trimmedCache[origSrc];
@@ -33546,7 +33560,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         return (r >= 245 && g >= 245 && b >= 245);
       }
 
-      // التحقق أولاً أن خلفية الزوايا بيضاء أو شفافة، وإلا نترك الصورة كما هي تماماً
       var cornersWhite = 0;
       var cPts = [[1, 1], [sw - 2, 1], [1, sh - 2], [sw - 2, sh - 2]];
       for (var c = 0; c < cPts.length; c++) {
@@ -33591,7 +33604,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
       var trimW = maxX - minX + 1;
       var trimH = maxY - minY + 1;
-      // إذا لم يوجد هامش أبيض فعلي يزيد عن 4% نُبقي الصورة الأصلية دون مساس
       if (trimW < sw * 0.14 || trimH < sh * 0.14 || (trimW >= sw * 0.96 && trimH >= sh * 0.96)) {
         if (origSrc) trimmedCache[origSrc] = null;
         return null;
@@ -33606,7 +33618,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var sW = Math.max(16, ex - sx);
       var sH = Math.max(16, ey - sy);
 
-      // الحفاظ التام على النسبة الطبيعية للمنتج (لا تحويل إلى مربّع ولا قصّ من المنتج)
       var outScale = Math.min(1, 440 / Math.max(sW, sH));
       var outW = Math.max(16, Math.round(sW * outScale));
       var outH = Math.max(16, Math.round(sH * outScale));
@@ -33631,12 +33642,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function applyTightImage(img, frame) {
     if (!img || !frame) return;
-    img.setAttribute("data-ab-tight-img", "3");
+    img.setAttribute("data-ab-tight-img", "4");
 
     var oldAmb = frame.querySelector(".ab-fb-ambient");
     if (oldAmb && oldAmb.parentNode) oldAmb.parentNode.removeChild(oldAmb);
 
-    if (img.getAttribute("data-ab-tight-trimmed") === "3") return;
+    if (img.getAttribute("data-ab-tight-trimmed") === "4") return;
     if (!img.complete || !img.naturalWidth) return;
 
     var origSrc = img.getAttribute("data-ab-orig-src") || img.currentSrc || img.getAttribute("src") || "";
@@ -33646,10 +33657,24 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
 
     var trimmedUrl = trimPureWhiteMarginOnly(img, origSrc);
-    img.setAttribute("data-ab-tight-trimmed", "3");
+    img.setAttribute("data-ab-tight-trimmed", "4");
     if (trimmedUrl) {
       img.src = trimmedUrl;
     }
+  }
+
+  function hasQtyButtons(el) {
+    var btns = el.querySelectorAll("button, [role='button'], [onclick]");
+    if (btns.length < 4) return false;
+    var hits = 0;
+    for (var i = 0; i < btns.length; i++) {
+      var bt = norm(btns[i].textContent);
+      if (/^(?:10|20|30|40|50|100|200|300)$/.test(bt)) {
+        hits++;
+        if (hits >= 3) return true;
+      }
+    }
+    return false;
   }
 
   function findCardForProductImg(img) {
@@ -33660,30 +33685,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (idLow === "prodgrid" || idLow === "cataloggrid" || idLow === "app" || idLow === "main") break;
 
       var t = norm(cur.textContent);
-      // استبعاد بطاقة مجموعة البطاطس الأفقية
+      // استبعاد شريط رأس مجموعة البطاطس فقط وليس البطاقات الداخلية التي تحتوي على أزرار الكميات
       if (t.indexOf("اضغط لعرض الأحجام") !== -1 || t.indexOf("عرض الأحجام والنكهات") !== -1) {
         return null;
       }
+      // استبعاد عناصر نافذة الإشعارات («اطلب الآن»)
+      if (t.indexOf("من أحدث الأصناف") !== -1 && t.indexOf("اطلب الآن") !== -1) {
+        return null;
+      }
 
-      var par = cur.parentElement;
-      if (par) {
-        var parId = String(par.id || "").toLowerCase();
-        var isGridChild = (parId === "prodgrid" || parId === "cataloggrid");
-        if (!isGridChild) {
-          try {
-            var pst = getComputedStyle(par);
-            if ((pst.display === "grid" || pst.display === "flex") && cur.offsetWidth > 95 && cur.offsetWidth < winW * 0.68) {
-              isGridChild = true;
-            }
-          } catch (e) {}
+      if (cur.querySelectorAll("img").length === 1 && hasQtyButtons(cur)) {
+        var par = cur.parentElement;
+        var w = cur.offsetWidth || 0;
+        if (w > 0 && w > winW * 0.78) return null;
+        if (par && par !== document.body) {
+          par.setAttribute("data-ab-tight-grid", "4");
         }
-        if (isGridChild) {
-          if (cur.offsetWidth > 0 && cur.offsetWidth > winW * 0.72) return null;
-          if (cur.querySelectorAll("button").length >= 1 && cur.querySelectorAll("img").length === 1) {
-            par.setAttribute("data-ab-tight-grid", "3");
-            return cur;
-          }
-        }
+        return cur;
       }
       cur = cur.parentElement;
     }
@@ -33695,10 +33713,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var kids = container.children;
     for (var i = 0; i < kids.length; i++) {
       var ch = kids[i];
-      if (!ch || ch.getAttribute("data-ab-tight-frame") === "3" || ch.getAttribute("data-ab-tight-wrap") === "3") continue;
+      if (!ch || ch.getAttribute("data-ab-tight-frame") === "4" || ch.getAttribute("data-ab-tight-wrap") === "4") continue;
       try {
         if (getComputedStyle(ch).position === "absolute") {
-          ch.setAttribute("data-ab-tight-float", "3");
+          ch.setAttribute("data-ab-tight-float", "4");
         }
       } catch (e) {}
     }
@@ -33706,9 +33724,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   function processProductImg(img) {
     if (!img || isExcludedEl(img)) return;
-    if (img.getAttribute("data-ab-tight-done") === "3") {
-      if (img.complete && img.naturalWidth && img.getAttribute("data-ab-tight-trimmed") !== "3") {
-        var f0 = img.closest('[data-ab-tight-frame="3"]');
+    if (img.getAttribute("data-ab-tight-done") === "4") {
+      if (img.complete && img.naturalWidth && img.getAttribute("data-ab-tight-trimmed") !== "4") {
+        var f0 = img.closest('[data-ab-tight-frame="4"]');
         if (f0) applyTightImage(img, f0);
       }
       return;
@@ -33720,9 +33738,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var card = findCardForProductImg(img);
     if (!card) return;
 
-    card.setAttribute("data-ab-tight-card", "3");
+    card.setAttribute("data-ab-tight-card", "4");
     markFloatingBadges(card);
 
+    // تحديد إطار الصورة المباشر + تحرير كل الأغلفة الوسيطة بينه وبين البطاقة من القصّ واللون الرمادي
     var frame = null;
     var par = img.parentElement;
     if (par === card) {
@@ -33730,12 +33749,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       frame.className = "ab-tight-frame";
       card.insertBefore(frame, img);
       frame.appendChild(img);
-    } else if (par && par.querySelectorAll("img").length === 1 && !par.querySelector("table, input") && norm(par.textContent).length <= 16) {
+    } else if (par && par.querySelectorAll("img").length === 1 && !par.querySelector("table, input") && !hasQtyButtons(par)) {
       frame = par;
       var up = frame.parentElement;
       while (up && up !== card && up !== document.body) {
-        if (up.querySelectorAll("button").length === 0 || norm(up.textContent).length <= 16) {
-          up.setAttribute("data-ab-tight-wrap", "3");
+        if (!hasQtyButtons(up)) {
+          up.setAttribute("data-ab-tight-wrap", "4");
         }
         up = up.parentElement;
       }
@@ -33747,23 +33766,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
 
     if (!frame) return;
-    frame.setAttribute("data-ab-tight-frame", "3");
+    frame.setAttribute("data-ab-tight-frame", "4");
     markFloatingBadges(frame);
 
-    // ضبط مسافات العنوان وأزرار الكميات مباشرة أسفل الصورة
+    // ضبط مسافات العنوان وتثبيت صفوف أزرار الكميات في الأسفل
     var kids = card.children;
     for (var k = 0; k < kids.length; k++) {
       var el = kids[k];
-      if (!el || el === frame || el.contains(frame) || el.getAttribute("data-ab-tight-float") === "3") continue;
-      if (el.querySelector("button")) {
-        el.setAttribute("data-ab-tight-btns", "3");
+      if (!el || el === frame || el.contains(frame) || el.getAttribute("data-ab-tight-float") === "4") continue;
+      if (hasQtyButtons(el) || el.querySelector("button")) {
+        el.setAttribute("data-ab-tight-btns", "4");
       } else if (norm(el.textContent).length > 0) {
-        el.setAttribute("data-ab-tight-title", "3");
+        el.setAttribute("data-ab-tight-title", "4");
       }
     }
 
-    img.setAttribute("data-ab-tight-done", "3");
-    img.setAttribute("data-ab-tight-img", "3");
+    img.setAttribute("data-ab-tight-done", "4");
+    img.setAttribute("data-ab-tight-img", "4");
 
     if (img.complete && img.naturalWidth > 0) {
       applyTightImage(img, frame);
@@ -33777,14 +33796,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function scanAllProductCards() {
     try {
       if (!document.body) return;
-      var grid = document.getElementById("prodGrid") || document.querySelector(".products-grid, .prod-grid, #catalogGrid");
-      if (grid && !observedGrids.has(grid) && typeof MutationObserver === "function") {
-        observedGrids.add(grid);
+      if (!bodyObserverAttached && typeof MutationObserver === "function") {
+        bodyObserverAttached = true;
         try {
           var obs = new MutationObserver(function () {
-            scanAllProductCards();
+            if (pendingTimer) return;
+            pendingTimer = setTimeout(function () {
+              pendingTimer = null;
+              scanAllProductCards();
+            }, 90);
           });
-          obs.observe(grid, { childList: true, subtree: true });
+          obs.observe(document.body, { childList: true, subtree: true });
         } catch (eObs) {}
       }
 
@@ -33806,8 +33828,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     setTimeout(scanAllProductCards, 900);
   });
   document.addEventListener("click", function () {
-    setTimeout(scanAllProductCards, 100);
-    setTimeout(scanAllProductCards, 400);
+    setTimeout(scanAllProductCards, 80);
+    setTimeout(scanAllProductCards, 320);
   }, false);
   setInterval(scanAllProductCards, 1600);
 })();
