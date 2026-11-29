@@ -476,6 +476,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36364,6 +36366,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_END -->
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* زر المراقبة المباشرة السحابية داخل مركز قيادة المدير */
@@ -36438,6 +36441,104 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
+  .ab-clm-pill.ab-has-new {
+    background: #dc2626 !important;
+    border-color: #fde68a !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  /* بطاقة الإشعار الفورية العلوية عند وصول طلب جديد للمدير */
+  #abCloudOrderAlertBanner {
+    position: fixed !important;
+    top: 10px !important;
+    left: 10px !important;
+    right: 10px !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    z-index: 2147483600 !important;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.98) 0%, rgba(4, 120, 87, 0.98) 100%) !important;
+    border: 2px solid #fbbf24 !important;
+    border-radius: 16px !important;
+    padding: 11px 12px !important;
+    color: #ffffff !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-shadow: 0 18px 40px rgba(2, 44, 34, 0.55) !important;
+    display: none !important;
+    box-sizing: border-box !important;
+  }
+  #abCloudOrderAlertBanner.ab-show {
+    display: block !important;
+    animation: abAlertSlideIn 0.28s ease-out !important;
+  }
+  @keyframes abAlertSlideIn {
+    from { opacity: 0; transform: translateY(-18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .ab-coa-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 5px !important;
+  }
+  .ab-coa-title {
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+    -webkit-text-fill-color: #fde68a !important;
+  }
+  .ab-coa-close {
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50% !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+  .ab-coa-desc {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #ecfdf5 !important;
+    -webkit-text-fill-color: #ecfdf5 !important;
+    line-height: 1.45 !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-coa-acts {
+    display: flex !important;
+    gap: 7px !important;
+  }
+  .ab-coa-open-btn {
+    flex: 1 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    padding: 8px 10px !important;
+    background: #fbbf24 !important;
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-coa-mute-btn {
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 10px !important;
+    padding: 8px 10px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
 
   /* نافذة المراقبة المباشرة للمدير */
   #abCloudMonitorModal {
@@ -36474,19 +36575,19 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
-    padding: 12px 14px !important;
+    gap: 6px !important;
+    padding: 11px 12px !important;
     background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
     color: #fef3c7 !important;
   }
   #abCloudMonitorModal .ab-cm-hdr-title {
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 900 !important;
   }
   #abCloudMonitorModal .ab-cm-hdr-acts {
     display: flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
   }
   #abCloudMonitorModal .ab-cm-icon-btn {
     border: 1px solid rgba(255, 255, 255, 0.3) !important;
@@ -36494,11 +36595,18 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     border-radius: 999px !important;
-    padding: 4px 10px !important;
-    font-size: 11.5px !important;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
     cursor: pointer !important;
     font-family: inherit !important;
+    white-space: nowrap !important;
+  }
+  #abCloudMonitorModal .ab-cm-icon-btn.ab-snd-on {
+    background: rgba(251, 191, 36, 0.25) !important;
+    border-color: rgba(251, 191, 36, 0.65) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
   }
   #abCloudMonitorModal .ab-cm-tabs {
     display: grid !important;
@@ -36631,10 +36739,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="1">
+<script data-ab-cloud-sync="2">
 (function () {
-  if (window.__abCloudSyncV1) return;
-  window.__abCloudSyncV1 = true;
+  if (window.__abCloudSyncV2) return;
+  window.__abCloudSyncV2 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -36642,6 +36750,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   var QUEUE_KEY = "ab_cloud_offline_queue_v1";
   var SYNCED_ORDS_KEY = "ab_cloud_synced_orders_v1";
   var CFG_TS_KEY = "ab_cloud_cfg_ts_v1";
+  var SOUND_PREF_KEY = "ab_cloud_alert_sound_v1";
 
   var CONFIG_KEYS = [
     "ab_imp_reps_list_v3",
@@ -36660,6 +36769,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   var lastSearchLogged = "";
   var currentTab = "overview";
   var cachedSnapshot = { visitors: {}, orders: {}, activity: {}, loadedAt: 0 };
+
+  // حالة التنبيه الصوتي والمرئي الفوري للطلبات الجديدة
+  var audioCtx = null;
+  var orderBaselineReady = false;
+  var knownOrderKeys = {};
+  var unreadNewOrders = 0;
+  var alertHideTimer = null;
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -36748,6 +36864,187 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (d.length === 9 && d.charAt(0) === "7") return "967" + d;
     if (d.length === 10 && d.indexOf("07") === 0) return "967" + d.slice(1);
     return d;
+  }
+
+  // ---------------------------------------------------------------------------
+  // محرك الصوت والاهتزاز وبطاقة الإشعار الفورية (Web Audio API)
+  // ---------------------------------------------------------------------------
+  function isSoundEnabled() {
+    try {
+      return localStorage.getItem(SOUND_PREF_KEY) !== "0";
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function setSoundEnabled(on) {
+    try {
+      localStorage.setItem(SOUND_PREF_KEY, on ? "1" : "0");
+    } catch (e) {}
+    updateSoundToggleBtn();
+    showMsg(on ? "🔔 تم تفعيل صوت تنبيه الطلبات الجديدة" : "🔕 تم كتم صوت التنبيهات");
+  }
+
+  function ensureAudioCtx() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function unlockAudioOnFirstTouch() {
+    ensureAudioCtx();
+  }
+  document.addEventListener("touchstart", unlockAudioOnFirstTouch, { passive: true, once: true });
+  document.addEventListener("click", unlockAudioOnFirstTouch, { passive: true, once: true });
+
+  function playOrderAlertChime(forcePlay) {
+    if (!forcePlay && !isSoundEnabled()) return;
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([180, 80, 220]);
+      }
+    } catch (eVib) {}
+
+    try {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return;
+      var now = ctx.currentTime + 0.02;
+      var notes = [
+        { f: 880, t: 0.00, d: 0.14 },
+        { f: 1174.66, t: 0.15, d: 0.16 },
+        { f: 1567.98, t: 0.32, d: 0.28 }
+      ];
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.0001, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + n.t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.02);
+      }
+    } catch (eAud) {}
+  }
+
+  function showFloatingOrderAlert(orderObj, extraCount) {
+    var banner = document.getElementById("abCloudOrderAlertBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "abCloudOrderAlertBanner";
+      banner.innerHTML =
+        '<div class="ab-coa-top">' +
+          '<span class="ab-coa-title" id="abCoaTitle">🔔 وصل طلب جديد الآن!</span>' +
+          '<button type="button" class="ab-coa-close" id="abCoaCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="ab-coa-desc" id="abCoaDesc"></div>' +
+        '<div class="ab-coa-acts">' +
+          '<button type="button" class="ab-coa-open-btn" id="abCoaOpenBtn">🧾 عرض الطلب الآن</button>' +
+          '<button type="button" class="ab-coa-mute-btn" id="abCoaMuteBtn">🔕 كتم</button>' +
+        '</div>';
+      document.body.appendChild(banner);
+
+      document.getElementById("abCoaCloseBtn").addEventListener("click", function () {
+        banner.classList.remove("ab-show");
+      });
+      document.getElementById("abCoaOpenBtn").addEventListener("click", function () {
+        banner.classList.remove("ab-show");
+        openCloudMonitorModal("orders");
+      });
+      document.getElementById("abCoaMuteBtn").addEventListener("click", function () {
+        setSoundEnabled(false);
+        banner.classList.remove("ab-show");
+      });
+    }
+
+    var cust = norm(orderObj && orderObj.customerName) || "عميل";
+    var repN = norm(orderObj && orderObj.repName) || "مباشر";
+    var pay = norm(orderObj && orderObj.payment) || "آجل";
+    var cnt = Array.isArray(orderObj && orderObj.items) ? orderObj.items.length : 0;
+
+    document.getElementById("abCoaTitle").textContent = extraCount > 1
+      ? ("🔔 وصلت (" + extraCount + ") طلبات جديدة الآن!")
+      : "🔔 وصل طلب جديد الآن!";
+    document.getElementById("abCoaDesc").textContent =
+      "🏪 " + cust + " • 🚚 " + repN + " • 📦 " + cnt + " صنف (" + pay + ")";
+
+    banner.classList.add("ab-show");
+    if (alertHideTimer) clearTimeout(alertHideTimer);
+    alertHideTimer = setTimeout(function () {
+      banner.classList.remove("ab-show");
+    }, 12000);
+  }
+
+  function processIncomingOrdersForAlert(ordersMap) {
+    if (!ordersMap || typeof ordersMap !== "object") {
+      orderBaselineReady = true;
+      return;
+    }
+    var keys = Object.keys(ordersMap);
+
+    // في أول تحميل نسجّل كل الطلبات القديمة بدون إطلاق جرس عليها
+    if (!orderBaselineReady) {
+      for (var i = 0; i < keys.length; i++) {
+        knownOrderKeys[keys[i]] = true;
+      }
+      orderBaselineReady = true;
+      return;
+    }
+
+    var myDev = getDeviceId();
+    var freshOrders = [];
+    for (var j = 0; j < keys.length; j++) {
+      var k = keys[j];
+      if (!knownOrderKeys[k]) {
+        knownOrderKeys[k] = true;
+        var o = ordersMap[k];
+        if (o && typeof o === "object") {
+          // تجاهل الطلب فقط إذا أنشأه المدير نفسه من نفس الجهاز
+          if (!(o.devId === myDev && o.role === "مدير")) {
+            freshOrders.push(o);
+          }
+        }
+      }
+    }
+
+    if (freshOrders.length && isAdminRole()) {
+      unreadNewOrders += freshOrders.length;
+      freshOrders.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+      var latest = freshOrders[0];
+      playOrderAlertChime(false);
+      showFloatingOrderAlert(latest, freshOrders.length);
+      updateHubLiveButtonSummary();
+
+      // إشعار النظام إذا كانت الصلاحية ممنوحة مسبقاً
+      try {
+        if (typeof Notification === "function" && Notification.permission === "granted") {
+          new Notification("🔔 طلب جديد — أبوسيف للتجارة", {
+            body: (norm(latest.customerName) || "عميل") + " • المندوب: " + (norm(latest.repName) || "مباشر")
+          });
+        }
+      } catch (eNotif) {}
+    }
+  }
+
+  function updateSoundToggleBtn() {
+    var sb = document.getElementById("abCmSoundBtn");
+    if (!sb) return;
+    var on = isSoundEnabled();
+    sb.textContent = on ? "🔔 صوت" : "🔕 صامت";
+    if (on) sb.classList.add("ab-snd-on");
+    else sb.classList.remove("ab-snd-on");
   }
 
   function getDeviceId() {
@@ -36918,7 +37215,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // 1) تسجيل الزيارة ونبضة التواجد (Heartbeat) وسجل الحركات
+  // 1) تسجيل الزيارة ونبضة التواجد وسجل الحركات
   // ---------------------------------------------------------------------------
   function sendVisitorHeartbeat(isFirstLoad) {
     var devId = getDeviceId();
@@ -36983,7 +37280,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var arch = loadJson("ab_orders_archive_v1", []);
     if (Array.isArray(arch)) {
-      // نرفع آخر 15 طلباً غير مرفوعين
       var slice = arch.slice(0, 15);
       for (var i = 0; i < slice.length; i++) candidates.push(slice[i]);
     }
@@ -37046,7 +37342,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // 3) مزامنة إعدادات المدير (المناديب / الشارات / الإخفاء / الإعلان / الفاتورة)
+  // 3) مزامنة إعدادات المدير
   // ---------------------------------------------------------------------------
   function pushAdminConfigToCloud(silent) {
     if (!isAdminRole()) return;
@@ -37098,7 +37394,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     });
   }
 
-  // مراقبة تغيّر localStorage لإرسال الطلبات وإعدادات المدير لحظياً بدون تعطيل أي كود أصلي
   try {
     var origSetItem = Storage.prototype.setItem;
     if (origSetItem && !Storage.prototype.__abCloudHooked) {
@@ -37117,7 +37412,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   } catch (eHook) {}
 
-  // تتبع البحث وإضافة الكميات واعتماد الطلبات بذكاء بدون إزعاج
   document.addEventListener("input", function (ev) {
     var el = ev.target;
     if (!el || el.tagName !== "INPUT") return;
@@ -37138,10 +37432,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   document.addEventListener("click", function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
     if (!el) return;
-    if (el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub")) return;
+    if (el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abAdminProHub, #abCloudOrderAlertBanner")) return;
     var t = norm(el.textContent);
 
-    // نقرة على كمية منتج
     var tEn = toEnDigits(t);
     if (/^(?:10|20|30|40|50|100|200|300)$/.test(tEn)) {
       var card = el.closest('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
@@ -37152,7 +37445,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // نقرة على اعتماد أو إرسال طلب
     if (t.indexOf("اعتماد الطلب") !== -1 || t.indexOf("إرسال الطلب") !== -1 || t.indexOf("إرسال عبر واتساب") !== -1) {
       setTimeout(syncLocalOrdersToCloud, 400);
       setTimeout(syncLocalOrdersToCloud, 1400);
@@ -37160,8 +37452,22 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, true);
 
   // ---------------------------------------------------------------------------
-  // 4) شاشة «📡 المراقبة المباشرة» داخل لوحة المدير (4 تبويبات شاملة)
+  // 4) شاشة «📡 المراقبة المباشرة» داخل لوحة المدير
   // ---------------------------------------------------------------------------
+  function selectMonitorTab(tabName) {
+    currentTab = tabName || "overview";
+    var allTabs = document.querySelectorAll("#abCmTabs .ab-cm-tab");
+    for (var i = 0; i < allTabs.length; i++) {
+      if (allTabs[i].getAttribute("data-cm-tab") === currentTab) allTabs[i].classList.add("ab-active");
+      else allTabs[i].classList.remove("ab-active");
+    }
+    if (currentTab === "orders") {
+      unreadNewOrders = 0;
+      updateHubLiveButtonSummary();
+    }
+    renderCloudMonitorBody();
+  }
+
   function ensureMonitorModal() {
     var m = document.getElementById("abCloudMonitorModal");
     if (m) return m;
@@ -37172,6 +37478,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         '<div class="ab-cm-hdr">' +
           '<span class="ab-cm-hdr-title">📡 المراقبة السحابية المباشرة</span>' +
           '<div class="ab-cm-hdr-acts">' +
+            '<button type="button" class="ab-cm-icon-btn" id="abCmSoundBtn">🔔 صوت</button>' +
             '<button type="button" class="ab-cm-icon-btn" id="abCmRefreshBtn">🔄 تحديث</button>' +
             '<button type="button" class="ab-cm-icon-btn" id="abCmCloseBtn">✕</button>' +
           '</div>' +
@@ -37195,15 +37502,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     document.getElementById("abCmRefreshBtn").addEventListener("click", function () {
       refreshCloudMonitorData(true);
     });
+    document.getElementById("abCmSoundBtn").addEventListener("click", function () {
+      var next = !isSoundEnabled();
+      setSoundEnabled(next);
+      if (next) playOrderAlertChime(true);
+    });
     document.getElementById("abCmTabs").addEventListener("click", function (ev) {
       var tabBtn = ev.target && ev.target.closest ? ev.target.closest("[data-cm-tab]") : null;
       if (!tabBtn) return;
-      currentTab = tabBtn.getAttribute("data-cm-tab");
-      var allTabs = document.querySelectorAll("#abCmTabs .ab-cm-tab");
-      for (var i = 0; i < allTabs.length; i++) allTabs[i].classList.remove("ab-active");
-      tabBtn.classList.add("ab-active");
-      renderCloudMonitorBody();
+      selectMonitorTab(tabBtn.getAttribute("data-cm-tab"));
     });
+    updateSoundToggleBtn();
     return m;
   }
 
@@ -37230,6 +37539,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (!cloudOnline && lastCloudErr) {
       dot.classList.add("ab-off");
       sub.textContent = "⚠️ " + lastCloudErr;
+      pill.classList.remove("ab-has-new");
       pill.textContent = "افحص";
       return;
     }
@@ -37239,8 +37549,30 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var ords = objToArray(cachedSnapshot.orders);
     var now = Date.now();
     var onlineNow = vis.filter(function (v) { return (now - (Number(v.lastSeen) || 0)) <= 300000; }).length;
-    sub.textContent = "متصل الآن: " + onlineNow + " • إجمالي الزوار: " + vis.length + " • طلبات السحابة: " + ords.length;
-    pill.textContent = "عرض الكل";
+    var sndIc = isSoundEnabled() ? "🔔" : "🔕";
+    sub.textContent = sndIc + " متصل: " + onlineNow + " • الزوار: " + vis.length + " • الطلبات: " + ords.length;
+
+    if (unreadNewOrders > 0) {
+      pill.classList.add("ab-has-new");
+      pill.textContent = "🔔 +" + unreadNewOrders + " جديد";
+    } else {
+      pill.classList.remove("ab-has-new");
+      pill.textContent = "عرض الكل";
+    }
+  }
+
+  function pollOrdersFastForAdmin() {
+    if (!isAdminRole() || document.visibilityState !== "visible") return;
+    fbRequest("GET", "/orders.json", undefined, false).then(function (ords) {
+      if (ords === null) return;
+      cachedSnapshot.orders = ords || {};
+      processIncomingOrdersForAlert(cachedSnapshot.orders);
+      updateHubLiveButtonSummary();
+      var m = document.getElementById("abCloudMonitorModal");
+      if (m && m.classList.contains("ab-open") && (currentTab === "orders" || currentTab === "overview")) {
+        renderCloudMonitorBody();
+      }
+    });
   }
 
   function refreshCloudMonitorData(showToastFeedback) {
@@ -37255,7 +37587,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       fbRequest("GET", "/activity.json", undefined, false)
     ]).then(function (res) {
       if (res[0] !== null) cachedSnapshot.visitors = res[0] || {};
-      if (res[1] !== null) cachedSnapshot.orders = res[1] || {};
+      if (res[1] !== null) {
+        cachedSnapshot.orders = res[1] || {};
+        processIncomingOrdersForAlert(cachedSnapshot.orders);
+      }
       if (res[2] !== null) cachedSnapshot.activity = res[2] || {};
       cachedSnapshot.loadedAt = Date.now();
       updateHubLiveButtonSummary();
@@ -37300,7 +37635,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var todayVisitors = visitors.filter(function (v) { return (Number(v.lastSeen) || 0) >= todayTs; });
     var todayOrders = orders.filter(function (o) { return (Number(o.ts) || 0) >= todayTs; });
 
-    // (1) تبويب نظرة عامة
     if (currentTab === "overview") {
       var repCounts = {};
       for (var r = 0; r < orders.length; r++) {
@@ -37319,6 +37653,15 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           '<div class="ab-cm-kpi"><b>' + activities.length + '</b><span>⚡ حركات مسجلة</span></div>' +
         '</div>' +
 
+        '<div class="ab-cm-card" style="background:#fffbeb;border-color:#fcd34d;">' +
+          '<div style="font-weight:900;color:#78350f;margin-bottom:5px;">🔔 التنبيه الصوتي الفوري للطلبات</div>' +
+          '<div style="font-size:11.5px;color:#78350f;margin-bottom:7px;">يُفحص السيرفر تلقائياً كل 12 ثانية ويُصدر نغمة + اهتزاز + إشعار علوي فور وصول أي طلب من أي جهاز.</div>' +
+          '<div class="ab-cm-btn-row">' +
+            '<button type="button" class="ab-cm-mini ab-primary" id="abCmTestSoundBtn">🎵 تجربة صوت التنبيه</button>' +
+            '<button type="button" class="ab-cm-mini" id="abCmToggleSndCardBtn">' + (isSoundEnabled() ? "🔕 كتم الصوت" : "🔔 تشغيل الصوت") + '</button>' +
+          '</div>' +
+        '</div>' +
+
         '<div class="ab-cm-card">' +
           '<div style="font-weight:900;color:#064e3b;margin-bottom:6px;">🚚 توزيع الطلبات السحابية حسب المندوب:</div>' +
           (repRows || '<div style="color:#64748b;font-size:12px;">لم تُسجّل طلبات سحابية بعد</div>') +
@@ -37326,13 +37669,26 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
         '<div class="ab-cm-card" style="background:#f0fdf4;border-color:#86efac;">' +
           '<div style="font-weight:900;color:#064e3b;margin-bottom:5px;">☁️ مزامنة قرارات المدير لكل الأجهزة</div>' +
-          '<div style="font-size:11.5px;color:#334155;margin-bottom:8px;">اضغط الزر التالي لنشر قائمة المناديب والشارات والإعلان وملاحظة الفاتورة فوراً لجميع أجهزة العملاء والمناديب:</div>' +
+          '<div style="font-size:11.5px;color:#334155;margin-bottom:8px;">انشر قائمة المناديب والشارات والإعلان وملاحظة الفاتورة فوراً لجميع أجهزة العملاء والمناديب:</div>' +
           '<div class="ab-cm-btn-row">' +
             '<button type="button" class="ab-cm-mini ab-primary" id="abCmPushCfgNow">☁️ نشر إعداداتي للجميع الآن</button>' +
             '<button type="button" class="ab-cm-mini" id="abCmSyncLocalOrdsNow">📤 رفع طلبات هذا الجهاز</button>' +
           '</div>' +
         '</div>';
 
+      document.getElementById("abCmTestSoundBtn").addEventListener("click", function () {
+        playOrderAlertChime(true);
+        showFloatingOrderAlert({
+          customerName: "بقالة تجريبية",
+          repName: "مندوب المبيعات",
+          payment: "آجل",
+          items: [{ name: "صنف", qty: 10 }]
+        }, 1);
+      });
+      document.getElementById("abCmToggleSndCardBtn").addEventListener("click", function () {
+        setSoundEnabled(!isSoundEnabled());
+        renderCloudMonitorBody();
+      });
       document.getElementById("abCmPushCfgNow").addEventListener("click", function () {
         pushAdminConfigToCloud(false);
       });
@@ -37343,7 +37699,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return;
     }
 
-    // (2) تبويب كل الطلبات (من كل الأجهزة)
     if (currentTab === "orders") {
       body.innerHTML =
         '<input type="text" class="ab-cm-input" id="abCmOrdSearch" placeholder="🔍 ابحث باسم المحل أو المندوب أو الصنف...">' +
@@ -37414,7 +37769,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return;
     }
 
-    // (3) تبويب الزوار والمناديب
     if (currentTab === "visitors") {
       if (!visitors.length) {
         body.innerHTML = '<div style="text-align:center;color:#64748b;padding:18px;">لا يوجد زوار مسجلون بعد</div>';
@@ -37441,7 +37795,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       return;
     }
 
-    // (4) تبويب سجل الحركات المباشر
     if (currentTab === "activity") {
       var listHtml = activities.length
         ? activities.slice(0, 80).map(function (a) {
@@ -37476,13 +37829,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  function openCloudMonitorModal() {
+  function openCloudMonitorModal(targetTab) {
     var m = ensureMonitorModal();
     m.classList.add("ab-open");
+    if (targetTab) {
+      selectMonitorTab(targetTab);
+    } else if (unreadNewOrders > 0) {
+      selectMonitorTab("orders");
+    }
     refreshCloudMonitorData(false);
   }
 
-  // حقن زر «📡 المراقبة المباشرة للجميع» داخل #abAdminProHub بأمان تام
   function ensureAdminHubCloudButton() {
     var hub = document.getElementById("abAdminProHub");
     if (!hub) return;
@@ -37519,7 +37876,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // التشغيل الخلفي الخفيف (لا يؤخر إقلاع التطبيق أبداً)
+  // التشغيل الخلفي الخفيف + الفحص السريع كل 12 ثانية للمدير
   // ---------------------------------------------------------------------------
   function bootCloudSync() {
     flushOfflineQueue();
@@ -37527,18 +37884,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     sendVisitorHeartbeat(true);
     syncLocalOrdersToCloud();
     ensureAdminHubCloudButton();
+    if (isAdminRole()) {
+      refreshCloudMonitorData(false);
+    }
   }
 
   window.addEventListener("online", function () {
     flushOfflineQueue();
     syncLocalOrdersToCloud();
     sendVisitorHeartbeat(false);
+    pollOrdersFastForAdmin();
   });
 
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") {
       sendVisitorHeartbeat(false);
       pullConfigFromCloud();
+      pollOrdersFastForAdmin();
     }
   });
 
@@ -37546,6 +37908,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   setInterval(function () {
     ensureAdminHubCloudButton();
   }, 1500);
+  setInterval(function () {
+    pollOrdersFastForAdmin();
+  }, 12000);
   setInterval(function () {
     if (document.visibilityState === "visible") {
       sendVisitorHeartbeat(false);
