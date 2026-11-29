@@ -472,6 +472,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -33939,6 +33941,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_ADMIN_PRO_SUITE_START -->
 <style id="abAdminProSuiteStyle">
   /* 1) إخفاء شريط «مندوبك المعتمد» في وضع المدير + إخفاء أدوات المدير عند المعاينة + الأصناف/البطاقات المحذوفة */
@@ -34554,10 +34557,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     gap: 6px !important;
   }
 </style>
-<script data-ab-admin-pro-suite="5">
+<script data-ab-admin-pro-suite="6">
 (function () {
-  if (window.__abAdminProSuiteV5) return;
-  window.__abAdminProSuiteV5 = true;
+  if (window.__abAdminProSuiteV6) return;
+  window.__abAdminProSuiteV6 = true;
 
   var TAGS_KEY = "ab_admin_prod_tags_v1";
   var HIDDEN_KEY = "ab_admin_hidden_prods_v1";
@@ -34679,12 +34682,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     } catch (e) {}
   }
 
+  // رابط قصير ونظيف بالرقم فقط (بدون أي تشفير حروف عربية %D8%A7...)
   function buildSecretRepUrl(rep) {
     var ph = cleanPhone(rep && (rep.code || rep.phone));
-    var nm = norm(rep && rep.name);
+    var tail = phoneTail(ph) || ph;
     var p = SECRET_REP_PARAM || "rep";
-    return APP_URL + "?" + encodeURIComponent(p) + "=" + encodeURIComponent(ph || nm) +
-      (nm ? ("&repName=" + encodeURIComponent(nm)) : "");
+    if (!tail) return APP_URL;
+    return APP_URL + "?" + encodeURIComponent(p) + "=" + encodeURIComponent(tail);
   }
 
   function isRealAdminSession() {
@@ -34899,6 +34903,27 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return list;
   }
 
+  function syncRepFromShortUrl() {
+    try {
+      var sp = new URLSearchParams(window.location.search || "");
+      var pName = SECRET_REP_PARAM || "rep";
+      var val = norm(sp.get(pName) || sp.get("rep") || sp.get("ref") || sp.get("r") || "");
+      if (!val) return;
+      var reps = getAllRepsUnified();
+      for (var i = 0; i < reps.length; i++) {
+        var r = reps[i];
+        if (!r || r.active === false) continue;
+        if (samePhone(val, r.phone) || samePhone(val, r.code) || samePhone(val, r.origPhone) || norm(r.code) === val) {
+          var locked = loadJson(LOCKED_REP_KEY, null);
+          if (!locked || !samePhone(locked.phone, r.phone) || norm(locked.name) !== norm(r.name)) {
+            saveJson(LOCKED_REP_KEY, r);
+          }
+          break;
+        }
+      }
+    } catch (e) {}
+  }
+
   function findRepIndexByIdOrIdx(list, repId, fallbackIdx) {
     if (repId) {
       for (var i = 0; i < list.length; i++) {
@@ -34945,7 +34970,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   // ---------------------------------------------------------------------------
-  // تحسين نافذة «👑 مركز إدارة أبوسيف الشامل» وربط بطاقات المناديب بالتعديل الفوري
+  // تحسين نافذة «👑 مركز إدارة أبوسيف الشامل» (زر واتساب للتواصل المباشر النظيف)
   // ---------------------------------------------------------------------------
   function enhanceNativeAdminCenterModal() {
     var titleEl = null;
@@ -35114,15 +35139,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
 
         var waP = formatWaPhone(repObj.phone || repObj.code);
-        var invMsg = "🏪 *تطبيق أبوسيف للتجارة العامة*\nرابطك السري كمندوب (" + norm(repObj.name) + "):\n" + buildSecretRepUrl(repObj);
-        var stateKey = String(repObj.id) + "|" + norm(repObj.name) + "|" + showCode + "|" + (repObj.active === false ? "0" : "1");
+        var stateKey = "v6|" + String(repObj.id) + "|" + norm(repObj.name) + "|" + showCode + "|" + (repObj.active === false ? "0" : "1");
 
         if (tools.getAttribute("data-ab-tools-state") !== stateKey) {
           tools.setAttribute("data-ab-tools-state", stateKey);
           tools.innerHTML =
             (repObj.active === false ? '<span class="ab-nct-stat-off">⛔ موقوف</span>' : '') +
             '<button type="button" class="ab-nct-btn ab-nct-edit">✏️ تعديل الاسم/البيانات</button>' +
-            (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '?text=' + encodeURIComponent(invMsg) + '">💬 واتساب</a>') : '');
+            (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '">💬 واتساب</a>') : '');
 
           (function (targetId, targetIdx) {
             var editB = tools.querySelector(".ab-nct-edit");
@@ -35151,7 +35175,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (!extraReps.length) {
         if (extraHost && extraHost.parentNode) extraHost.parentNode.removeChild(extraHost);
       } else {
-        var sig = extraReps.map(function (x) {
+        var sig = "v6|" + extraReps.map(function (x) {
           return x.rep.id + ":" + norm(x.rep.name) + ":" + cleanPhone(x.rep.phone) + ":" + norm(x.rep.code) + ":" + (x.rep.active === false ? 0 : 1);
         }).join("|");
 
@@ -35166,8 +35190,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
             var r = item.rep;
             var codeStr = norm(r.code || phoneTail(r.phone) || "");
             var waP = formatWaPhone(r.phone || r.code);
-            var url = buildSecretRepUrl(r);
-            var invMsg = "🏪 *تطبيق أبوسيف للتجارة العامة*\nرابطك السري كمندوب (" + norm(r.name) + "):\n" + url;
             return (
               '<div class="ab-extra-rep-card" ' + (r.active === false ? 'style="background:#fef2f2!important;border-color:#fca5a5!important;"' : '') + '>' +
                 '<div style="flex:1;min-width:140px;text-align:right;">' +
@@ -35178,7 +35200,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
                 '<div class="ab-native-card-tools">' +
                   (r.active === false ? '<span class="ab-nct-stat-off">⛔ موقوف</span>' : '') +
                   '<button type="button" class="ab-nct-btn ab-nct-edit" data-extra-edit="' + escHtml(r.id) + '" data-extra-idx="' + item.idx + '">✏️ تعديل الاسم/البيانات</button>' +
-                  (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '?text=' + encodeURIComponent(invMsg) + '">💬 واتساب</a>') : '') +
+                  (waP ? ('<a class="ab-nct-btn ab-nct-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + waP + '">💬 واتساب</a>') : '') +
                 '</div>' +
               '</div>'
             );
@@ -35192,7 +35214,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
               var rid = this.getAttribute("data-extra-copy");
               var listNow = getAllRepsUnified();
               var ii = findRepIndexByIdOrIdx(listNow, rid, -1);
-              if (ii !== -1) copyText(buildSecretRepUrl(listNow[ii]), "✅ تم نسخ الرابط السري للمندوب");
+              if (ii !== -1) copyText(buildSecretRepUrl(listNow[ii]), "✅ تم نسخ الرابط القصير للمندوب");
             });
           }
           var eeBtns = extraHost.querySelectorAll("[data-extra-edit]");
@@ -35586,7 +35608,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (act === "edit") {
         openEditRepScreen(curList[idx].id, idx, true);
       } else if (act === "link") {
-        copyText(buildSecretRepUrl(curList[idx]), "✅ تم نسخ رابط المندوب السري");
+        copyText(buildSecretRepUrl(curList[idx]), "✅ تم نسخ رابط المندوب القصير");
       } else if (act === "toggle") {
         var oldR = JSON.parse(JSON.stringify(curList[idx]));
         curList[idx].active = (curList[idx].active === false);
@@ -36004,7 +36026,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
               '</div>' +
               '<div class="ab-apm-tag-btns">' +
                 '<button type="button" class="ab-apm-mini-btn ab-sel" data-rep-copy="' + idx + '">📋 نسخ الدعوة</button>' +
-                '<button type="button" class="ab-apm-mini-btn" data-rep-wa="' + idx + '">💬 واتساب</button>' +
+                '<button type="button" class="ab-apm-mini-btn" data-rep-wa="' + idx + '">💬 إرسال الدعوة</button>' +
               '</div>' +
             '</div>'
           );
@@ -36012,7 +36034,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       : '<div style="text-align:center;color:#64748b;padding:10px;">أضف مناديبك من «👥 إدارة المناديب»</div>';
 
     var html =
-      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">انسخ رسالة التثبيت والرابط السري لأي مندوب وأرسلها له أو لعملائه بضغطة زر:</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px;">انسخ رسالة التثبيت والرابط القصير النظيف لأي مندوب وأرسلها له أو لعملائه بضغطة زر:</div>' +
       listHtml +
       '<button type="button" class="ab-apm-primary" id="abApmCopyAppUrlBtn" style="width:100%;margin-top:6px;">🔗 نسخ رابط التطبيق الرسمي فقط</button>';
 
@@ -36033,7 +36055,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     for (var i = 0; i < cBtns.length; i++) {
       cBtns[i].addEventListener("click", function () {
         var idx = parseInt(this.getAttribute("data-rep-copy"), 10);
-        if (reps[idx]) copyText(makeInviteMsg(reps[idx]), "✅ تم نسخ رسالة الدعوة والرابط السري");
+        if (reps[idx]) copyText(makeInviteMsg(reps[idx]), "✅ تم نسخ رسالة الدعوة والرابط النظيف");
       });
     }
     var wBtns = document.querySelectorAll("[data-rep-wa]");
@@ -36181,7 +36203,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, true);
 
   // ---------------------------------------------------------------------------
-  // 4) بناء وحراسة مركز قيادة المدير الشامل (v5 - محصّن 100% ضد اختفاء أي زر)
+  // 4) بناء وحراسة مركز قيادة المدير الشامل (v6)
   // ---------------------------------------------------------------------------
   function guardAdminHubTiles(hub) {
     if (!hub) return;
@@ -36190,7 +36212,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var el = items[i];
       if (!el) continue;
       if (el.hidden) el.hidden = false;
-      // تنظيف أي سمة إخفاء خارجية قد يضيفها سكربت آخر
       var attrs = el.attributes;
       for (var a = attrs.length - 1; a >= 0; a--) {
         var an = attrs[a].name;
@@ -36319,6 +36340,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       syncPromoAndStoreCfg();
     } catch (e) {}
   }
+
+  syncRepFromShortUrl();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", syncAdminSuite, { once: true });
