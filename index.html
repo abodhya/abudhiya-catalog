@@ -398,6 +398,66 @@
 </script>
 <!-- ABUDHIYA_OFFLINE_UNFREEZE_PAGE_END -->
 
+<!-- ABUDHIYA_PERF_ENGINE_START -->
+<script data-ab-perf-engine="1">
+(function () {
+  if (window.__abPerfEngineV1) return;
+  window.__abPerfEngineV1 = true;
+
+  var isScrolling = false;
+  var scrollTimer = null;
+  var stats = window.__abPerfStats = {
+    totalRegistered: 0,
+    governedCount: 0,
+    skippedHidden: 0,
+    skippedScroll: 0
+  };
+
+  function markScrolling() {
+    isScrolling = true;
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () {
+      isScrolling = false;
+      scrollTimer = null;
+    }, 150);
+  }
+
+  try {
+    window.addEventListener("scroll", markScrolling, { passive: true, capture: true });
+    window.addEventListener("touchmove", markScrolling, { passive: true, capture: true });
+  } catch (e) {}
+
+  var origSetInterval = window.setInterval;
+  if (typeof origSetInterval === "function") {
+    window.setInterval = function (fn, delay) {
+      stats.totalRegistered++;
+      var ms = Number(delay) || 0;
+      var args = Array.prototype.slice.call(arguments, 2);
+      // تنظيم المؤقتات الدورية المتكررة (250ms - 2500ms) دون المساس بالأنيميشن أو الشبكة الطويلة
+      if (typeof fn === "function" && ms >= 250 && ms <= 2500) {
+        stats.governedCount++;
+        var wrapped = function () {
+          if (document.hidden) {
+            stats.skippedHidden++;
+            return;
+          }
+          if (isScrolling && ms <= 1600) {
+            stats.skippedScroll++;
+            return;
+          }
+          return fn.apply(this, args);
+        };
+        return origSetInterval.call(window, wrapped, ms);
+      }
+      return origSetInterval.apply(window, arguments);
+    };
+  }
+})();
+</script>
+<!-- ABUDHIYA_PERF_ENGINE_END -->
+
+
+
 
 
 
@@ -40991,5 +41051,1957 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 })();
 </script>
 <!-- ABUDHIYA_CLOUD_SYNC_END -->
+
+<!-- ABUDHIYA_COSMIC_VIP_START -->
+<style id="abCosmicVipStyle">
+  /* =========================================================================
+     0) شاشة الترحيب الرسمية السريعة (0.6 ثانية مرة بالجلسة)
+     ========================================================================= */
+  #abCosmicSplash {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483645 !important;
+    background: radial-gradient(circle at 50% 35%, #065f46 0%, #022c22 55%, #01130e 100%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    transition: opacity 0.32s ease, transform 0.32s ease !important;
+  }
+  #abCosmicSplash.ab-splash-out {
+    opacity: 0 !important;
+    transform: scale(1.03) !important;
+    pointer-events: none !important;
+  }
+  .ab-sp-seal {
+    width: 78px !important;
+    height: 78px !important;
+    border-radius: 22px !important;
+    background: linear-gradient(135deg, #111827 0%, #064e3b 100%) !important;
+    border: 2px solid #fbbf24 !important;
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.34), inset 0 0 14px rgba(251, 191, 36, 0.2) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 32px !important;
+    color: #fde68a !important;
+    margin-bottom: 12px !important;
+  }
+  .ab-sp-brand {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    color: #fef3c7 !important;
+    letter-spacing: 0.3px !important;
+  }
+  .ab-sp-sub {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #6ee7b7 !important;
+    margin-top: 4px !important;
+  }
+
+  /* =========================================================================
+     1) حاوية بطاقة التاجر البلاتينية 3D الثابتة أعلى الكتالوج
+     ========================================================================= */
+  #abCosmicTopDock {
+    width: 100% !important;
+    margin: 6px 0 8px 0 !important;
+    direction: rtl !important;
+    box-sizing: border-box !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    perspective: 900px !important;
+  }
+  #abCosmicTopDock.ab-dock-hidden {
+    display: none !important;
+  }
+  #abPlatinumCard {
+    --ab-rx: 0deg;
+    --ab-ry: 0deg;
+    --ab-gx: 50%;
+    --ab-gy: 20%;
+    position: relative !important;
+    width: 100% !important;
+    border-radius: 18px !important;
+    padding: 12px 13px 11px 13px !important;
+    background: linear-gradient(135deg, #0b1320 0%, #111c2d 46%, #062b22 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.62) !important;
+    box-shadow: 0 14px 30px -14px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(254, 243, 199, 0.25) !important;
+    color: #f8fafc !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    transform: rotateX(var(--ab-rx)) rotateY(var(--ab-ry)) !important;
+    transition: transform 0.16s ease-out !important;
+    will-change: transform !important;
+  }
+  #abPlatinumCard::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: radial-gradient(circle at var(--ab-gx) var(--ab-gy), rgba(253, 230, 138, 0.24) 0%, rgba(16, 185, 129, 0.08) 38%, transparent 68%) !important;
+    pointer-events: none !important;
+  }
+  #abPlatinumCard::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -40% !important;
+    left: -20% !important;
+    width: 140% !important;
+    height: 60% !important;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%) !important;
+    pointer-events: none !important;
+  }
+  .ab-pc-top {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .ab-pc-tier {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+    letter-spacing: 0.4px !important;
+  }
+  .ab-pc-chip {
+    width: 26px !important;
+    height: 19px !important;
+    border-radius: 5px !important;
+    background: linear-gradient(135deg, #fde68a 0%, #d97706 55%, #fef3c7 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    box-shadow: inset 0 0 0 1px rgba(120, 53, 15, 0.35) !important;
+    display: inline-block !important;
+    flex-shrink: 0 !important;
+  }
+  .ab-pc-top-acts {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .ab-pc-mini-ic {
+    border: 1px solid rgba(251, 191, 36, 0.38) !important;
+    background: rgba(255, 255, 255, 0.09) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    border-radius: 8px !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-pc-mid {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 9px 0 10px 0 !important;
+  }
+  .ab-pc-shop {
+    font-size: 14.5px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    line-height: 1.3 !important;
+  }
+  .ab-pc-sub {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    color: #a7f3d0 !important;
+    margin-top: 2px !important;
+  }
+  .ab-pc-id-box {
+    text-align: left !important;
+    direction: ltr !important;
+    flex-shrink: 0 !important;
+  }
+  .ab-pc-id-num {
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+    letter-spacing: 0.8px !important;
+  }
+  .ab-pc-ord-cnt {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #cbd5e1 !important;
+    direction: rtl !important;
+    text-align: left !important;
+  }
+  .ab-pc-actions {
+    position: relative !important;
+    z-index: 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+  }
+  .ab-pc-btn {
+    border: 1px solid rgba(251, 191, 36, 0.55) !important;
+    border-radius: 11px !important;
+    padding: 8px 8px !important;
+    font-size: 11.5px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    font-family: inherit !important;
+    box-sizing: border-box !important;
+    transition: transform 0.12s ease !important;
+  }
+  .ab-pc-btn:active { transform: scale(0.97) !important; }
+  .ab-pc-btn-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+  }
+  .ab-pc-btn-glass {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(110, 231, 183, 0.5) !important;
+    color: #ecfdf5 !important;
+    -webkit-text-fill-color: #ecfdf5 !important;
+  }
+  #abPlatinumCard.ab-pc-folded {
+    padding: 8px 11px !important;
+  }
+  #abPlatinumCard.ab-pc-folded .ab-pc-mid {
+    display: none !important;
+  }
+  #abPlatinumCard.ab-pc-folded .ab-pc-actions {
+    margin-top: 7px !important;
+  }
+
+  /* =========================================================================
+     2) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
+     ========================================================================= */
+  #abAmbientStageModal {
+    --ab-glow-rgb: 16, 185, 129;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483630 !important;
+    background: rgba(3, 10, 18, 0.84) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abAmbientStageModal.ab-open { display: flex !important; }
+  .ab-as-shell {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 410px !important;
+    border-radius: 24px !important;
+    background: radial-gradient(circle at 50% 24%, rgba(var(--ab-glow-rgb), 0.42) 0%, rgba(15, 23, 42, 0.96) 56%, #070d17 100%) !important;
+    border: 1.5px solid rgba(var(--ab-glow-rgb), 0.72) !important;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68), 0 0 44px -8px rgba(var(--ab-glow-rgb), 0.55) !important;
+    padding: 14px !important;
+    color: #ffffff !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .ab-as-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-as-badge {
+    display: inline-block !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: rgba(var(--ab-glow-rgb), 0.24) !important;
+    border: 1px solid rgba(var(--ab-glow-rgb), 0.65) !important;
+    color: #f8fafc !important;
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+  }
+  .ab-as-close {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+  }
+  .ab-as-stage {
+    position: relative !important;
+    height: 215px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    perspective: 750px !important;
+    margin: 4px 0 10px 0 !important;
+  }
+  .ab-as-halo {
+    position: absolute !important;
+    width: 185px !important;
+    height: 185px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle, rgba(var(--ab-glow-rgb), 0.68) 0%, rgba(var(--ab-glow-rgb), 0.16) 52%, transparent 74%) !important;
+    filter: blur(12px) !important;
+    pointer-events: none !important;
+  }
+  #abAsProductImg {
+    position: relative !important;
+    z-index: 2 !important;
+    max-width: 195px !important;
+    max-height: 195px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.58)) !important;
+    transform: rotateX(var(--ab-srx, 0deg)) rotateY(var(--ab-sry, 0deg)) scale(1.02) !important;
+    transition: transform 0.14s ease-out !important;
+  }
+  .ab-as-name {
+    text-align: center !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    margin-bottom: 4px !important;
+    line-height: 1.35 !important;
+  }
+  .ab-as-sub {
+    text-align: center !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #cbd5e1 !important;
+    margin-bottom: 12px !important;
+  }
+  .ab-as-qgrid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    margin-bottom: 11px !important;
+  }
+  .ab-as-qbtn {
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    border-radius: 11px !important;
+    padding: 9px 4px !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-as-qbtn.ab-active {
+    background: rgba(var(--ab-glow-rgb), 0.92) !important;
+    border-color: #fef3c7 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(var(--ab-glow-rgb), 0.65) !important;
+  }
+  .ab-as-apply {
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 13px !important;
+    padding: 12px !important;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+
+  /* =========================================================================
+     3) نافذة التعبئة السحرية الذكية (رسالة نصية -> فاتورة كاملة أوفلاين)
+     ========================================================================= */
+  #abMagicOrderModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483625 !important;
+    background: rgba(2, 24, 18, 0.76) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abMagicOrderModal.ab-open { display: flex !important; }
+  .ab-mo-sheet {
+    width: 100% !important;
+    max-width: 500px !important;
+    max-height: 90vh !important;
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    border: 1.5px solid #064e3b !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .ab-mo-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+    background: linear-gradient(135deg, #0b1320 0%, #064e3b 100%) !important;
+    color: #fef3c7 !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+  }
+  .ab-mo-body {
+    padding: 12px !important;
+    overflow-y: auto !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+  }
+  .ab-mo-ta {
+    width: 100% !important;
+    min-height: 88px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    padding: 10px !important;
+    font-size: 13px !important;
+    font-family: inherit !important;
+    box-sizing: border-box !important;
+    margin-bottom: 8px !important;
+    resize: vertical !important;
+  }
+  .ab-mo-tools {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-mo-btn {
+    border: 1px solid #064e3b !important;
+    border-radius: 11px !important;
+    padding: 9px 10px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-mo-btn-pri {
+    background: #064e3b !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+  }
+  .ab-mo-btn-sec {
+    background: #f0fdf4 !important;
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+  }
+  .ab-mo-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 9px !important;
+    border: 1px solid #d1fae5 !important;
+    background: #f8fafc !important;
+    border-radius: 11px !important;
+    margin-bottom: 6px !important;
+  }
+  .ab-mo-qty-sel {
+    border: 1px solid #059669 !important;
+    border-radius: 8px !important;
+    padding: 4px 6px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    background: #ffffff !important;
+    font-family: inherit !important;
+  }
+
+  /* =========================================================================
+     4) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية
+     ========================================================================= */
+  html body #abExecCockpitHubBtn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 0 9px 0 !important;
+    padding: 9px 11px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(6, 78, 59, 0.88) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    min-height: 44px !important;
+  }
+  #abExecCockpitModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483580 !important;
+    background: rgba(2, 6, 23, 0.82) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abExecCockpitModal.ab-open { display: flex !important; }
+  .ab-ec-sheet {
+    width: 100% !important;
+    max-width: 540px !important;
+    max-height: 92vh !important;
+    background: #0f172a !important;
+    border-radius: 20px !important;
+    border: 1.5px solid #fbbf24 !important;
+    color: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65) !important;
+  }
+  .ab-ec-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #0b1320 100%) !important;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.35) !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+  }
+  .ab-ec-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+    padding: 8px 10px !important;
+    background: #1e293b !important;
+  }
+  .ab-ec-tab {
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 8px 4px !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-ec-tab.ab-active {
+    background: #fbbf24 !important;
+    border-color: #fbbf24 !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+  }
+  .ab-ec-body {
+    padding: 12px !important;
+    overflow-y: auto !important;
+    font-size: 12px !important;
+  }
+  .ab-ec-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-ec-kpi {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(251, 191, 36, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 8px 6px !important;
+    text-align: center !important;
+  }
+  .ab-ec-kpi b {
+    display: block !important;
+    font-size: 17px !important;
+    color: #fde68a !important;
+  }
+  .ab-ec-kpi span {
+    font-size: 10px !important;
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+  }
+  .ab-ec-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 12px !important;
+    padding: 9px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-ec-bar-bg {
+    width: 100% !important;
+    height: 6px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    overflow: hidden !important;
+    margin-top: 6px !important;
+  }
+  .ab-ec-bar-fill {
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #10b981 0%, #fbbf24 100%) !important;
+  }
+  .ab-ec-sel {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+    background: #1e293b !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    margin-bottom: 8px !important;
+    font-family: inherit !important;
+  }
+  .ab-ec-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-ec-table th {
+    background: #064e3b !important;
+    color: #fef3c7 !important;
+    padding: 7px 6px !important;
+    font-size: 11px !important;
+    text-align: right !important;
+  }
+  .ab-ec-table td {
+    padding: 7px 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  /* =========================================================================
+     5) تنسيق الطباعة الحرارية المباشرة 80mm (Xprinter XP-P810)
+     ========================================================================= */
+  #abThermalPrintArea { display: none; }
+  @media print {
+    body.ab-printing-picking > *:not(#abThermalPrintArea) {
+      display: none !important;
+    }
+    body.ab-printing-picking #abThermalPrintArea {
+      display: block !important;
+      width: 74mm !important;
+      margin: 0 auto !important;
+      padding: 2mm !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-family: Tahoma, Arial, sans-serif !important;
+      direction: rtl !important;
+      font-size: 12px !important;
+    }
+    #abThermalPrintArea h2 {
+      margin: 0 0 4px 0 !important;
+      font-size: 15px !important;
+      text-align: center !important;
+    }
+    #abThermalPrintArea .ab-tp-meta {
+      text-align: center !important;
+      font-size: 11px !important;
+      border-bottom: 1px dashed #000 !important;
+      padding-bottom: 5px !important;
+      margin-bottom: 6px !important;
+    }
+    #abThermalPrintArea table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    #abThermalPrintArea th, #abThermalPrintArea td {
+      border-bottom: 1px solid #000 !important;
+      padding: 4px 2px !important;
+      font-size: 11.5px !important;
+      text-align: right !important;
+    }
+    #abThermalPrintArea .ab-tp-foot {
+      margin-top: 7px !important;
+      padding-top: 5px !important;
+      border-top: 1px dashed #000 !important;
+      text-align: center !important;
+      font-weight: 900 !important;
+      font-size: 12px !important;
+    }
+  }
+</style>
+<script data-ab-cosmic-vip="1">
+(function () {
+  if (window.__abCosmicVipV1) return;
+  window.__abCosmicVipV1 = true;
+
+  var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
+  var BRAND_NAME = "أبوضياء للتوزيع";
+  var BRAND_PHONE = "771458609";
+  var HAPTIC_PREF_KEY = "ab_cosmic_haptics_v1";
+  var CARD_FOLD_KEY = "ab_platinum_card_folded_v1";
+  var SPLASH_SS_KEY = "ab_cosmic_splash_shown_v1";
+  var STD_QTYS = [10, 20, 30, 40, 50, 100, 200, 300];
+
+  var clickAudioCtx = null;
+  var colorCache = {};
+  var activeStageProduct = null;
+  var activeStageQty = 20;
+  var parsedMagicItems = [];
+
+  // بيانات غرفة العمليات التنفيذية للمدير
+  var ecTab = "leaderboard";
+  var ecPeriod = "today";
+  var ecRepFilter = "all";
+  var ecOrdersCache = [];
+  var ecLoadedAt = 0;
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function toEnDigits(s) {
+    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function normAr(s) {
+    return toEnDigits(norm(s))
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/[^\u0600-\u06FFa-zA-Z0-9\s*×]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function loadJson(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      if (!r) return fb;
+      var v = JSON.parse(r);
+      return v == null ? fb : v;
+    } catch (e) { return fb; }
+  }
+
+  function showMsg(msg) {
+    try {
+      if (typeof window.showToast === "function") {
+        window.showToast(msg);
+        return;
+      }
+      var t = document.getElementById("toastEl");
+      if (t) {
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+    } catch (e) {}
+  }
+
+  function copyText(txt, okMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showMsg(okMsg || "✅ تم النسخ");
+        }, function () { fallbackCopy(txt, okMsg); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(txt, okMsg);
+  }
+
+  function fallbackCopy(txt, okMsg) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showMsg(okMsg || "✅ تم النسخ");
+    } catch (e) {}
+  }
+
+  function isHiddenByCss(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      try {
+        if (cur.hidden) return true;
+        var st = getComputedStyle(cur);
+        if (st.display === "none" || st.visibility === "hidden") return true;
+      } catch (e) {}
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function isAdminUiActive() {
+    try {
+      var previewExit = document.getElementById("abAdminPreviewExitBtn");
+      if (previewExit && !isHiddenByCss(previewExit)) return false;
+      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
+      if (r === "admin" || r === "manager" || r === "owner") return true;
+    } catch (e) {}
+    return !!document.getElementById("abAdminProHub");
+  }
+
+  // ===========================================================================
+  // 0) شاشة الترحيب الرسمية السريعة (0.6 ثانية مرة واحدة لكل جلسة)
+  // ===========================================================================
+  function runExecutiveSplashOnce() {
+    try {
+      if (sessionStorage.getItem(SPLASH_SS_KEY) === "1") return;
+      sessionStorage.setItem(SPLASH_SS_KEY, "1");
+    } catch (e) { return; }
+
+    var sp = document.createElement("div");
+    sp.id = "abCosmicSplash";
+    sp.innerHTML =
+      '<div class="ab-sp-seal">💎</div>' +
+      '<div class="ab-sp-brand">' + BRAND_NAME + '</div>' +
+      '<div class="ab-sp-sub">منصة الجملة والتوزيع الرسمية</div>';
+    document.body.appendChild(sp);
+
+    function dismiss() {
+      sp.classList.add("ab-splash-out");
+      setTimeout(function () {
+        if (sp.parentNode) sp.parentNode.removeChild(sp);
+      }, 340);
+    }
+    sp.addEventListener("click", dismiss, { once: true });
+    setTimeout(dismiss, 620);
+  }
+
+  // ===========================================================================
+  // 1) اللمسة الهبتيكية الدقيقة والصوت الميكانيكي الهادئ
+  // ===========================================================================
+  function isHapticsOn() {
+    try { return localStorage.getItem(HAPTIC_PREF_KEY) !== "0"; } catch (e) { return true; }
+  }
+
+  function triggerMicroTactile(strong) {
+    if (!isHapticsOn()) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(strong ? [16, 24, 16] : 11);
+    } catch (e) {}
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickAudioCtx) clickAudioCtx = new Ctx();
+      if (clickAudioCtx.state === "suspended") clickAudioCtx.resume().catch(function () {});
+      var now = clickAudioCtx.currentTime;
+      var osc = clickAudioCtx.createOscillator();
+      var g = clickAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(strong ? 920 : 680, now);
+      osc.frequency.exponentialRampToValueAtTime(strong ? 420 : 300, now + 0.022);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(strong ? 0.065 : 0.038, now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+      osc.connect(g);
+      g.connect(clickAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.028);
+    } catch (e2) {}
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("button, [role='button']") : null;
+    if (!b) return;
+    var t = toEnDigits(norm(b.textContent));
+    if (/^(?:10|20|30|40|50|100|200|300)$/.test(t)) {
+      triggerMicroTactile(false);
+    } else if (b.id === "abMandatorySaveInvoiceBtn" || t.indexOf("حفظ فاتورة") !== -1) {
+      triggerMicroTactile(true);
+    }
+  }, true);
+
+  // ===========================================================================
+  // 2) جمع أصناف الكتالوج وتطبيق الكمية بذكاء على البطاقات
+  // ===========================================================================
+  function collectCatalogProducts() {
+    var out = [];
+    var seen = {};
+    try {
+      var list = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS))
+        ? PRODUCTS
+        : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (!p || !norm(p.name)) continue;
+        var nm = norm(p.name);
+        if (seen[nm]) continue;
+        seen[nm] = true;
+        out.push({
+          name: nm,
+          img: norm(p.img || p.image || p.src || ""),
+          unit: norm(p.unit || (/كرتون|شراب|عصير|جيلي|اكواب/.test(nm) ? "كرتون" : "كيس"))
+        });
+      }
+    } catch (e) {}
+
+    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      if (!card) continue;
+      var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+      var imgEl = card.querySelector("img");
+      var pNm = tEl ? norm(tEl.textContent) : "";
+      var pImg = imgEl ? (imgEl.getAttribute("data-ab-orig-src") || imgEl.getAttribute("src") || "") : "";
+      if (!pNm) continue;
+      if (seen[pNm]) {
+        for (var j = 0; j < out.length; j++) {
+          if (out[j].name === pNm && !out[j].img && pImg) out[j].img = pImg;
+        }
+      } else {
+        seen[pNm] = true;
+        out.push({ name: pNm, img: pImg, unit: /كرتون|شراب|عصير|جيلي|اكواب/.test(pNm) ? "كرتون" : "كيس" });
+      }
+    }
+    return out;
+  }
+
+  function snapToStdQty(q) {
+    var n = Number(q) || 10;
+    var best = STD_QTYS[0];
+    var bestDiff = Math.abs(n - best);
+    for (var i = 1; i < STD_QTYS.length; i++) {
+      var d = Math.abs(n - STD_QTYS[i]);
+      if (d < bestDiff) {
+        bestDiff = d;
+        best = STD_QTYS[i];
+      }
+    }
+    return best;
+  }
+
+  function clickAllFilterChipIfNeeded() {
+    var allChips = document.querySelectorAll("button, [role='button']");
+    for (var c = 0; c < allChips.length; c++) {
+      var ct = norm(allChips[c].textContent);
+      if (ct.indexOf("الكل") === 0 || (ct.indexOf("الكل") !== -1 && ct.length <= 16)) {
+        allChips[c].click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function applyProductQtyOnCard(productName, targetQty) {
+    var target = norm(productName);
+    var qtyStr = String(snapToStdQty(targetQty));
+    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+      var nm = tEl ? norm(tEl.textContent) : "";
+      if (!nm) continue;
+      if (nm === target || nm.indexOf(target) !== -1 || target.indexOf(nm) !== -1) {
+        var btns = card.querySelectorAll("button, [role='button'], [onclick], span, div");
+        var exactBtn = null, fallbackBtn = null;
+        for (var b = 0; b < btns.length; b++) {
+          if (btns[b].children.length > 0) continue;
+          var bt = toEnDigits(norm(btns[b].textContent));
+          if (bt === qtyStr) { exactBtn = btns[b]; break; }
+          if (!fallbackBtn && /^(?:10|20|30|40|50|100|200|300)$/.test(bt)) fallbackBtn = btns[b];
+        }
+        var chosen = exactBtn || fallbackBtn;
+        if (chosen) {
+          chosen.click();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function applyBatchOrdersToCatalog(itemsList) {
+    if (!Array.isArray(itemsList) || !itemsList.length) return;
+    clickAllFilterChipIfNeeded();
+    setTimeout(function () {
+      var applied = 0;
+      for (var i = 0; i < itemsList.length; i++) {
+        if (applyProductQtyOnCard(itemsList[i].name, itemsList[i].qty)) applied++;
+      }
+      triggerMicroTactile(true);
+      if (applied > 0) {
+        showMsg("✨ تمت تعبئة (" + applied + ") أصناف في الفاتورة تلقائياً");
+      } else {
+        showMsg("⚠️ تعذر مطابقة الأصناف مع القائمة الحالية");
+      }
+    }, 120);
+  }
+
+  // ===========================================================================
+  // 3) 💎 بطاقة العميل البلاتينية ثلاثية الأبعاد (3D Tilt + Glare + Repeat Order)
+  // ===========================================================================
+  function getCustomerDisplayName() {
+    var keys = ["ab_customer_name", "ab_shop_name_v1", "customerName", "shopName"];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = norm(localStorage.getItem(keys[i]));
+        if (v && v.charAt(0) !== "{" && v.length <= 50) return v;
+      } catch (e) {}
+    }
+    var last = loadJson("ab_last_confirm_order_v1", null);
+    if (last && norm(last.customerName) && norm(last.customerName) !== "عميل") return norm(last.customerName);
+    return "عميل معتمد (اضغط لكتابة اسم محلك)";
+  }
+
+  function getMemberIdCode() {
+    var dev = "";
+    try { dev = localStorage.getItem("ab_cloud_dev_id_v1") || ""; } catch (e) {}
+    var sum = 4100;
+    for (var i = 0; i < dev.length; i++) sum = ((sum * 31) + dev.charCodeAt(i)) % 9000;
+    return "VIP-" + String(1000 + Math.abs(sum));
+  }
+
+  function getApprovedRepName() {
+    var rep = loadJson("ab_secret_locked_rep_v2", null);
+    if (rep && norm(rep.name)) return norm(rep.name);
+    return "مندوب المبيعات المعتمد";
+  }
+
+  function getLocalOrdersCount() {
+    var arch = loadJson("ab_orders_archive_v1", []);
+    return Array.isArray(arch) ? arch.length : 0;
+  }
+
+  function repeatLastOrderNow() {
+    var arch = loadJson("ab_orders_archive_v1", []);
+    var last = (Array.isArray(arch) && arch.length) ? arch[0] : loadJson("ab_last_confirm_order_v1", null);
+    if (!last || !Array.isArray(last.items) || !last.items.length) {
+      showMsg("ℹ️ لا يوجد طلب سابق محفوظ على جهازك بعد");
+      return;
+    }
+    applyBatchOrdersToCatalog(last.items);
+  }
+
+  function bindPlatinumCard3D(cardEl) {
+    if (!cardEl || cardEl.__ab3dBound) return;
+    cardEl.__ab3dBound = true;
+
+    function setTilt(rx, ry, gx, gy) {
+      cardEl.style.setProperty("--ab-rx", rx.toFixed(2) + "deg");
+      cardEl.style.setProperty("--ab-ry", ry.toFixed(2) + "deg");
+      cardEl.style.setProperty("--ab-gx", gx.toFixed(1) + "%");
+      cardEl.style.setProperty("--ab-gy", gy.toFixed(1) + "%");
+    }
+
+    function handleMove(clientX, clientY) {
+      var r = cardEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      var py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+      setTilt((0.5 - py) * 10, (px - 0.5) * 12, px * 100, py * 100);
+    }
+
+    cardEl.addEventListener("pointermove", function (ev) {
+      handleMove(ev.clientX, ev.clientY);
+    }, { passive: true });
+    cardEl.addEventListener("touchmove", function (ev) {
+      if (ev.touches && ev.touches[0]) handleMove(ev.touches[0].clientX, ev.touches[0].clientY);
+    }, { passive: true });
+    cardEl.addEventListener("pointerleave", function () { setTilt(0, 0, 50, 20); }, { passive: true });
+    cardEl.addEventListener("touchend", function () { setTilt(0, 0, 50, 20); }, { passive: true });
+
+    // استجابة ناعمة لحساس إمالة الجوال (Gyroscope)
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener("deviceorientation", function (ev) {
+        if (document.hidden || cardEl.classList.contains("ab-pc-folded")) return;
+        var gamma = Number(ev.gamma);
+        var beta = Number(ev.beta);
+        if (isNaN(gamma) || isNaN(beta)) return;
+        var ry = Math.max(-9, Math.min(9, gamma * 0.28));
+        var rx = Math.max(-7, Math.min(7, (beta - 45) * 0.18));
+        var gx = Math.max(10, Math.min(90, 50 + gamma * 1.4));
+        var gy = Math.max(10, Math.min(90, 30 + (beta - 45) * 0.9));
+        setTilt(rx, ry, gx, gy);
+      }, { passive: true });
+    }
+  }
+
+  function syncPlatinumCardDock() {
+    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
+    if (!prodGrid || !prodGrid.parentNode) return;
+
+    var anchor = document.getElementById("abOfficialDock") || prodGrid;
+    var dock = document.getElementById("abCosmicTopDock");
+
+    if (!dock) {
+      dock = document.createElement("div");
+      dock.id = "abCosmicTopDock";
+      dock.innerHTML =
+        '<div id="abPlatinumCard">' +
+          '<div class="ab-pc-top">' +
+            '<div class="ab-pc-tier"><span class="ab-pc-chip"></span> PLATINUM • ' + BRAND_NAME + '</div>' +
+            '<div class="ab-pc-top-acts">' +
+              '<button type="button" class="ab-pc-mini-ic" id="abPcHapticBtn">🔊</button>' +
+              '<button type="button" class="ab-pc-mini-ic" id="abPcFoldBtn">طي</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ab-pc-mid">' +
+            '<div style="min-width:0;">' +
+              '<div class="ab-pc-shop" id="abPcShopBtn" style="cursor:pointer;"><span id="abPcShopName"></span> <span style="font-size:11px;opacity:0.75;">✏️</span></div>' +
+              '<div class="ab-pc-sub" id="abPcRepName"></div>' +
+            '</div>' +
+            '<div class="ab-pc-id-box">' +
+              '<div class="ab-pc-id-num" id="abPcMemberId"></div>' +
+              '<div class="ab-pc-ord-cnt" id="abPcOrdCnt"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ab-pc-actions">' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-gold" id="abPcMagicBtn">🪄 تعبئة سحرية من نص</button>' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-glass" id="abPcRepeatBtn">🔁 إعادة آخر طلب</button>' +
+          '</div>' +
+        '</div>';
+
+      anchor.parentNode.insertBefore(dock, anchor);
+      bindPlatinumCard3D(document.getElementById("abPlatinumCard"));
+
+      document.getElementById("abPcHapticBtn").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var next = !isHapticsOn();
+        try { localStorage.setItem(HAPTIC_PREF_KEY, next ? "1" : "0"); } catch (e) {}
+        updatePlatinumCardText();
+        if (next) triggerMicroTactile(true);
+        showMsg(next ? "🔊 تم تفعيل اللمسة الصوتية والاهتزاز" : "🔇 تم إيقاف اللمسة الصوتية");
+      });
+
+      document.getElementById("abPcFoldBtn").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var next = localStorage.getItem(CARD_FOLD_KEY) === "1" ? "0" : "1";
+        try { localStorage.setItem(CARD_FOLD_KEY, next); } catch (e) {}
+        updatePlatinumCardText();
+      });
+
+      document.getElementById("abPcShopBtn").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var cur = getCustomerDisplayName();
+        if (cur.indexOf("اضغط") !== -1) cur = "";
+        var nm = prompt("اكتب اسم المحل / البقالة ليظهر على بطاقتك البلاتينية:", cur);
+        if (nm !== null && norm(nm)) {
+          try {
+            localStorage.setItem("ab_customer_name", norm(nm));
+            localStorage.setItem("ab_shop_name_v1", norm(nm));
+          } catch (e) {}
+          updatePlatinumCardText();
+          showMsg("✅ تم تحديث اسم بطاقتك البلاتينية");
+        }
+      });
+
+      document.getElementById("abPcMagicBtn").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        triggerMicroTactile(false);
+        openMagicOrderModal();
+      });
+
+      document.getElementById("abPcRepeatBtn").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        repeatLastOrderNow();
+      });
+    }
+
+    if (isHiddenByCss(prodGrid)) dock.classList.add("ab-dock-hidden");
+    else dock.classList.remove("ab-dock-hidden");
+
+    updatePlatinumCardText();
+  }
+
+  function updatePlatinumCardText() {
+    var card = document.getElementById("abPlatinumCard");
+    if (!card) return;
+    var folded = localStorage.getItem(CARD_FOLD_KEY) === "1";
+    if (folded) card.classList.add("ab-pc-folded");
+    else card.classList.remove("ab-pc-folded");
+
+    var fBtn = document.getElementById("abPcFoldBtn");
+    var hBtn = document.getElementById("abPcHapticBtn");
+    var sEl = document.getElementById("abPcShopName");
+    var rEl = document.getElementById("abPcRepName");
+    var idEl = document.getElementById("abPcMemberId");
+    var cEl = document.getElementById("abPcOrdCnt");
+
+    if (fBtn) fBtn.textContent = folded ? "عرض" : "طي";
+    if (hBtn) hBtn.textContent = isHapticsOn() ? "🔊" : "🔇";
+    if (sEl) sEl.textContent = getCustomerDisplayName();
+    if (rEl) rEl.textContent = "المندوب: " + getApprovedRepName();
+    if (idEl) idEl.textContent = getMemberIdCode();
+    if (cEl) cEl.textContent = "طلباتي: " + getLocalOrdersCount();
+  }
+
+  // ===========================================================================
+  // 4) 🌌 مسرح المعاينة الذكي بإضاءة مستخرجة من لون المنتج (Ambient 3D Stage)
+  // ===========================================================================
+  function extractDominantGlowRgb(imgEl) {
+    var src = (imgEl && (imgEl.currentSrc || imgEl.src)) || "";
+    if (src && colorCache[src]) return colorCache[src];
+    var fallback = "16, 185, 129";
+    try {
+      if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return fallback;
+      var cv = document.createElement("canvas");
+      cv.width = 24;
+      cv.height = 24;
+      var ctx = cv.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return fallback;
+      ctx.drawImage(imgEl, 0, 0, 24, 24);
+      var data = ctx.getImageData(0, 0, 24, 24).data;
+
+      var rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 140) continue;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max > 240 && min > 230) continue; // تجاهل الخلفية البيضاء
+        if (max < 25) continue; // تجاهل الأسود الداكن
+        var sat = max === 0 ? 0 : (max - min) / max;
+        var weight = 0.25 + sat * 2.5;
+        rSum += r * weight;
+        gSum += g * weight;
+        bSum += b * weight;
+        wSum += weight;
+      }
+      if (wSum > 0) {
+        var rr = Math.min(255, Math.round(rSum / wSum * 1.12));
+        var gg = Math.min(255, Math.round(gSum / wSum * 1.12));
+        var bb = Math.min(255, Math.round(bSum / wSum * 1.12));
+        var res = rr + ", " + gg + ", " + bb;
+        if (src) colorCache[src] = res;
+        return res;
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
+  function openAmbientProductStage(prodName, imgEl) {
+    activeStageProduct = {
+      name: norm(prodName),
+      img: (imgEl && (imgEl.getAttribute("data-ab-orig-src") || imgEl.currentSrc || imgEl.src)) || ""
+    };
+    activeStageQty = 20;
+
+    var m = document.getElementById("abAmbientStageModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abAmbientStageModal";
+      m.innerHTML =
+        '<div class="ab-as-shell" id="abAsShell">' +
+          '<div class="ab-as-top">' +
+            '<span class="ab-as-badge">✨ معاينة ذكية 3D</span>' +
+            '<button type="button" class="ab-as-close" id="abAsClose">✕</button>' +
+          '</div>' +
+          '<div class="ab-as-stage" id="abAsStage">' +
+            '<div class="ab-as-halo"></div>' +
+            '<img id="abAsProductImg" alt="">' +
+          '</div>' +
+          '<div class="ab-as-name" id="abAsName"></div>' +
+          '<div class="ab-as-sub">اختر الكمية لإضافتها فوراً إلى الفاتورة</div>' +
+          '<div class="ab-as-qgrid" id="abAsQGrid">' +
+            STD_QTYS.map(function (q) {
+              return '<button type="button" class="ab-as-qbtn" data-as-q="' + q + '">' + q + '</button>';
+            }).join("") +
+          '</div>' +
+          '<button type="button" class="ab-as-apply" id="abAsApplyBtn">➕ إضافة للفاتورة الآن</button>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abAsClose").addEventListener("click", function () { m.classList.remove("ab-open"); });
+
+      var stage = document.getElementById("abAsStage");
+      var stImg = document.getElementById("abAsProductImg");
+      stage.addEventListener("pointermove", function (ev) {
+        var r = stage.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5;
+        var py = (ev.clientY - r.top) / r.height - 0.5;
+        stImg.style.setProperty("--ab-srx", (-py * 20).toFixed(1) + "deg");
+        stImg.style.setProperty("--ab-sry", (px * 24).toFixed(1) + "deg");
+      }, { passive: true });
+      stage.addEventListener("pointerleave", function () {
+        stImg.style.setProperty("--ab-srx", "0deg");
+        stImg.style.setProperty("--ab-sry", "0deg");
+      }, { passive: true });
+
+      document.getElementById("abAsQGrid").addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-as-q]") : null;
+        if (!b) return;
+        activeStageQty = parseInt(b.getAttribute("data-as-q"), 10) || 20;
+        triggerMicroTactile(false);
+        syncStageQtyUI();
+      });
+
+      document.getElementById("abAsApplyBtn").addEventListener("click", function () {
+        var p = activeStageProduct;
+        var q = activeStageQty;
+        m.classList.remove("ab-open");
+        if (p && p.name) {
+          if (applyProductQtyOnCard(p.name, q)) {
+            triggerMicroTactile(true);
+            showMsg("✅ تمت إضافة (" + q + ") من " + p.name + " إلى الفاتورة");
+          }
+        }
+      });
+    }
+
+    var glowRgb = extractDominantGlowRgb(imgEl);
+    m.style.setProperty("--ab-glow-rgb", glowRgb);
+    document.getElementById("abAsName").textContent = activeStageProduct.name;
+    document.getElementById("abAsProductImg").src = activeStageProduct.img;
+    syncStageQtyUI();
+    m.classList.add("ab-open");
+    triggerMicroTactile(false);
+  }
+
+  function syncStageQtyUI() {
+    var btns = document.querySelectorAll("#abAsQGrid [data-as-q]");
+    for (var i = 0; i < btns.length; i++) {
+      var q = parseInt(btns[i].getAttribute("data-as-q"), 10);
+      if (q === activeStageQty) btns[i].classList.add("ab-active");
+      else btns[i].classList.remove("ab-active");
+    }
+    var btn = document.getElementById("abAsApplyBtn");
+    if (btn) btn.textContent = "➕ إضافة (" + activeStageQty + ") للفاتورة الآن";
+  }
+
+  // فتح مسرح المعاينة 3D عند النقر على صورة أي منتج داخل الكتالوج فقط
+  document.addEventListener("click", function (ev) {
+    var img = ev.target && ev.target.tagName === "IMG" ? ev.target : null;
+    if (!img) return;
+    if (img.closest && img.closest("#abAmbientStageModal, #abOfficialOfferModal, #abOfficialDock, #abCosmicTopDock, #abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, header, footer")) return;
+    var card = img.closest ? img.closest('[data-ab-tight-card], #prodGrid > div, .products-grid > div') : null;
+    if (!card) return;
+    var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+    var pName = tEl ? norm(tEl.textContent) : "";
+    if (!pName) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openAmbientProductStage(pName, img);
+  }, false);
+
+  // ===========================================================================
+  // 5) 🪄 محرك التعبئة السحرية الذكي للرسائل (100% أوفلاين)
+  // ===========================================================================
+  function parseMagicOrderText(rawText) {
+    var prods = collectCatalogProducts();
+    if (!prods.length) return { matched: [], unmatched: [] };
+
+    // تجهيز فهرس كلمات الأصناف بدون أرقام التعبئة (مثل 1*30 / 1*50)
+    var indexed = prods.map(function (p) {
+      var clean = normAr(p.name).replace(/\b\d+\s*[*×x]\s*\d+\b/g, " ").replace(/\s+/g, " ").trim();
+      var tokens = clean.split(" ").filter(function (w) { return w.length >= 2; });
+      return { prod: p, clean: clean, tokens: tokens };
+    });
+
+    // تقسيم النص بذكاء إلى مقاطع (أسطر، فواصل، أو حرف العطف "و" قبل رقم)
+    var prepped = toEnDigits(String(rawText || ""))
+      .replace(/[،,;؛]+/g, "\n")
+      .replace(/\s+و\s*(?=\d)/g, "\n")
+      .replace(/(?<=\D)\s+(?=\d+\s+[\u0600-\u06FF])/g, "\n");
+
+    var lines = prepped.split(/\r?\n/).map(function (l) { return norm(l); }).filter(Boolean);
+    var matchedMap = {};
+    var matched = [];
+    var unmatched = [];
+
+    var stopWords = { "ابغي": 1, "اريد": 1, "ابي": 1, "هات": 1, "كيس": 1, "اكياس": 1, "كرتون": 1, "كراتين": 1, "حبه": 1, "شد": 1, "من": 1, "عدد": 1, "كميه": 1 };
+
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      var lnNoPack = normAr(ln).replace(/\b\d+\s*[*×x]\s*\d+\b/g, " ");
+      var numMatch = lnNoPack.match(/\b(\d{1,4})\b/);
+      var qty = numMatch ? parseInt(numMatch[1], 10) : 20;
+      if (!qty || qty <= 0) qty = 20;
+
+      var queryClean = lnNoPack.replace(/\b\d+\b/g, " ").replace(/\s+/g, " ").trim();
+      var qTokens = queryClean.split(" ").filter(function (w) { return w.length >= 2 && !stopWords[w]; });
+      if (!qTokens.length) continue;
+
+      var bestItem = null;
+      var bestScore = 0;
+
+      for (var p = 0; p < indexed.length; p++) {
+        var cand = indexed[p];
+        var score = 0;
+        if (cand.clean === queryClean) score += 100;
+        else if (cand.clean.indexOf(queryClean) !== -1) score += 45;
+
+        for (var qt = 0; qt < qTokens.length; qt++) {
+          var w = qTokens[qt];
+          var hitExact = false;
+          for (var ct = 0; ct < cand.tokens.length; ct++) {
+            var cw = cand.tokens[ct];
+            if (cw === w) { score += 26; hitExact = true; break; }
+            if (cw.indexOf(w) !== -1 || w.indexOf(cw) !== -1) { score += 15; hitExact = true; break; }
+          }
+          if (!hitExact && cand.clean.indexOf(w) !== -1) score += 10;
+        }
+        // ترجيح دقة التطابق بالنسبة لطول اسم الصنف
+        if (score > 0) score += (qTokens.length / Math.max(1, cand.tokens.length)) * 8;
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = cand.prod;
+        }
+      }
+
+      if (bestItem && bestScore >= 16) {
+        var snapped = snapToStdQty(qty);
+        if (matchedMap[bestItem.name]) {
+          matchedMap[bestItem.name].qty = snapToStdQty(matchedMap[bestItem.name].qty + snapped);
+        } else {
+          var row = { name: bestItem.name, unit: bestItem.unit, rawQty: qty, qty: snapped };
+          matchedMap[bestItem.name] = row;
+          matched.push(row);
+        }
+      } else {
+        unmatched.push(ln);
+      }
+    }
+
+    return { matched: matched, unmatched: unmatched };
+  }
+
+  function openMagicOrderModal() {
+    var m = document.getElementById("abMagicOrderModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abMagicOrderModal";
+      m.innerHTML =
+        '<div class="ab-mo-sheet">' +
+          '<div class="ab-mo-hdr">' +
+            '<span>🪄 التعبئة السحرية الذكية (أوفلاين)</span>' +
+            '<button type="button" class="ab-as-close" id="abMoClose">✕</button>' +
+          '</div>' +
+          '<div class="ab-mo-body">' +
+            '<div style="font-size:11.5px;color:#475569;margin-bottom:6px;font-weight:700;">الصق رسالة الطلب من واتساب أو اكتب الأصناف بسرعة (مثال: 30 جامبو برتقالي 50 ريلاكس اخضر 20 غوار):</div>' +
+            '<textarea class="ab-mo-ta" id="abMoTextarea" placeholder="اكتب أو الصق رسالة الطلب هنا..."></textarea>' +
+            '<div class="ab-mo-tools">' +
+              '<button type="button" class="ab-mo-btn ab-mo-btn-sec" id="abMoPasteBtn">📋 لصق من الحافظة</button>' +
+              '<button type="button" class="ab-mo-btn ab-mo-btn-pri" id="abMoParseBtn">⚡ تحليل واستخراج الأصناف</button>' +
+            '</div>' +
+            '<div id="abMoPreview"></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abMoClose").addEventListener("click", function () { m.classList.remove("ab-open"); });
+
+      document.getElementById("abMoPasteBtn").addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            if (txt) {
+              document.getElementById("abMoTextarea").value = txt;
+              runMagicPreview();
+            } else {
+              showMsg("الحافظة فارغة");
+            }
+          }).catch(function () {
+            showMsg("الصق النص يدوياً داخل المربع");
+          });
+        } else {
+          showMsg("الصق النص يدوياً داخل المربع");
+        }
+      });
+
+      document.getElementById("abMoParseBtn").addEventListener("click", runMagicPreview);
+    }
+    m.classList.add("ab-open");
+  }
+
+  function runMagicPreview() {
+    var ta = document.getElementById("abMoTextarea");
+    var host = document.getElementById("abMoPreview");
+    if (!ta || !host) return;
+
+    var res = parseMagicOrderText(ta.value);
+    parsedMagicItems = res.matched;
+
+    if (!parsedMagicItems.length) {
+      host.innerHTML = '<div style="text-align:center;padding:12px;color:#b91c1c;background:#fef2f2;border-radius:10px;font-weight:800;">لم يتم التعرف على أصناف — اكتب اسم الصنف والكمية بوضوح (مثال: 30 ريلاكس اخضر)</div>';
+      return;
+    }
+
+    var rowsHtml = parsedMagicItems.map(function (it, idx) {
+      var opts = STD_QTYS.map(function (q) {
+        return '<option value="' + q + '"' + (q === it.qty ? ' selected' : '') + '>' + q + '</option>';
+      }).join("");
+      return (
+        '<div class="ab-mo-row">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-weight:900;color:#064e3b;">' + escHtml(it.name) + '</div>' +
+            '<div style="font-size:10px;color:#64748b;">الوحدة: ' + escHtml(it.unit) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:5px;">' +
+            '<select class="ab-mo-qty-sel" data-mo-qidx="' + idx + '">' + opts + '</select>' +
+            '<button type="button" class="ab-cm-mini ab-danger" data-mo-del="' + idx + '">✕</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    var warnHtml = res.unmatched.length
+      ? '<div style="font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:6px 8px;margin-bottom:8px;">⚠️ عبارات لم تُطابق: ' + escHtml(res.unmatched.join(" ، ")) + '</div>'
+      : '';
+
+    host.innerHTML =
+      '<div style="font-weight:900;color:#064e3b;margin-bottom:6px;">✅ تم التعرف على (' + parsedMagicItems.length + ') أصناف:</div>' +
+      rowsHtml + warnHtml +
+      '<button type="button" class="ab-mo-btn ab-mo-btn-pri" id="abMoApplyAllBtn" style="width:100%;padding:11px;margin-top:4px;">✅ تعبئة الفاتورة الآن (' + parsedMagicItems.length + ' أصناف)</button>';
+
+    var sels = host.querySelectorAll("[data-mo-qidx]");
+    for (var s = 0; s < sels.length; s++) {
+      sels[s].addEventListener("change", function () {
+        var idx = parseInt(this.getAttribute("data-mo-qidx"), 10);
+        if (parsedMagicItems[idx]) parsedMagicItems[idx].qty = parseInt(this.value, 10) || 20;
+      });
+    }
+    var dels = host.querySelectorAll("[data-mo-del]");
+    for (var d = 0; d < dels.length; d++) {
+      dels[d].addEventListener("click", function () {
+        var idx = parseInt(this.getAttribute("data-mo-del"), 10);
+        parsedMagicItems.splice(idx, 1);
+        runMagicPreviewFromArray();
+      });
+    }
+    document.getElementById("abMoApplyAllBtn").addEventListener("click", function () {
+      var list = parsedMagicItems.slice();
+      var modal = document.getElementById("abMagicOrderModal");
+      if (modal) modal.classList.remove("ab-open");
+      applyBatchOrdersToCatalog(list);
+    });
+  }
+
+  function runMagicPreviewFromArray() {
+    var host = document.getElementById("abMoPreview");
+    if (!host) return;
+    if (!parsedMagicItems.length) {
+      host.innerHTML = "";
+      return;
+    }
+    var rowsHtml = parsedMagicItems.map(function (it, idx) {
+      var opts = STD_QTYS.map(function (q) {
+        return '<option value="' + q + '"' + (q === it.qty ? ' selected' : '') + '>' + q + '</option>';
+      }).join("");
+      return (
+        '<div class="ab-mo-row">' +
+          '<div style="font-weight:900;color:#064e3b;">' + escHtml(it.name) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:5px;">' +
+            '<select class="ab-mo-qty-sel" data-mo-qidx="' + idx + '">' + opts + '</select>' +
+            '<button type="button" class="ab-cm-mini ab-danger" data-mo-del="' + idx + '">✕</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+    host.innerHTML = rowsHtml + '<button type="button" class="ab-mo-btn ab-mo-btn-pri" id="abMoApplyAllBtn" style="width:100%;padding:11px;margin-top:4px;">✅ تعبئة الفاتورة الآن (' + parsedMagicItems.length + ' أصناف)</button>';
+    document.getElementById("abMoApplyAllBtn").addEventListener("click", function () {
+      var list = parsedMagicItems.slice();
+      var modal = document.getElementById("abMagicOrderModal");
+      if (modal) modal.classList.remove("ab-open");
+      applyBatchOrdersToCatalog(list);
+    });
+  }
+
+  // ===========================================================================
+  // 6) 🧭 غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن + الطباعة الحرارية 80mm
+  // ===========================================================================
+  function fetchOrdersForCockpit(force) {
+    if (!force && (Date.now() - ecLoadedAt) < 10000 && ecOrdersCache.length) {
+      renderExecCockpitBody();
+      return;
+    }
+    var body = document.getElementById("abEcBody");
+    if (body && !ecOrdersCache.length) {
+      body.innerHTML = '<div style="text-align:center;padding:22px;color:#fde68a;font-weight:800;">⏳ جاري تحميل بيانات غرفة العمليات...</div>';
+    }
+    fetch(DB_URL + "/orders.json?_ts=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (data) {
+        ecOrdersCache = [];
+        if (data && typeof data === "object") {
+          var ks = Object.keys(data);
+          for (var i = 0; i < ks.length; i++) {
+            if (data[ks[i]] && typeof data[ks[i]] === "object") ecOrdersCache.push(data[ks[i]]);
+          }
+        }
+        ecOrdersCache.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+        ecLoadedAt = Date.now();
+        renderExecCockpitBody();
+      })
+      .catch(function () {
+        renderExecCockpitBody();
+      });
+  }
+
+  function filterOrdersByPeriod(orders, period) {
+    if (period === "all") return orders;
+    var now = new Date();
+    var minTs = 0;
+    if (period === "today") {
+      now.setHours(0, 0, 0, 0);
+      minTs = now.getTime();
+    } else if (period === "7d") {
+      minTs = Date.now() - (7 * 86400 * 1000);
+    }
+    return orders.filter(function (o) { return (Number(o.ts) || 0) >= minTs; });
+  }
+
+  function printThermalPickingSheet(rows, totalBags, totalCartons, orderCount, periodLabel, repLabel) {
+    var area = document.getElementById("abThermalPrintArea");
+    if (!area) {
+      area = document.createElement("div");
+      area.id = "abThermalPrintArea";
+      document.body.appendChild(area);
+    }
+    var nowStr = "";
+    try { nowStr = new Date().toLocaleString("ar-YE", { hour12: true }); } catch (e) { nowStr = new Date().toISOString().slice(0, 16); }
+
+    area.innerHTML =
+      '<h2>' + BRAND_NAME + '</h2>' +
+      '<div class="ab-tp-meta">' +
+        '<div>كشف تجهيز المخزن المجمّع • ' + BRAND_PHONE + '</div>' +
+        '<div>الفترة: ' + escHtml(periodLabel) + ' | المندوب: ' + escHtml(repLabel) + '</div>' +
+        '<div>عدد الفواتير: ' + orderCount + ' | ' + escHtml(nowStr) + '</div>' +
+      '</div>' +
+      '<table>' +
+        '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
+        '<tbody>' +
+          rows.map(function (r, idx) {
+            return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(r.name) + '</td><td><b>' + r.qty + '</b></td><td>' + escHtml(r.unit) + '</td></tr>';
+          }).join("") +
+        '</tbody>' +
+      '</table>' +
+      '<div class="ab-tp-foot">إجمالي الأكياس: ' + totalBags + ' | إجمالي الكراتين: ' + totalCartons + '</div>';
+
+    document.body.classList.add("ab-printing-picking");
+    setTimeout(function () {
+      try { window.print(); } catch (e) {}
+      setTimeout(function () {
+        document.body.classList.remove("ab-printing-picking");
+      }, 900);
+    }, 120);
+  }
+
+  function renderExecCockpitBody() {
+    var body = document.getElementById("abEcBody");
+    if (!body) return;
+
+    var periodLabels = { today: "اليوم", "7d": "آخر 7 أيام", all: "الكل" };
+    var filtered = filterOrdersByPeriod(ecOrdersCache, ecPeriod);
+
+    var periodBar =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;">' +
+        ["today", "7d", "all"].map(function (p) {
+          var act = (ecPeriod === p) ? "background:#064e3b !important;border-color:#fbbf24 !important;color:#fde68a !important;-webkit-text-fill-color:#fde68a !important;" : "";
+          return '<button type="button" class="ab-ec-tab" style="' + act + '" data-ec-per="' + p + '">' + periodLabels[p] + '</button>';
+        }).join("") +
+      '</div>';
+
+    if (ecTab === "leaderboard") {
+      var repMap = {};
+      var totBags = 0, totCartons = 0;
+      for (var i = 0; i < filtered.length; i++) {
+        var o = filtered[i];
+        var rn = norm(o.repName) || "مباشر";
+        if (!repMap[rn]) repMap[rn] = { name: rn, orders: 0, bags: 0, cartons: 0, units: 0 };
+        var b = Number(o.bags) || 0;
+        var c = Number(o.cartons) || 0;
+        repMap[rn].orders++;
+        repMap[rn].bags += b;
+        repMap[rn].cartons += c;
+        repMap[rn].units += (b + c);
+        totBags += b;
+        totCartons += c;
+      }
+
+      var reps = Object.keys(repMap).map(function (k) { return repMap[k]; })
+        .sort(function (a, b) { return (b.units - a.units) || (b.orders - a.orders); });
+      var maxUnits = reps.length ? Math.max(1, reps[0].units) : 1;
+      var medals = ["🥇", "🥈", "🥉"];
+
+      var listHtml = reps.length
+        ? reps.map(function (r, idx) {
+            var pct = Math.max(8, Math.round((r.units / maxUnits) * 100));
+            return (
+              '<div class="ab-ec-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<b style="font-size:13px;color:#fef3c7;">' + (medals[idx] || ("#" + (idx + 1))) + ' ' + escHtml(r.name) + '</b>' +
+                  '<span style="font-size:11px;font-weight:900;color:#34d399;">' + r.orders + ' فاتورة</span>' +
+                '</div>' +
+                '<div style="font-size:11px;color:#cbd5e1;margin-top:3px;">🛍️ أكياس: <b>' + r.bags + '</b> &nbsp;•&nbsp; 📦 كراتين: <b>' + r.cartons + '</b> &nbsp;•&nbsp; الإجمالي: <b>' + r.units + '</b></div>' +
+                '<div class="ab-ec-bar-bg"><div class="ab-ec-bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '</div>'
+            );
+          }).join("")
+        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد فواتير في هذه الفترة</div>';
+
+      body.innerHTML =
+        periodBar +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + filtered.length + '</b><span>🧾 فواتير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + totBags + '</b><span>🛍️ أكياس</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + totCartons + '</b><span>📦 كراتين</span></div>' +
+        '</div>' +
+        listHtml;
+
+      bindPeriodButtons(body);
+      return;
+    }
+
+    if (ecTab === "picking") {
+      var repNamesSet = {};
+      for (var r = 0; r < filtered.length; r++) {
+        repNamesSet[norm(filtered[r].repName) || "مباشر"] = true;
+      }
+      var repNames = Object.keys(repNamesSet).sort();
+      if (ecRepFilter !== "all" && !repNamesSet[ecRepFilter]) ecRepFilter = "all";
+
+      var targetOrders = ecRepFilter === "all"
+        ? filtered
+        : filtered.filter(function (o) { return (norm(o.repName) || "مباشر") === ecRepFilter; });
+
+      var aggMap = {};
+      var sumBags = 0, sumCartons = 0;
+      for (var j = 0; j < targetOrders.length; j++) {
+        var its = Array.isArray(targetOrders[j].items) ? targetOrders[j].items : [];
+        for (var k = 0; k < its.length; k++) {
+          var it = its[k];
+          if (!it || !norm(it.name)) continue;
+          var q = Number(it.qty) || 0;
+          if (q <= 0) continue;
+          var u = norm(it.unit) || (/كرتون|شراب|عصير|جيلي|اكواب/.test(it.name) ? "كرتون" : "كيس");
+          var key = norm(it.name) + "|" + u;
+          if (!aggMap[key]) aggMap[key] = { name: norm(it.name), unit: u, qty: 0 };
+          aggMap[key].qty += q;
+          if (/كرتون|كراتين/i.test(u)) sumCartons += q;
+          else sumBags += q;
+        }
+      }
+
+      var rows = Object.keys(aggMap).map(function (k) { return aggMap[k]; })
+        .sort(function (a, b) { return b.qty - a.qty; });
+
+      var repOpts = '<option value="all">🚚 كل المناديب (' + filtered.length + ' فاتورة)</option>' +
+        repNames.map(function (rn) {
+          return '<option value="' + escHtml(rn) + '"' + (ecRepFilter === rn ? ' selected' : '') + '>🚚 ' + escHtml(rn) + '</option>';
+        }).join("");
+
+      var tblHtml = rows.length
+        ? (
+          '<table class="ab-ec-table">' +
+            '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
+            '<tbody>' +
+              rows.map(function (rw, idx) {
+                return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(rw.name) + '</td><td style="color:#065f46;font-size:13px;">' + rw.qty + '</td><td>' + escHtml(rw.unit) + '</td></tr>';
+              }).join("") +
+            '</tbody>' +
+          '</table>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-gold" id="abEcCopyPickBtn">📋 نسخ للواتساب</button>' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-glass" id="abEcPrintPickBtn">🖨️ طباعة حرارية 80mm</button>' +
+          '</div>'
+        )
+        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد أصناف لتجهيزها في هذه الفترة</div>';
+
+      body.innerHTML =
+        periodBar +
+        '<select class="ab-ec-sel" id="abEcRepSel">' + repOpts + '</select>' +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + targetOrders.length + '</b><span>🧾 فواتير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + sumBags + '</b><span>🛍️ أكياس</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + sumCartons + '</b><span>📦 كراتين</span></div>' +
+        '</div>' +
+        tblHtml;
+
+      bindPeriodButtons(body);
+      document.getElementById("abEcRepSel").addEventListener("change", function () {
+        ecRepFilter = this.value;
+        renderExecCockpitBody();
+      });
+
+      var cpBtn = document.getElementById("abEcCopyPickBtn");
+      if (cpBtn) {
+        cpBtn.addEventListener("click", function () {
+          var repLbl = ecRepFilter === "all" ? "كل المناديب" : ecRepFilter;
+          var txt = "📦 *كشف تجهيز المخزن المجمّع — " + BRAND_NAME + "*\n" +
+            "📞 " + BRAND_PHONE + "\n" +
+            "🗓️ الفترة: " + periodLabels[ecPeriod] + " | 🚚 المندوب: " + repLbl + "\n" +
+            "🧾 عدد الفواتير: " + targetOrders.length + "\n" +
+            "🛍️ إجمالي الأكياس: *" + sumBags + "* | 📦 إجمالي الكراتين: *" + sumCartons + "*\n" +
+            "━━━━━━━━━━━━━━━━━━━━\n" +
+            rows.map(function (rw, idx) {
+              return (idx + 1) + ") " + rw.name + " — *" + rw.qty + "* " + rw.unit;
+            }).join("\n");
+          copyText(txt, "✅ تم نسخ كشف تجهيز المخزن للواتساب");
+        });
+      }
+
+      var prBtn = document.getElementById("abEcPrintPickBtn");
+      if (prBtn) {
+        prBtn.addEventListener("click", function () {
+          printThermalPickingSheet(rows, sumBags, sumCartons, targetOrders.length, periodLabels[ecPeriod], ecRepFilter === "all" ? "كل المناديب" : ecRepFilter);
+        });
+      }
+      return;
+    }
+
+    if (ecTab === "perf") {
+      var st = window.__abPerfStats || { totalRegistered: 0, governedCount: 0, skippedHidden: 0, skippedScroll: 0 };
+      body.innerHTML =
+        '<div class="ab-ec-card" style="border-color:#10b981;">' +
+          '<b style="color:#6ee7b7;font-size:13px;">⚡ محرك السلاسة الفائقة (120Hz Engine) مفعّل</b>' +
+          '<div style="color:#cbd5e1;margin-top:5px;line-height:1.55;">يقوم المحرك تلقائياً بإيقاف المؤقتات غير الضرورية أثناء التمرير السريع أو عند تصغير التطبيق للحفاظ على البطارية وسلاسة التصفح على جميع الجوالات.</div>' +
+        '</div>' +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + st.governedCount + '</b><span>مؤقت منظّم</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + st.skippedScroll + '</b><span>دورة مؤجّلة بالتمرير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + st.skippedHidden + '</b><span>دورة موفّرة بالخلفية</span></div>' +
+        '</div>' +
+        '<div class="ab-ec-card">' +
+          '<div style="font-weight:800;color:#fde68a;">إجمالي المؤقتات المسجّلة: ' + st.totalRegistered + '</div>' +
+          '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">حالة اللمسة الصوتية والاهتزاز: ' + (isHapticsOn() ? "مفعّلة 🔊" : "صامتة 🔇") + '</div>' +
+        '</div>';
+    }
+  }
+
+  function bindPeriodButtons(root) {
+    var btns = root.querySelectorAll("[data-ec-per]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        ecPeriod = this.getAttribute("data-ec-per") || "today";
+        renderExecCockpitBody();
+      });
+    }
+  }
+
+  function openExecCockpitModal() {
+    if (!isAdminUiActive()) return;
+    var m = document.getElementById("abExecCockpitModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abExecCockpitModal";
+      m.innerHTML =
+        '<div class="ab-ec-sheet">' +
+          '<div class="ab-ec-hdr">' +
+            '<span>🧭 غرفة العمليات التنفيذية — ' + BRAND_NAME + '</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="ab-pc-mini-ic" id="abEcRefreshBtn">🔄 تحديث</button>' +
+              '<button type="button" class="ab-pc-mini-ic" id="abEcCloseBtn">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ab-ec-tabs" id="abEcTabs">' +
+            '<button type="button" class="ab-ec-tab ab-active" data-ec-tab="leaderboard">🏆 ترتيب المناديب</button>' +
+            '<button type="button" class="ab-ec-tab" data-ec-tab="picking">📦 كشف المخزن</button>' +
+            '<button type="button" class="ab-ec-tab" data-ec-tab="perf">⚡ الأداء 120Hz</button>' +
+          '</div>' +
+          '<div class="ab-ec-body" id="abEcBody"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abEcCloseBtn").addEventListener("click", function () { m.classList.remove("ab-open"); });
+      document.getElementById("abEcRefreshBtn").addEventListener("click", function () { fetchOrdersForCockpit(true); });
+      document.getElementById("abEcTabs").addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-ec-tab]") : null;
+        if (!b) return;
+        ecTab = b.getAttribute("data-ec-tab");
+        var all = document.querySelectorAll("#abEcTabs [data-ec-tab]");
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].getAttribute("data-ec-tab") === ecTab) all[i].classList.add("ab-active");
+          else all[i].classList.remove("ab-active");
+        }
+        renderExecCockpitBody();
+      });
+    }
+    m.classList.add("ab-open");
+    fetchOrdersForCockpit(false);
+  }
+
+  function ensureAdminExecHubButton() {
+    var hub = document.getElementById("abAdminProHub");
+    if (!hub || !isAdminUiActive()) return;
+    if (document.getElementById("abExecCockpitHubBtn")) return;
+
+    var btn = document.createElement("div");
+    btn.id = "abExecCockpitHubBtn";
+    btn.setAttribute("tabindex", "0");
+    btn.innerHTML =
+      '<div>' +
+        '<div style="font-size:12px;font-weight:900;color:#fde68a;">🧭 غرفة العمليات وكشف تجهيز المخزن</div>' +
+        '<div style="font-size:10px;font-weight:700;color:#a7f3d0;margin-top:1px;">ترتيب المناديب • تجميع الأصناف للطباعة الحرارية • مراقب 120Hz</div>' +
+      '</div>' +
+      '<span style="font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#0b1320;">فتح</span>';
+
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      triggerMicroTactile(false);
+      openExecCockpitModal();
+    });
+
+    var grid = hub.querySelector(".ab-ap-grid");
+    if (grid && grid.parentNode) grid.parentNode.insertBefore(btn, grid);
+    else hub.appendChild(btn);
+  }
+
+  // ===========================================================================
+  // التشغيل الثابت بدون وميض
+  // ===========================================================================
+  function syncCosmicSuite() {
+    syncPlatinumCardDock();
+    ensureAdminExecHubButton();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runExecutiveSplashOnce();
+      syncCosmicSuite();
+    }, { once: true });
+  } else {
+    runExecutiveSplashOnce();
+    syncCosmicSuite();
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(syncCosmicSuite, 70);
+  }, false);
+
+  setInterval(syncCosmicSuite, 1200);
+})();
+</script>
+<!-- ABUDHIYA_COSMIC_VIP_END -->
 </body>
 </html>
