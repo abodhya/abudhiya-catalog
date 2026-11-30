@@ -506,6 +506,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -37892,6 +37894,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_WOW_STORIES_TRACKER_END -->
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
@@ -38139,6 +38142,18 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     line-height: 1.45 !important;
     margin-bottom: 8px !important;
   }
+  .ab-coa-dev-pill {
+    margin-top: 5px !important;
+    padding: 4px 8px !important;
+    border-radius: 8px !important;
+    background: rgba(2, 44, 34, 0.55) !important;
+    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+  }
   .ab-coa-acts {
     display: flex !important;
     gap: 7px !important;
@@ -38369,10 +38384,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="9">
+<script data-ab-cloud-sync="11">
 (function () {
-  if (window.__abCloudSyncV9) return;
-  window.__abCloudSyncV9 = true;
+  if (window.__abCloudSyncV11) return;
+  window.__abCloudSyncV11 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -38800,6 +38815,36 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     } catch (eAud) {}
   }
 
+  function formatDeviceBadgeInfo(obj) {
+    var v = (obj && obj.devId && cachedSnapshot && cachedSnapshot.visitors) ? cachedSnapshot.visitors[obj.devId] : null;
+    var rawDev = norm(obj && obj.device);
+    var visDev = norm(v && v.device);
+    var generic = (!rawDev || rawDev === "أندرويد" || rawDev === "آيفون" || rawDev === "كمبيوتر" || rawDev === "جهاز غير محدد");
+    var devName = (generic && visDev) ? visDev : (rawDev || visDev || "جهاز غير محدد");
+
+    var osv = norm((obj && obj.osVersion) || (v && v.osVersion) || "");
+    var brw = norm((obj && obj.browser) || (v && v.browser) || "");
+    var mod = norm((obj && obj.appMode) || (v && v.appMode) || "");
+    var net = norm((obj && obj.netType) || (v && v.netType) || "");
+
+    var parts = [];
+    if (osv) parts.push(osv);
+    if (brw) parts.push(brw);
+    if (mod) parts.push(mod);
+    if (net) parts.push("📶 " + net);
+
+    var shortParts = [];
+    if (osv) shortParts.push(osv);
+    if (mod) shortParts.push(mod);
+    else if (brw) shortParts.push(brw);
+
+    return {
+      devName: devName,
+      metaLine: parts.join(" • "),
+      shortMeta: shortParts.join(" • ")
+    };
+  }
+
   function showFloatingOrderAlert(orderObj, extraCount) {
     if (!isAdminUiActive()) return;
     var banner = document.getElementById("abCloudOrderAlertBanner");
@@ -38835,12 +38880,18 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var repN = norm(orderObj && orderObj.repName) || "مباشر";
     var pay = norm(orderObj && orderObj.payment) || "آجل";
     var cnt = Array.isArray(orderObj && orderObj.items) ? orderObj.items.length : 0;
+    var devInfo = formatDeviceBadgeInfo(orderObj);
 
     document.getElementById("abCoaTitle").textContent = extraCount > 1
       ? ("🔔 وصلت (" + extraCount + ") فواتير جديدة الآن!")
       : "🔔 تم حفظ فاتورة طلب جديدة الآن!";
-    document.getElementById("abCoaDesc").textContent =
-      "🏪 " + cust + " • 🚚 " + repN + " • 📦 " + cnt + " صنف (" + pay + ")";
+
+    var descEl = document.getElementById("abCoaDesc");
+    descEl.innerHTML =
+      '<div>🏪 ' + escHtml(cust) + ' • 🚚 ' + escHtml(repN) + ' • 📦 ' + escHtml(String(cnt)) + ' صنف (' + escHtml(pay) + ')</div>' +
+      '<div class="ab-coa-dev-pill">📱 الجهاز: ' + escHtml(devInfo.devName) +
+        (devInfo.shortMeta ? (' <span style="opacity:0.9;font-weight:700;">(' + escHtml(devInfo.shortMeta) + ')</span>') : '') +
+      '</div>';
 
     banner.classList.add("ab-show");
     if (alertHideTimer) clearTimeout(alertHideTimer);
@@ -38890,7 +38941,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       try {
         if (typeof Notification === "function" && Notification.permission === "granted") {
           new Notification("🔔 فاتورة جديدة — أبوسيف للتجارة", {
-            body: (norm(latest.customerName) || "عميل") + " • المندوب: " + (norm(latest.repName) || "مباشر")
+            body: (norm(latest.customerName) || "عميل") + " • المندوب: " + (norm(latest.repName) || "مباشر") + " • 📱 " + formatDeviceBadgeInfo(latest).devName
           });
         }
       } catch (eNotif) {}
@@ -39905,6 +39956,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       ts: nowTs,
       devId: getDeviceId(),
       device: detectDeviceType(),
+      osVersion: detectOsVersionFromUa(),
+      browser: detectBrowserName(),
+      appMode: detectAppMode(),
+      netType: detectNetType(),
       role: detectCurrentRoleLabel(),
       savedExplicitly: true
     };
@@ -40131,6 +40186,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       repPhone: rep.phone,
       customerName: detectCustomerName(),
       device: detectDeviceType(),
+      osVersion: detectOsVersionFromUa(),
+      browser: detectBrowserName(),
+      appMode: detectAppMode(),
+      netType: detectNetType(),
       devId: getDeviceId(),
       ts: Date.now(),
       timeText: fmtDateTime(Date.now())
@@ -40609,6 +40668,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           customerName: "بقالة تجريبية",
           repName: "مندوب المبيعات",
           payment: "آجل",
+          device: detectDeviceType(),
+          osVersion: detectOsVersionFromUa(),
+          browser: detectBrowserName(),
+          appMode: detectAppMode(),
+          netType: detectNetType(),
           items: [{ name: "صنف", qty: 30 }]
         }, 1);
       });
@@ -40749,28 +40813,54 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
 
     if (currentTab === "activity") {
-      var listHtml = activities.length
-        ? activities.slice(0, 80).map(function (a) {
-            var ic = a.type === "order" ? "✅" : (a.type === "search" ? "🔍" : (a.type === "cart" ? "🛒" : "👋"));
-            return (
-              '<div class="ab-cm-card" style="padding:8px 10px;">' +
-                '<div class="ab-cm-row-top">' +
-                  '<b style="color:#064e3b;font-size:12px;">' + ic + ' ' + escHtml(norm(a.detail)) + '</b>' +
-                  '<span class="ab-cm-badge ab-cm-b-muted">' + escHtml(fmtAgo(a.ts)) + '</span>' +
-                '</div>' +
-                '<div style="font-size:11px;color:#64748b;">' +
-                  '👤 ' + escHtml(norm(a.customerName || a.role || "زائر")) + ' • 🚚 ' + escHtml(norm(a.repName || "مباشر")) + ' • 📱 ' + escHtml(norm(a.device)) +
-                '</div>' +
-              '</div>'
-            );
-          }).join("")
-        : '<div style="text-align:center;color:#64748b;padding:18px;">لا توجد حركات مسجلة بعد</div>';
-
       body.innerHTML =
-        '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">' +
-          '<button type="button" class="ab-cm-mini ab-danger" id="abCmClearActBtn">🧹 تفريغ سجل الحركات</button>' +
-        '</div>' + listHtml;
+        '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">' +
+          '<input type="text" class="ab-cm-input" id="abCmActSearch" style="margin-bottom:0 !important;flex:1;" placeholder="🔍 ابحث بموديل الجهاز أو العميل أو الحركة...">' +
+          '<button type="button" class="ab-cm-mini ab-danger" id="abCmClearActBtn" style="white-space:nowrap;">🧹 تفريغ</button>' +
+        '</div>' +
+        '<div id="abCmActList"></div>';
 
+      function paintActivities(q) {
+        var qn = norm(q).toLowerCase();
+        var host = document.getElementById("abCmActList");
+        var list = activities.filter(function (a) {
+          if (!qn) return true;
+          var di = formatDeviceBadgeInfo(a);
+          var hay = (norm(a.detail) + " " + norm(a.customerName) + " " + norm(a.role) + " " + norm(a.repName) + " " + di.devName + " " + di.metaLine).toLowerCase();
+          return hay.indexOf(qn) !== -1;
+        });
+
+        if (!list.length) {
+          host.innerHTML = '<div style="text-align:center;color:#64748b;padding:18px;">لا توجد حركات مطابقة</div>';
+          return;
+        }
+
+        host.innerHTML = list.slice(0, 80).map(function (a) {
+          var ic = a.type === "order" ? "✅" : (a.type === "search" ? "🔍" : (a.type === "cart" ? "🛒" : "👋"));
+          var di = formatDeviceBadgeInfo(a);
+          return (
+            '<div class="ab-cm-card" style="padding:8px 10px;">' +
+              '<div class="ab-cm-row-top">' +
+                '<b style="color:#064e3b;font-size:12px;">' + ic + ' ' + escHtml(norm(a.detail)) + '</b>' +
+                '<span class="ab-cm-badge ab-cm-b-muted">' + escHtml(fmtAgo(a.ts)) + '</span>' +
+              '</div>' +
+              '<div style="font-size:11.5px;font-weight:900;color:#0f172a;background:#ffffff;border:1px solid #d1fae5;border-radius:8px;padding:4px 8px;margin:4px 0;">' +
+                '📱 ' + escHtml(di.devName) +
+                (di.metaLine ? ('<div style="font-size:10px;font-weight:700;color:#475569;margin-top:1px;">' + escHtml(di.metaLine) + '</div>') : '') +
+              '</div>' +
+              '<div style="font-size:11px;color:#64748b;">' +
+                '👤 ' + escHtml(norm(a.customerName || a.role || "زائر")) + ' • 🚚 ' + escHtml(norm(a.repName || "مباشر")) +
+                (a.timeText ? (' • 🕒 ' + escHtml(norm(a.timeText))) : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      paintActivities("");
+      document.getElementById("abCmActSearch").addEventListener("input", function () {
+        paintActivities(this.value);
+      });
       document.getElementById("abCmClearActBtn").addEventListener("click", function () {
         if (!confirm("هل تريد مسح سجل الحركات القديم فقط؟ (الفواتير والزوار لن يُمسحوا)")) return;
         fbRequest("DELETE", "/activity.json", undefined, true, false).then(function () {
