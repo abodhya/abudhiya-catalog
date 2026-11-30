@@ -498,6 +498,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -36450,6 +36452,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
   /* 1) صندوق وزر حفظ فاتورة الطلب داخل شاشة الفاتورة */
@@ -38783,7 +38786,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
     var ts = Date.now();
     try { localStorage.setItem(CFG_TS_KEY, String(ts)); } catch (e2) {}
-    fbRequest("PUT", "/config.json", { updatedAt: ts, data: data }, true, false).then(function (res) {
+    fbRequest("PATCH", "/config.json", { updatedAt: ts, data: data }, true, false).then(function (res) {
       if (!silent) {
         if (res) showMsg("☁️ تمت مزامنة إعدادات المدير لجميع الأجهزة");
         else showMsg("⚠️ تعذرت المزامنة — تأكد من الإنترنت وقواعد Firebase");
@@ -39459,5 +39462,1488 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 })();
 </script>
 <!-- ABUDHIYA_CLOUD_SYNC_END -->
+
+<!-- ABUDHIYA_WOW_STORIES_TRACKER_START -->
+<style id="abWowStoriesTrackerStyle">
+  /* =========================================================================
+     1) شريط ستوري المتجر التفاعلي (مثل حالات واتساب وإنستغرام)
+     ========================================================================= */
+  #abWowStoriesSection {
+    width: 100% !important;
+    margin: 6px 0 10px 0 !important;
+    padding: 8px 6px 6px 6px !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 244, 0.94) 100%) !important;
+    border: 1.5px solid #a7f3d0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 20px -12px rgba(6, 78, 59, 0.25) !important;
+    direction: rtl !important;
+    box-sizing: border-box !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    overflow: hidden !important;
+  }
+  .ab-ws-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 0 4px 6px 4px !important;
+  }
+  .ab-ws-title {
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .ab-ws-live-dot {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
+    display: inline-block !important;
+  }
+  .ab-ws-manage-btn {
+    border: 1px solid #f59e0b !important;
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    border-radius: 999px !important;
+    padding: 3px 9px !important;
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    white-space: nowrap !important;
+  }
+  .ab-ws-rail {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 2px 4px 4px 4px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .ab-ws-rail::-webkit-scrollbar { display: none !important; }
+  .ab-ws-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 68px !important;
+    flex: 0 0 68px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    font-family: inherit !important;
+  }
+  .ab-ws-item:active .ab-ws-ring {
+    transform: scale(0.93) !important;
+  }
+  .ab-ws-ring {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 50% !important;
+    padding: 2.5px !important;
+    background: linear-gradient(135deg, #f59e0b 0%, #10b981 50%, #059669 100%) !important;
+    box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.5) !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    transition: transform 0.14s ease !important;
+  }
+  .ab-ws-ring.ab-fire {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 55%, #dc2626 100%) !important;
+  }
+  .ab-ws-ring.ab-royal {
+    background: linear-gradient(135deg, #fbbf24 0%, #6366f1 55%, #064e3b 100%) !important;
+  }
+  .ab-ws-ring.ab-seen {
+    background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%) !important;
+    box-shadow: none !important;
+  }
+  .ab-ws-avatar {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .ab-ws-avatar img {
+    width: 84% !important;
+    height: 84% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .ab-ws-badge-mini {
+    position: absolute !important;
+    bottom: -3px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background: #064e3b !important;
+    color: #fde68a !important;
+    -webkit-text-fill-color: #fde68a !important;
+    border: 1px solid #fbbf24 !important;
+    border-radius: 999px !important;
+    font-size: 8.5px !important;
+    font-weight: 900 !important;
+    padding: 1px 5px !important;
+    white-space: nowrap !important;
+    line-height: 1.25 !important;
+  }
+  .ab-ws-label {
+    margin-top: 6px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    text-align: center !important;
+    width: 68px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    line-height: 1.25 !important;
+  }
+
+  /* =========================================================================
+     2) عارض الستوري بملء الشاشة
+     ========================================================================= */
+  #abStoryViewerModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483620 !important;
+    background: rgba(2, 18, 14, 0.96) !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+  }
+  #abStoryViewerModal.ab-open { display: flex !important; }
+  .ab-sv-frame {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 460px !important;
+    height: 100% !important;
+    max-height: 860px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    background: radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.34) 0%, rgba(6, 78, 59, 0.92) 48%, #021a14 100%) !important;
+    color: #ffffff !important;
+    padding: 12px 14px 18px 14px !important;
+    box-sizing: border-box !important;
+  }
+  .ab-sv-frame.ab-theme-fire {
+    background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.42) 0%, rgba(153, 27, 27, 0.92) 48%, #1c0707 100%) !important;
+  }
+  .ab-sv-frame.ab-theme-royal {
+    background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.32) 0%, rgba(30, 27, 75, 0.94) 50%, #09071a 100%) !important;
+  }
+  .ab-sv-bars {
+    display: flex !important;
+    gap: 4px !important;
+    z-index: 5 !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-sv-bar-track {
+    flex: 1 !important;
+    height: 3.5px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.28) !important;
+    overflow: hidden !important;
+  }
+  .ab-sv-bar-fill {
+    height: 100% !important;
+    width: 0% !important;
+    background: #fbbf24 !important;
+    border-radius: 999px !important;
+  }
+  .ab-sv-bar-fill.ab-done { width: 100% !important; }
+  .ab-sv-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    z-index: 5 !important;
+  }
+  .ab-sv-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .ab-sv-brand-ic {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1.5px solid #fbbf24 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+  }
+  .ab-sv-brand-name {
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    color: #fef3c7 !important;
+  }
+  .ab-sv-brand-sub {
+    font-size: 10.5px !important;
+    color: #d1fae5 !important;
+  }
+  .ab-sv-close {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    z-index: 6 !important;
+  }
+  .ab-sv-center {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 12px 8px !important;
+    position: relative !important;
+    z-index: 4 !important;
+  }
+  .ab-sv-tag {
+    display: inline-block !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(251, 191, 36, 0.2) !important;
+    border: 1.5px solid #fbbf24 !important;
+    color: #fde68a !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    margin-bottom: 14px !important;
+  }
+  .ab-sv-img-wrap {
+    width: 230px !important;
+    height: 230px !important;
+    border-radius: 28px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 2.5px solid rgba(251, 191, 36, 0.75) !important;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    margin-bottom: 16px !important;
+  }
+  .ab-sv-img-wrap img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .ab-sv-headline {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    margin-bottom: 6px !important;
+    line-height: 1.35 !important;
+  }
+  .ab-sv-caption {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #e2e8f0 !important;
+    line-height: 1.5 !important;
+    max-width: 340px !important;
+  }
+  .ab-sv-tap-prev, .ab-sv-tap-next {
+    position: absolute !important;
+    top: 72px !important;
+    bottom: 92px !important;
+    width: 32% !important;
+    z-index: 5 !important;
+    cursor: pointer !important;
+  }
+  .ab-sv-tap-prev { right: 0 !important; }
+  .ab-sv-tap-next { left: 0 !important; }
+  .ab-sv-foot {
+    z-index: 6 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .ab-sv-cta {
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    padding: 13px 16px !important;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+    font-size: 14.5px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42) !important;
+    font-family: inherit !important;
+  }
+  .ab-sv-cta:active { transform: scale(0.98) !important; }
+
+  /* =========================================================================
+     3) بطاقة التتبّع الحي لحالة الطلب للعميل والمندوب
+     ========================================================================= */
+  #abLiveOrderTrackerCard {
+    width: 100% !important;
+    margin: 6px 0 9px 0 !important;
+    padding: 10px 11px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+    border: 1.5px solid #fbbf24 !important;
+    color: #ffffff !important;
+    box-shadow: 0 12px 26px -12px rgba(6, 78, 59, 0.55) !important;
+    direction: rtl !important;
+    box-sizing: border-box !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+  }
+  .ab-lot-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+  }
+  .ab-lot-title {
+    font-size: 12.5px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .ab-lot-sub {
+    font-size: 10.5px !important;
+    color: #d1fae5 !important;
+    margin-top: 2px !important;
+  }
+  .ab-lot-acts {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .ab-lot-chip {
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 3px 8px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-lot-steps {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 4px !important;
+    margin-top: 10px !important;
+    position: relative !important;
+  }
+  #abLiveOrderTrackerCard.ab-collapsed .ab-lot-steps {
+    display: none !important;
+  }
+  .ab-lot-step {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 6px 2px !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    opacity: 0.55 !important;
+    transition: all 0.25s ease !important;
+  }
+  .ab-lot-step.ab-done {
+    opacity: 1 !important;
+    background: rgba(16, 185, 129, 0.26) !important;
+    border-color: rgba(110, 231, 183, 0.65) !important;
+  }
+  .ab-lot-step.ab-current {
+    opacity: 1 !important;
+    background: rgba(251, 191, 36, 0.24) !important;
+    border: 1.5px solid #fbbf24 !important;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.35) !important;
+  }
+  .ab-lot-ic {
+    font-size: 16px !important;
+    line-height: 1.1 !important;
+    margin-bottom: 3px !important;
+  }
+  .ab-lot-lbl {
+    font-size: 9.5px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    line-height: 1.25 !important;
+  }
+
+  /* =========================================================================
+     4) شريط تحكم المدير بتحديث حالة كل فاتورة داخل نافذة المراقب
+     ========================================================================= */
+  .ab-adm-status-bar {
+    margin-top: 7px !important;
+    padding-top: 7px !important;
+    border-top: 1px dashed #cbd5e1 !important;
+  }
+  .ab-adm-status-ttl {
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+    color: #064e3b !important;
+    margin-bottom: 5px !important;
+  }
+  .ab-adm-status-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 4px !important;
+  }
+  .ab-adm-st-btn {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    border-radius: 8px !important;
+    padding: 5px 2px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    font-family: inherit !important;
+  }
+  .ab-adm-st-btn.ab-st-active {
+    background: #064e3b !important;
+    border-color: #fbbf24 !important;
+    color: #fde68a !important;
+    -webkit-text-fill-color: #fde68a !important;
+  }
+
+  /* =========================================================================
+     5) نافذة إدارة حالات الستوري (للمدير فقط)
+     ========================================================================= */
+  #abStoryAdminModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483610 !important;
+    background: rgba(2, 24, 18, 0.74) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abStoryAdminModal.ab-open { display: flex !important; }
+  .ab-sa-sheet {
+    width: 100% !important;
+    max-width: 500px !important;
+    max-height: 90vh !important;
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    border: 1.5px solid #fbbf24 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .ab-sa-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+    color: #fef3c7 !important;
+    font-weight: 900 !important;
+    font-size: 13.5px !important;
+  }
+  .ab-sa-body {
+    padding: 12px !important;
+    overflow-y: auto !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+  }
+  .ab-sa-fld {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    margin-bottom: 8px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+  }
+  .ab-sa-row2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+  }
+  .ab-sa-pub-btn {
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    padding: 10px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-sa-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 9px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    margin-bottom: 6px !important;
+  }
+  .ab-sa-thumb {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #10b981 !important;
+    background: #ffffff !important;
+    object-fit: contain !important;
+    padding: 3px !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+<script data-ab-wow-stories-tracker="1">
+(function () {
+  if (window.__abWowStoriesTrackerV1) return;
+  window.__abWowStoriesTrackerV1 = true;
+
+  var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
+  var STORIES_PATH = "/config/stories_v1.json";
+  var STORIES_CACHE_KEY = "ab_wow_stories_cache_v1";
+  var VIEWED_KEY = "ab_wow_stories_viewed_v1";
+  var TRACK_COLLAPSE_KEY = "ab_wow_tracker_collapsed_v1";
+  var TRACK_DISMISSED_KEY = "ab_wow_tracker_dismissed_v1";
+
+  var STATUS_LIST = [
+    { id: "received",  ic: "✅", label: "تم الاستلام",   short: "مستلم" },
+    { id: "preparing", ic: "📦", label: "جاري التجهيز",  short: "تجهيز" },
+    { id: "shipping",  ic: "🚚", label: "مع المندوب",    short: "بالطريق" },
+    { id: "delivered", ic: "🎉", label: "تم التسليم",    short: "مسلّم" }
+  ];
+
+  var remoteStories = null; // null => لم يُحمّل بعد أو غير مخصص
+  var activeStoryIdx = 0;
+  var activeStoriesList = [];
+  var storyTickTimer = null;
+  var storyProgress = 0;
+  var storyPaused = false;
+
+  // بيانات التتبع الحي لآخر طلب للعميل
+  var trackedOrderKey = "";
+  var trackedOrderObj = null;
+  var lastNotifiedStatus = "";
+  var trackerSse = null;
+
+  // خريطة الفواتير للمدير لتحديث الحالة من داخل المراقب
+  var adminOrdersById = {};
+  var adminOrdersByKey = {};
+  var adminOrdersLoadedAt = 0;
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function toEnDigits(s) {
+    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function loadJson(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      if (!r) return fb;
+      var v = JSON.parse(r);
+      return v == null ? fb : v;
+    } catch (e) {
+      return fb;
+    }
+  }
+
+  function saveJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+
+  function showMsg(msg) {
+    try {
+      if (typeof window.showToast === "function") {
+        window.showToast(msg);
+        return;
+      }
+      var t = document.getElementById("toastEl");
+      if (t) {
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+    } catch (e) {}
+  }
+
+  function isElVisible(el) {
+    if (!el) return false;
+    try {
+      var st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    } catch (e) { return false; }
+  }
+
+  function isAdminUiActive() {
+    try {
+      var previewExit = document.getElementById("abAdminPreviewExitBtn");
+      if (previewExit && isElVisible(previewExit)) return false;
+      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
+      if (r === "admin" || r === "manager" || r === "owner") return true;
+    } catch (e) {}
+    return !!document.getElementById("abAdminProHub");
+  }
+
+  function fbCall(method, path, data) {
+    var url = DB_URL + path + (path.indexOf("?") === -1 ? "?" : "&") + "_ts=" + Date.now();
+    var opts = { method: method, cache: "no-store" };
+    if (data !== undefined && method !== "GET" && method !== "DELETE") {
+      opts.headers = { "Content-Type": "application/json; charset=utf-8" };
+      opts.body = JSON.stringify(data);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) return null;
+      return res.text().then(function (txt) {
+        var c = String(txt || "").trim();
+        if (!c || c === "null") return null;
+        try { return JSON.parse(c); } catch (e) { return null; }
+      });
+    }).catch(function () { return null; });
+  }
+
+  // ===========================================================================
+  // استخراج المنتجات الحقيقية من الذاكرة أو من DOM لبناء ستوري جاهز ومبهر فوراً
+  // ===========================================================================
+  function collectCatalogProducts() {
+    var out = [];
+    var seen = {};
+    try {
+      var list = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS))
+        ? PRODUCTS
+        : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (!p || !norm(p.name)) continue;
+        var nm = norm(p.name);
+        if (seen[nm]) continue;
+        seen[nm] = true;
+        out.push({
+          name: nm,
+          img: norm(p.img || p.image || p.src || ""),
+          unit: norm(p.unit || "كيس")
+        });
+      }
+    } catch (e) {}
+
+    // استكمال من بطاقات الكتالوج في DOM إذا لم تتوفر الصور في مصفوفة PRODUCTS
+    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      if (!card) continue;
+      var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+      var imgEl = card.querySelector("img");
+      var pNm = tEl ? norm(tEl.textContent) : "";
+      var pImg = imgEl ? (imgEl.getAttribute("data-ab-orig-src") || imgEl.getAttribute("src") || "") : "";
+      if (!pNm) continue;
+      if (seen[pNm]) {
+        for (var j = 0; j < out.length; j++) {
+          if (out[j].name === pNm && !out[j].img && pImg) out[j].img = pImg;
+        }
+      } else {
+        seen[pNm] = true;
+        out.push({ name: pNm, img: pImg, unit: /كرتون|شراب|عصير|جيلي/.test(pNm) ? "كرتون" : "كيس" });
+      }
+    }
+    return out;
+  }
+
+  function buildSmartDefaultStories() {
+    var prods = collectCatalogProducts();
+    var withImgs = prods.filter(function (p) { return !!p.img; });
+    var pick = (withImgs.length ? withImgs : prods).slice(0, 6);
+    var presets = [
+      { badge: "🔥 الأكثر طلباً", short: "الأكثر طلباً", caption: "صنف عالي السحب في البقالات — أضفه لفاتورتك بضغطة واحدة!", qty: 30, theme: "fire" },
+      { badge: "✨ وصل حديثاً",  short: "وصل حديثاً",  caption: "توفر بكمية جديدة وطازجة جاهزة للتوزيع الفوري.", qty: 20, theme: "emerald" },
+      { badge: "⚡ عرض اليوم",   short: "عرض اليوم",   caption: "كمية مقترحة سريعة الحركة — احجز طلبك الآن قبل النفاد.", qty: 40, theme: "royal" },
+      { badge: "⭐ توصية السوق", short: "توصية اليوم", caption: "من الأصناف الأساسية التي يطلبها الزبائن يومياً.", qty: 30, theme: "emerald" },
+      { badge: "💥 سحب سريع",    short: "سحب سريع",    caption: "مطلوب بقوة في كل المواسم — متوفر للتسليم السريع.", qty: 50, theme: "fire" },
+      { badge: "🏆 اختيار مميز", short: "اختيار مميز", caption: "تعبئة ممتازة وطلب متكرر من أصحاب المحلات.", qty: 20, theme: "royal" }
+    ];
+    var stories = [];
+    for (var i = 0; i < pick.length; i++) {
+      var pr = presets[i % presets.length];
+      stories.push({
+        id: "auto_" + i,
+        title: pick[i].name,
+        shortTitle: pick[i].name.split(" ").slice(0, 2).join(" "),
+        badge: pr.badge,
+        miniTag: pr.short,
+        caption: pr.caption,
+        img: pick[i].img,
+        productName: pick[i].name,
+        qty: pr.qty,
+        theme: pr.theme,
+        isAuto: true
+      });
+    }
+    return stories;
+  }
+
+  function getActiveStories() {
+    if (Array.isArray(remoteStories) && remoteStories.length) return remoteStories;
+    var cached = loadJson(STORIES_CACHE_KEY, null);
+    if (Array.isArray(cached) && cached.length) return cached;
+    return buildSmartDefaultStories();
+  }
+
+  function addProductFromStory(productName, qty) {
+    var targetName = norm(productName);
+    var targetQty = String(qty || 20);
+    if (!targetName) return false;
+
+    function tryClickCard() {
+      var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+        var nm = tEl ? norm(tEl.textContent) : "";
+        if (!nm) continue;
+        if (nm === targetName || nm.indexOf(targetName) !== -1 || targetName.indexOf(nm) !== -1) {
+          var btns = card.querySelectorAll("button, [role='button'], [onclick], span, div");
+          var exactBtn = null, fallbackBtn = null;
+          for (var b = 0; b < btns.length; b++) {
+            if (btns[b].children.length > 0) continue;
+            var bt = toEnDigits(norm(btns[b].textContent));
+            if (bt === targetQty) { exactBtn = btns[b]; break; }
+            if (!fallbackBtn && /^(?:10|20|30|40|50|100)$/.test(bt)) fallbackBtn = btns[b];
+          }
+          var chosen = exactBtn || fallbackBtn;
+          if (chosen) {
+            chosen.click();
+            try { if (navigator.vibrate) navigator.vibrate(40); } catch (eV) {}
+            showMsg("✅ تمت إضافة (" + toEnDigits(norm(chosen.textContent)) + ") من " + nm + " إلى الفاتورة");
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    if (tryClickCard()) return true;
+
+    // إذا كان الصنف مخفياً بسبب تصفية تصنيف آخر، نضغط تصنيف «الكل» ثم نضيفه
+    var allChips = document.querySelectorAll("button, [role='button']");
+    for (var c = 0; c < allChips.length; c++) {
+      var ct = norm(allChips[c].textContent);
+      if (ct.indexOf("الكل") === 0 || ct.indexOf("الكل ") !== -1) {
+        allChips[c].click();
+        setTimeout(tryClickCard, 120);
+        return true;
+      }
+    }
+    showMsg("🔍 ابحث عن: " + targetName);
+    return false;
+  }
+
+  // ===========================================================================
+  // عارض الستوري بملء الشاشة
+  // ===========================================================================
+  function ensureStoryViewerModal() {
+    var m = document.getElementById("abStoryViewerModal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "abStoryViewerModal";
+    m.innerHTML =
+      '<div class="ab-sv-frame" id="abSvFrame">' +
+        '<div>' +
+          '<div class="ab-sv-bars" id="abSvBars"></div>' +
+          '<div class="ab-sv-top">' +
+            '<div class="ab-sv-brand">' +
+              '<div class="ab-sv-brand-ic">✨</div>' +
+              '<div>' +
+                '<div class="ab-sv-brand-name">عروض وحالات المتجر</div>' +
+                '<div class="ab-sv-brand-sub" id="abSvSub">تحديث مباشر</div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="ab-sv-close" id="abSvClose">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ab-sv-tap-prev" id="abSvPrev"></div>' +
+        '<div class="ab-sv-tap-next" id="abSvNext"></div>' +
+        '<div class="ab-sv-center">' +
+          '<span class="ab-sv-tag" id="abSvTag"></span>' +
+          '<div class="ab-sv-img-wrap" id="abSvImgWrap"><img id="abSvImg" alt=""></div>' +
+          '<div class="ab-sv-headline" id="abSvHeadline"></div>' +
+          '<div class="ab-sv-caption" id="abSvCaption"></div>' +
+        '</div>' +
+        '<div class="ab-sv-foot">' +
+          '<button type="button" class="ab-sv-cta" id="abSvCtaBtn">➕ أضف للفاتورة الآن</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+
+    document.getElementById("abSvClose").addEventListener("click", closeStoryViewer);
+    document.getElementById("abSvPrev").addEventListener("click", function () {
+      if (activeStoryIdx > 0) showStoryAt(activeStoryIdx - 1);
+      else showStoryAt(0);
+    });
+    document.getElementById("abSvNext").addEventListener("click", function () {
+      if (activeStoryIdx + 1 < activeStoriesList.length) showStoryAt(activeStoryIdx + 1);
+      else closeStoryViewer();
+    });
+    document.getElementById("abSvCtaBtn").addEventListener("click", function () {
+      var st = activeStoriesList[activeStoryIdx];
+      closeStoryViewer();
+      if (st && st.productName) {
+        addProductFromStory(st.productName, st.qty || 20);
+      }
+    });
+
+    var frame = document.getElementById("abSvFrame");
+    frame.addEventListener("touchstart", function () { storyPaused = true; }, { passive: true });
+    frame.addEventListener("touchend", function () { storyPaused = false; }, { passive: true });
+    return m;
+  }
+
+  function closeStoryViewer() {
+    if (storyTickTimer) {
+      clearInterval(storyTickTimer);
+      storyTickTimer = null;
+    }
+    var m = document.getElementById("abStoryViewerModal");
+    if (m) m.classList.remove("ab-open");
+    renderStoriesStrip();
+  }
+
+  function showStoryAt(idx) {
+    if (!activeStoriesList.length) return;
+    activeStoryIdx = Math.max(0, Math.min(idx, activeStoriesList.length - 1));
+    var st = activeStoriesList[activeStoryIdx];
+
+    var viewed = loadJson(VIEWED_KEY, {});
+    viewed[st.id || st.title] = Date.now();
+    saveJson(VIEWED_KEY, viewed);
+
+    var frame = document.getElementById("abSvFrame");
+    frame.classList.remove("ab-theme-fire", "ab-theme-royal");
+    if (st.theme === "fire") frame.classList.add("ab-theme-fire");
+    else if (st.theme === "royal") frame.classList.add("ab-theme-royal");
+
+    var barsEl = document.getElementById("abSvBars");
+    barsEl.innerHTML = activeStoriesList.map(function (_, i) {
+      var cls = i < activeStoryIdx ? "ab-sv-bar-fill ab-done" : "ab-sv-bar-fill";
+      return '<div class="ab-sv-bar-track"><div class="' + cls + '" id="abSvBar_' + i + '"></div></div>';
+    }).join("");
+
+    document.getElementById("abSvSub").textContent = (activeStoryIdx + 1) + " من " + activeStoriesList.length;
+    document.getElementById("abSvTag").textContent = norm(st.badge || "✨ عرض مميز");
+    document.getElementById("abSvHeadline").textContent = norm(st.title || "");
+    document.getElementById("abSvCaption").textContent = norm(st.caption || "");
+
+    var imgWrap = document.getElementById("abSvImgWrap");
+    var imgEl = document.getElementById("abSvImg");
+    if (st.img) {
+      imgWrap.style.display = "flex";
+      imgEl.src = st.img;
+    } else {
+      imgWrap.style.display = "none";
+    }
+
+    var cta = document.getElementById("abSvCtaBtn");
+    if (st.productName) {
+      cta.style.display = "block";
+      cta.textContent = "➕ أضف (" + (st.qty || 20) + ") من " + st.productName + " للفاتورة";
+    } else {
+      cta.style.display = "none";
+    }
+
+    storyProgress = 0;
+    storyPaused = false;
+    if (storyTickTimer) clearInterval(storyTickTimer);
+    storyTickTimer = setInterval(function () {
+      if (storyPaused) return;
+      storyProgress += 1.67; // ~6 ثوانٍ
+      var curBar = document.getElementById("abSvBar_" + activeStoryIdx);
+      if (curBar) curBar.style.width = Math.min(100, storyProgress) + "%";
+      if (storyProgress >= 100) {
+        if (activeStoryIdx + 1 < activeStoriesList.length) showStoryAt(activeStoryIdx + 1);
+        else closeStoryViewer();
+      }
+    }, 100);
+  }
+
+  function openStoryViewer(startIndex) {
+    activeStoriesList = getActiveStories();
+    if (!activeStoriesList.length) return;
+    var m = ensureStoryViewerModal();
+    m.classList.add("ab-open");
+    showStoryAt(startIndex || 0);
+  }
+
+  // ===========================================================================
+  // نافذة إدارة حالات الستوري (للمدير فقط — نشر لحظي عبر Firebase)
+  // ===========================================================================
+  function openStoryAdminModal() {
+    if (!isAdminUiActive()) return;
+    var m = document.getElementById("abStoryAdminModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abStoryAdminModal";
+      m.innerHTML =
+        '<div class="ab-sa-sheet">' +
+          '<div class="ab-sa-hdr">' +
+            '<span>⭕ إدارة ستوري وحالات المتجر</span>' +
+            '<button type="button" class="ab-lot-chip" id="abSaCloseBtn">✕ إغلاق</button>' +
+          '</div>' +
+          '<div class="ab-sa-body" id="abSaBody"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abSaCloseBtn").addEventListener("click", function () { m.classList.remove("ab-open"); });
+    }
+    m.classList.add("ab-open");
+    renderStoryAdminBody();
+  }
+
+  function saveStoriesToCloud(list) {
+    remoteStories = list;
+    saveJson(STORIES_CACHE_KEY, list);
+    renderStoriesStrip();
+    renderStoryAdminBody();
+    fbCall("PUT", STORIES_PATH, { updatedAt: Date.now(), items: list }).then(function (res) {
+      if (res !== null) showMsg("☁️ تم نشر ستوري المتجر لجميع العملاء والمناديب فوراً");
+      else showMsg("💾 تم الحفظ محلياً (تأكد من الاتصال للنشر السحابي)");
+    });
+  }
+
+  function renderStoryAdminBody() {
+    var body = document.getElementById("abSaBody");
+    if (!body) return;
+    var prods = collectCatalogProducts();
+    var prodOpts = '<option value="">— اختر صنفاً من المتجر (تعبئة تلقائية للصورة) —</option>' +
+      prods.map(function (p, i) {
+        return '<option value="' + i + '">' + escHtml(p.name) + '</option>';
+      }).join("");
+
+    var current = Array.isArray(remoteStories) && remoteStories.length
+      ? remoteStories
+      : (loadJson(STORIES_CACHE_KEY, []) || []);
+
+    var listHtml = current.length
+      ? current.map(function (st, idx) {
+          return (
+            '<div class="ab-sa-item">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;">' +
+                (st.img ? '<img class="ab-sa-thumb" src="' + escHtml(st.img) + '" alt="">' : '<span style="font-size:20px;">✨</span>') +
+                '<div style="min-width:0;">' +
+                  '<div style="font-weight:900;color:#064e3b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(st.title) + '</div>' +
+                  '<div style="font-size:10.5px;color:#475569;">' + escHtml(st.badge || "") + ' • كمية الزر: ' + (st.qty || 20) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="ab-cm-mini ab-danger" data-sa-del="' + idx + '">🗑️ حذف</button>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div style="text-align:center;color:#64748b;padding:10px;background:#f8fafc;border-radius:10px;">تعمل حالياً الحالات التلقائية الذكية من أصنافك — أضف أي حالة مخصصة بالأعلى لتظهر للجميع.</div>';
+
+    body.innerHTML =
+      '<div style="font-weight:900;color:#064e3b;margin-bottom:6px;">➕ نشر حالة جديدة لجميع الأجهزة:</div>' +
+      '<select class="ab-sa-fld" id="abSaProdSel">' + prodOpts + '</select>' +
+      '<input class="ab-sa-fld" id="abSaTitle" placeholder="عنوان الحالة (مثلاً: جامبو رنجو برتقالي)">' +
+      '<input class="ab-sa-fld" id="abSaCaption" placeholder="وصف العرض (مثلاً: وصل حديثاً بكمية محدودة — اطلب الآن)">' +
+      '<div class="ab-sa-row2">' +
+        '<input class="ab-sa-fld" id="abSaBadge" value="🔥 عرض اليوم" placeholder="الوسم (عرض اليوم)">' +
+        '<select class="ab-sa-fld" id="abSaQty">' +
+          '<option value="10">كمية الزر: 10</option>' +
+          '<option value="20" selected>كمية الزر: 20</option>' +
+          '<option value="30">كمية الزر: 30</option>' +
+          '<option value="40">كمية الزر: 40</option>' +
+          '<option value="50">كمية الزر: 50</option>' +
+          '<option value="100">كمية الزر: 100</option>' +
+        '</select>' +
+      '</div>' +
+      '<select class="ab-sa-fld" id="abSaTheme">' +
+        '<option value="emerald">🎨 خلفية زمردية ذهبية</option>' +
+        '<option value="fire">🔥 خلفية عروض نارية</option>' +
+        '<option value="royal">👑 خلفية ليلية ملكية</option>' +
+      '</select>' +
+      '<button type="button" class="ab-sa-pub-btn" id="abSaAddBtn">🚀 نشر الستوري للجميع الآن</button>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0;">' +
+        '<b style="color:#064e3b;">الحالات المنشورة (' + current.length + ')</b>' +
+        (current.length ? '<button type="button" class="ab-cm-mini" id="abSaResetAutoBtn">↩️ العودة للتلقائي</button>' : '') +
+      '</div>' +
+      listHtml;
+
+    var sel = document.getElementById("abSaProdSel");
+    var tInp = document.getElementById("abSaTitle");
+    sel.addEventListener("change", function () {
+      var idx = parseInt(sel.value, 10);
+      if (!isNaN(idx) && prods[idx]) {
+        tInp.value = prods[idx].name;
+      }
+    });
+
+    document.getElementById("abSaAddBtn").addEventListener("click", function () {
+      var idx = parseInt(sel.value, 10);
+      var picked = (!isNaN(idx) && prods[idx]) ? prods[idx] : null;
+      var title = norm(tInp.value) || (picked ? picked.name : "");
+      if (!title) { showMsg("⚠️ اختر صنفاً أو اكتب عنوان الحالة أولاً"); return; }
+      var badge = norm(document.getElementById("abSaBadge").value) || "✨ عرض مميز";
+      var caption = norm(document.getElementById("abSaCaption").value) || "متوفر الآن للتوصيل السريع — أضفه لفاتورتك بضغطة!";
+      var qty = parseInt(document.getElementById("abSaQty").value, 10) || 20;
+      var theme = document.getElementById("abSaTheme").value || "emerald";
+
+      var next = current.slice();
+      next.unshift({
+        id: "st_" + Date.now().toString(36),
+        title: title,
+        shortTitle: title.split(" ").slice(0, 2).join(" "),
+        badge: badge,
+        miniTag: badge.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, "").trim().slice(0, 11) || "جديد",
+        caption: caption,
+        img: picked ? picked.img : "",
+        productName: picked ? picked.name : title,
+        qty: qty,
+        theme: theme,
+        ts: Date.now()
+      });
+      saveStoriesToCloud(next.slice(0, 15));
+    });
+
+    var delBtns = body.querySelectorAll("[data-sa-del]");
+    for (var d = 0; d < delBtns.length; d++) {
+      delBtns[d].addEventListener("click", function () {
+        var idx = parseInt(this.getAttribute("data-sa-del"), 10);
+        var next = current.slice();
+        next.splice(idx, 1);
+        saveStoriesToCloud(next);
+      });
+    }
+
+    var rstBtn = document.getElementById("abSaResetAutoBtn");
+    if (rstBtn) {
+      rstBtn.addEventListener("click", function () {
+        saveStoriesToCloud([]);
+      });
+    }
+  }
+
+  function renderStoriesStrip() {
+    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
+    if (!prodGrid || !prodGrid.parentNode) return;
+
+    var sec = document.getElementById("abWowStoriesSection");
+    if (!sec) {
+      sec = document.createElement("div");
+      sec.id = "abWowStoriesSection";
+      prodGrid.parentNode.insertBefore(sec, prodGrid);
+    }
+
+    var gridVisible = isElVisible(prodGrid);
+    sec.style.setProperty("display", gridVisible ? "block" : "none", "important");
+    if (!gridVisible) return;
+
+    var stories = getActiveStories();
+    if (!stories.length) return;
+
+    var viewed = loadJson(VIEWED_KEY, {});
+    var admBtn = isAdminUiActive()
+      ? '<button type="button" class="ab-ws-manage-btn" id="abWsManageBtn">➕ إدارة الستوري</button>'
+      : '<span style="font-size:10px;font-weight:800;color:#059669;">اضغط للمشاهدة 👆</span>';
+
+    var itemsHtml = stories.map(function (st, idx) {
+      var isSeen = !!viewed[st.id || st.title];
+      var ringCls = "ab-ws-ring" + (isSeen ? " ab-seen" : (st.theme === "fire" ? " ab-fire" : (st.theme === "royal" ? " ab-royal" : "")));
+      var imgTag = st.img
+        ? '<img src="' + escHtml(st.img) + '" alt="' + escHtml(st.title) + '">'
+        : '<span style="font-size:22px;">✨</span>';
+      return (
+        '<button type="button" class="ab-ws-item" data-ws-idx="' + idx + '">' +
+          '<div class="' + ringCls + '">' +
+            '<div class="ab-ws-avatar">' + imgTag + '</div>' +
+            '<span class="ab-ws-badge-mini">' + escHtml(norm(st.miniTag || "جديد").slice(0, 11)) + '</span>' +
+          '</div>' +
+          '<span class="ab-ws-label">' + escHtml(norm(st.shortTitle || st.title)) + '</span>' +
+        '</button>'
+      );
+    }).join("");
+
+    var sig = stories.map(function (s) { return s.id + ":" + (viewed[s.id || s.title] ? 1 : 0); }).join("|") + "|" + (isAdminUiActive() ? "A" : "U");
+    if (sec.getAttribute("data-ws-sig") === sig) return;
+    sec.setAttribute("data-ws-sig", sig);
+
+    sec.innerHTML =
+      '<div class="ab-ws-head">' +
+        '<span class="ab-ws-title"><span class="ab-ws-live-dot"></span> عروض وحالات المتجر</span>' +
+        admBtn +
+      '</div>' +
+      '<div class="ab-ws-rail">' + itemsHtml + '</div>';
+
+    var btns = sec.querySelectorAll("[data-ws-idx]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        openStoryViewer(parseInt(this.getAttribute("data-ws-idx"), 10) || 0);
+      });
+    }
+    var mBtn = document.getElementById("abWsManageBtn");
+    if (mBtn) {
+      mBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openStoryAdminModal();
+      });
+    }
+  }
+
+  function fetchStoriesFromCloud() {
+    fbCall("GET", STORIES_PATH).then(function (data) {
+      if (data && Array.isArray(data.items)) {
+        remoteStories = data.items;
+        saveJson(STORIES_CACHE_KEY, data.items);
+        var sec = document.getElementById("abWowStoriesSection");
+        if (sec) sec.removeAttribute("data-ws-sig");
+        renderStoriesStrip();
+      }
+    });
+  }
+
+  // ===========================================================================
+  // التتبّع الحي لحالة الطلب (للعميل/المندوب + أزرار التحكم للمدير)
+  // ===========================================================================
+  function getStatusIndex(stId) {
+    for (var i = 0; i < STATUS_LIST.length; i++) {
+      if (STATUS_LIST[i].id === stId) return i;
+    }
+    return 0;
+  }
+
+  function findLatestLocalTrackedOrder() {
+    var dismissed = localStorage.getItem(TRACK_DISMISSED_KEY) || "";
+    var arch = loadJson("ab_orders_archive_v1", []);
+    var cand = (Array.isArray(arch) && arch.length) ? arch[0] : loadJson("ab_last_confirm_order_v1", null);
+    if (!cand || !cand.key) return null;
+    if (dismissed && dismissed === cand.key) return null;
+    // إظهار التتبع للطلبات خلال آخر 48 ساعة
+    var age = Date.now() - (Number(cand.ts) || 0);
+    if (cand.ts && age > 48 * 3600 * 1000) return null;
+    return cand;
+  }
+
+  function renderLiveOrderTracker() {
+    var localCand = findLatestLocalTrackedOrder();
+    var existing = document.getElementById("abLiveOrderTrackerCard");
+
+    if (!localCand) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      stopTrackerStream();
+      return;
+    }
+
+    if (trackedOrderKey !== localCand.key) {
+      trackedOrderKey = localCand.key;
+      trackedOrderObj = localCand;
+      lastNotifiedStatus = norm(localCand.status || "received");
+      startTrackerStream(trackedOrderKey);
+    }
+
+    var ord = trackedOrderObj || localCand;
+    var curSt = norm(ord.status || "received");
+    var stIdx = getStatusIndex(curSt);
+    var stMeta = STATUS_LIST[stIdx] || STATUS_LIST[0];
+
+    var anchor = document.getElementById("abWowStoriesSection") || document.getElementById("prodGrid") || document.querySelector(".products-grid");
+    if (!anchor || !anchor.parentNode) return;
+
+    if (!existing) {
+      existing = document.createElement("div");
+      existing.id = "abLiveOrderTrackerCard";
+      anchor.parentNode.insertBefore(existing, anchor);
+    }
+
+    var collapsed = localStorage.getItem(TRACK_COLLAPSE_KEY) === "1";
+    if (collapsed) existing.classList.add("ab-collapsed");
+    else existing.classList.remove("ab-collapsed");
+
+    var sig = trackedOrderKey + "|" + curSt + "|" + (collapsed ? "1" : "0");
+    if (existing.getAttribute("data-tr-sig") === sig) return;
+    existing.setAttribute("data-tr-sig", sig);
+
+    var stepsHtml = STATUS_LIST.map(function (st, idx) {
+      var cls = "ab-lot-step";
+      if (idx < stIdx) cls += " ab-done";
+      else if (idx === stIdx) cls += " ab-current";
+      return (
+        '<div class="' + cls + '">' +
+          '<div class="ab-lot-ic">' + st.ic + '</div>' +
+          '<div class="ab-lot-lbl">' + st.label + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    existing.innerHTML =
+      '<div class="ab-lot-top" id="abLotToggle">' +
+        '<div>' +
+          '<div class="ab-lot-title">🚚 تتبّع طلبك المباشر: ' + escHtml(stMeta.ic + " " + stMeta.label) + '</div>' +
+          '<div class="ab-lot-sub">فاتورة ' + escHtml(norm(ord.orderId || "")) + ' • ' + escHtml(norm(ord.customerName || "عميل")) + ' • المندوب: ' + escHtml(norm(ord.repName || "المبيعات")) + '</div>' +
+        '</div>' +
+        '<div class="ab-lot-acts">' +
+          '<button type="button" class="ab-lot-chip" id="abLotFoldBtn">' + (collapsed ? "عرض ▾" : "طي ▴") + '</button>' +
+          (stIdx === 3 ? '<button type="button" class="ab-lot-chip" id="abLotDismissBtn">✕</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="ab-lot-steps">' + stepsHtml + '</div>';
+
+    document.getElementById("abLotFoldBtn").addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var next = localStorage.getItem(TRACK_COLLAPSE_KEY) === "1" ? "0" : "1";
+      try { localStorage.setItem(TRACK_COLLAPSE_KEY, next); } catch (e) {}
+      existing.removeAttribute("data-tr-sig");
+      renderLiveOrderTracker();
+    });
+    document.getElementById("abLotToggle").addEventListener("click", function () {
+      var next = localStorage.getItem(TRACK_COLLAPSE_KEY) === "1" ? "0" : "1";
+      try { localStorage.setItem(TRACK_COLLAPSE_KEY, next); } catch (e) {}
+      existing.removeAttribute("data-tr-sig");
+      renderLiveOrderTracker();
+    });
+    var dBtn = document.getElementById("abLotDismissBtn");
+    if (dBtn) {
+      dBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        try { localStorage.setItem(TRACK_DISMISSED_KEY, trackedOrderKey); } catch (e) {}
+        renderLiveOrderTracker();
+      });
+    }
+  }
+
+  function applyTrackedOrderRemoteUpdate(remoteObj) {
+    if (!remoteObj || typeof remoteObj !== "object") return;
+    var nextSt = norm(remoteObj.status || "received");
+    trackedOrderObj = remoteObj;
+    if (lastNotifiedStatus && nextSt !== lastNotifiedStatus) {
+      lastNotifiedStatus = nextSt;
+      var meta = STATUS_LIST[getStatusIndex(nextSt)];
+      try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (eV) {}
+      showMsg(meta.ic + " تحديث طلبك (" + norm(remoteObj.orderId) + "): " + meta.label);
+    }
+    var card = document.getElementById("abLiveOrderTrackerCard");
+    if (card) card.removeAttribute("data-tr-sig");
+    renderLiveOrderTracker();
+  }
+
+  function stopTrackerStream() {
+    if (trackerSse) {
+      try { trackerSse.close(); } catch (e) {}
+      trackerSse = null;
+    }
+  }
+
+  function startTrackerStream(key) {
+    stopTrackerStream();
+    if (!key) return;
+    // جلب فوري أولي
+    fbCall("GET", "/orders/" + encodeURIComponent(key) + ".json").then(function (d) {
+      if (d && typeof d === "object") applyTrackedOrderRemoteUpdate(d);
+    });
+    if (typeof EventSource !== "function") return;
+    try {
+      var es = new EventSource(DB_URL + "/orders/" + encodeURIComponent(key) + ".json");
+      trackerSse = es;
+      es.addEventListener("put", function (ev) {
+        try {
+          var m = JSON.parse(ev.data);
+          if (m && m.path === "/" && m.data && typeof m.data === "object") {
+            applyTrackedOrderRemoteUpdate(m.data);
+          } else if (m && m.path === "/status" && typeof m.data === "string" && trackedOrderObj) {
+            trackedOrderObj.status = m.data;
+            applyTrackedOrderRemoteUpdate(trackedOrderObj);
+          }
+        } catch (e) {}
+      });
+      es.addEventListener("patch", function (ev) {
+        try {
+          var m = JSON.parse(ev.data);
+          if (m && m.data && typeof m.data === "object" && trackedOrderObj) {
+            if (m.data.status) trackedOrderObj.status = m.data.status;
+            applyTrackedOrderRemoteUpdate(trackedOrderObj);
+          }
+        } catch (e) {}
+      });
+    } catch (eEs) {}
+  }
+
+  // ===========================================================================
+  // أزرار المدير لتغيير حالة كل فاتورة لحظياً داخل المراقب (🧾 الفواتير)
+  // ===========================================================================
+  function refreshAdminOrderIndex(force) {
+    if (!isAdminUiActive()) return Promise.resolve();
+    if (!force && (Date.now() - adminOrdersLoadedAt) < 4000) return Promise.resolve();
+    return fbCall("GET", "/orders.json").then(function (ords) {
+      adminOrdersLoadedAt = Date.now();
+      adminOrdersById = {};
+      adminOrdersByKey = {};
+      if (!ords || typeof ords !== "object") return;
+      var ks = Object.keys(ords);
+      for (var i = 0; i < ks.length; i++) {
+        var o = ords[ks[i]];
+        if (!o || typeof o !== "object") continue;
+        o.__k = ks[i];
+        adminOrdersByKey[ks[i]] = o;
+        if (o.orderId) adminOrdersById[norm(o.orderId)] = o;
+      }
+      injectAdminStatusControls();
+    });
+  }
+
+  function injectAdminStatusControls() {
+    if (!isAdminUiActive()) return;
+    var modal = document.getElementById("abCloudMonitorModal");
+    if (!modal || !modal.classList.contains("ab-open")) return;
+    var listHost = document.getElementById("abCmOrdList");
+    if (!listHost) return;
+
+    var cards = listHost.querySelectorAll(".ab-cm-card");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (!card || card.querySelector(".ab-adm-status-bar")) continue;
+
+      var titleEl = card.querySelector("b");
+      var titleTx = titleEl ? norm(titleEl.textContent) : "";
+      var mId = titleTx.match(/([A-Za-z]+-\d+)/);
+      var ordObj = mId ? adminOrdersById[mId[1]] : null;
+      if (!ordObj) continue;
+
+      var key = ordObj.__k || ordObj.key;
+      var curSt = norm(ordObj.status || "received");
+
+      var bar = document.createElement("div");
+      bar.className = "ab-adm-status-bar";
+      bar.setAttribute("data-ord-key", key);
+      bar.innerHTML =
+        '<div class="ab-adm-status-ttl">🚚 حالة تجهيز الطلب (تصل للعميل مباشرة):</div>' +
+        '<div class="ab-adm-status-grid">' +
+          STATUS_LIST.map(function (st) {
+            var activeCls = st.id === curSt ? "ab-adm-st-btn ab-st-active" : "ab-adm-st-btn";
+            return '<button type="button" class="' + activeCls + '" data-set-st="' + st.id + '">' + st.ic + ' ' + st.short + '</button>';
+          }).join("") +
+        '</div>';
+
+      bar.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-set-st]") : null;
+        if (!b) return;
+        var nextSt = b.getAttribute("data-set-st");
+        var fk = this.getAttribute("data-ord-key");
+        if (!fk || !nextSt) return;
+
+        var allB = this.querySelectorAll("[data-set-st]");
+        for (var j = 0; j < allB.length; j++) {
+          if (allB[j].getAttribute("data-set-st") === nextSt) allB[j].classList.add("ab-st-active");
+          else allB[j].classList.remove("ab-st-active");
+        }
+        if (adminOrdersByKey[fk]) adminOrdersByKey[fk].status = nextSt;
+
+        var stMeta = STATUS_LIST[getStatusIndex(nextSt)];
+        fbCall("PATCH", "/orders/" + encodeURIComponent(fk) + ".json", {
+          status: nextSt,
+          statusUpdatedAt: Date.now()
+        }).then(function (res) {
+          if (res !== null) showMsg(stMeta.ic + " تم تحديث حالة الطلب إلى: " + stMeta.label);
+          else showMsg("⚠️ تعذر تحديث الحالة — تأكد من الإنترنت");
+        });
+      });
+
+      card.appendChild(bar);
+    }
+  }
+
+  // ===========================================================================
+  // التشغيل والمراقبة الخفيفة
+  // ===========================================================================
+  function tickWowUI() {
+    renderStoriesStrip();
+    renderLiveOrderTracker();
+    var m = document.getElementById("abCloudMonitorModal");
+    if (m && m.classList.contains("ab-open") && document.getElementById("abCmOrdList")) {
+      if ((Date.now() - adminOrdersLoadedAt) > 6000) refreshAdminOrderIndex(false);
+      injectAdminStatusControls();
+    }
+  }
+
+  setTimeout(function () {
+    fetchStoriesFromCloud();
+    tickWowUI();
+  }, 600);
+
+  setInterval(tickWowUI, 800);
+  setInterval(function () {
+    if (document.visibilityState === "visible") {
+      fetchStoriesFromCloud();
+      if (trackedOrderKey && !trackerSse) {
+        fbCall("GET", "/orders/" + encodeURIComponent(trackedOrderKey) + ".json").then(function (d) {
+          if (d && typeof d === "object") applyTrackedOrderRemoteUpdate(d);
+        });
+      }
+    }
+  }, 30000);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      fetchStoriesFromCloud();
+      if (trackedOrderKey) startTrackerStream(trackedOrderKey);
+    } else {
+      stopTrackerStream();
+    }
+  });
+})();
+</script>
+<!-- ABUDHIYA_WOW_STORIES_TRACKER_END -->
 </body>
 </html>
