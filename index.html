@@ -398,18 +398,6 @@
 </script>
 <!-- ABUDHIYA_OFFLINE_UNFREEZE_PAGE_END -->
 
-
-
-
-
-
-
-
-
-
-
-
-
 <!-- ABUDHIYA_PERF_ENGINE_START -->
 <style id="abZeroJitterSpeedStyle">
   /* تسريع فائق وتثبيت تام بدون اهتزاز أو تأخير لمس */
@@ -526,6 +514,21 @@
 })();
 </script>
 <!-- ABUDHIYA_PERF_ENGINE_END -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -40638,6 +40641,14 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
+
+
+
+
+
+
+
 <!-- ABUDHIYA_COSMIC_VIP_START -->
 <style id="abCosmicVipStyle">
   /* إخفاء أي سطر ملخص/مختارات ديناميكي يظهر فوق الأصناف عند اختيار صنف */
@@ -41055,13 +41066,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 </style>
-<script data-ab-cosmic-vip="5">
+<script data-ab-cosmic-vip="6">
 (function () {
-  if (window.__abCosmicVipV5) return;
-  window.__abCosmicVipV5 = true;
+  if (window.__abCosmicVipV6) return;
+  window.__abCosmicVipV6 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
-  var BRAND_NAME = "أبوضياء للتوزيع";
+  var BRAND_NAME = "ابوسيف للتجارة";
   var BRAND_PHONE = "771458609";
   var HAPTIC_PREF_KEY = "ab_cosmic_haptics_v1";
   var STD_QTYS = [10, 20, 30, 40, 50, 100, 200, 300];
@@ -41817,12 +41828,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_COSMIC_VIP_END -->
 
-
-
-
-
-
-
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
   /* 1) إخفاء ترويسة المتجر وشريط الأدوات ولوحة المدير والفراغات داخل شاشة الفاتورة فقط */
@@ -42131,10 +42136,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-size: 11.5px !important;
   }
 </style>
-<script data-ab-invoice-organizer="9">
+<script data-ab-invoice-organizer="10">
 (function () {
-  if (window.__abInvoiceOrganizerV9) return;
-  window.__abInvoiceOrganizerV9 = true;
+  if (window.__abInvoiceOrganizerV10) return;
+  window.__abInvoiceOrganizerV10 = true;
 
   var gridObserverAttached = false;
   var orgRafPending = false;
@@ -42445,7 +42450,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       custPhone: custPhone,
       custArea: custArea,
       custNotes: custNotes,
-      repName: repName || "مبيعات أبوضياء للتوزيع",
+      repName: repName || "مبيعات ابوسيف للتجارة",
       payment: payment,
       items: items,
       bags: bags,
@@ -42459,7 +42464,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     var lines = [
       "╔════════════════════════╗",
       "    🧾 *فاتورة طلب رسمية*",
-      "      *أبوضياء للتوزيع*",
+      "      *ابوسيف للتجارة*",
       "  📍 حضرموت - سيئون • 📞 771458609",
       "╚════════════════════════╝",
       "",
@@ -42494,7 +42499,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       lines.push("📝 *ملاحظات:* " + d.custNotes);
     }
     lines.push("━━━━━━━━━━━━━━━━━━━━");
-    lines.push("✅ *فاتورة إلكترونية معتمدة — أبوضياء للتوزيع (771458609)*");
+    lines.push("✅ *فاتورة إلكترونية معتمدة — ابوسيف للتجارة (771458609)*");
     return lines.join("\n");
   }
 
@@ -42587,7 +42592,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fef3c7";
     ctx.font = "900 36px " + fontFam;
-    ctx.fillText("أبوضياء للتوزيع", PAD + INNER_W - 26, y + 54);
+    ctx.fillText("ابوسيف للتجارة", PAD + INNER_W - 26, y + 54);
 
     ctx.fillStyle = "#a7f3d0";
     ctx.font = "bold 20px " + fontFam;
@@ -42866,7 +42871,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     ctx.textAlign = "center";
     ctx.fillStyle = "#064e3b";
     ctx.font = "900 16px " + fontFam;
-    ctx.fillText("أبوضياء للتوزيع", 0, -18);
+    ctx.fillText("ابوسيف للتجارة", 0, -18);
 
     ctx.fillStyle = "#b45309";
     ctx.font = "900 17px " + fontFam;
@@ -42884,7 +42889,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     ctx.fillStyle = "#64748b";
     ctx.font = "bold 16px " + fontFam;
-    ctx.fillText("فاتورة إلكترونية رسمية صادرة من منصة أبوضياء للتوزيع  •  حضرموت - سيئون", PAD + INNER_W - 14, y + 102);
+    ctx.fillText("فاتورة إلكترونية رسمية صادرة من منصة ابوسيف للتجارة  •  حضرموت - سيئون", PAD + INNER_W - 14, y + 102);
 
     ctx.fillStyle = "#047857";
     ctx.font = "bold 15px " + fontFam;
@@ -42945,8 +42950,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (readyShareFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [readyShareFile] }))) {
           navigator.share({
             files: [readyShareFile],
-            title: "فاتورة طلب رسمية — أبوضياء للتوزيع",
-            text: "🧾 فاتورة طلب رسمية (" + readyShareOrderId + ") — أبوضياء للتوزيع"
+            title: "فاتورة طلب رسمية — ابوسيف للتجارة",
+            text: "🧾 فاتورة طلب رسمية (" + readyShareOrderId + ") — ابوسيف للتجارة"
           }).catch(function (err) {
             if (err && err.name === "AbortError") return;
             downloadDataUrlPng(readyShareDataUrl, fname);
@@ -42962,7 +42967,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       try {
         if (navigator.share) {
           navigator.share({
-            title: "فاتورة طلب رسمية — أبوضياء للتوزيع",
+            title: "فاتورة طلب رسمية — ابوسيف للتجارة",
             text: readyShareText
           }).catch(function (err) {
             if (err && err.name === "AbortError") return;
