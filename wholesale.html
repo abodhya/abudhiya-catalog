@@ -402,6 +402,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_PERF_ENGINE_START -->
 <style id="abZeroJitterSpeedStyle">
   /* تسريع فائق وتثبيت تام بدون اهتزاز أو تأخير لمس */
@@ -41811,6 +41813,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
   /* 1) إخفاء ترويسة المتجر وشريط الأدوات ولوحة المدير والفراغات داخل شاشة الفاتورة فقط */
@@ -41887,7 +41890,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-family: Tahoma, Arial, sans-serif !important;
     width: 100% !important;
   }
-  .ab-io-sec-num {
+  html body .ab-io-sec-hdr .ab-io-sec-num {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -41914,6 +41917,21 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     text-align: right !important;
     font-family: Tahoma, Arial, sans-serif !important;
     box-sizing: border-box !important;
+  }
+
+
+  /* توحيد محاذاة رقم الجوال وبقية حقول العميل لليمين بشكل متناسق */
+  body.ab-on-invoice-tab [data-ab-io-labeled="1"],
+  body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+  body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] textarea {
+    text-align: right !important;
+    box-sizing: border-box !important;
+  }
+  body.ab-on-invoice-tab [data-ab-io-phone="1"],
+  body.ab-on-invoice-tab input[type="tel"] {
+    direction: ltr !important;
+    text-align: right !important;
+    unicode-bidi: plaintext !important;
   }
 
   /* زر مشاركة الطلب المباشر والواضح */
@@ -41984,10 +42002,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     margin-top: 0 !important;
   }
 </style>
-<script data-ab-invoice-organizer="7">
+<script data-ab-invoice-organizer="8">
 (function () {
-  if (window.__abInvoiceOrganizerV7) return;
-  window.__abInvoiceOrganizerV7 = true;
+  if (window.__abInvoiceOrganizerV8) return;
+  window.__abInvoiceOrganizerV8 = true;
 
   var gridObserverAttached = false;
   var orgRafPending = false;
@@ -42484,34 +42502,22 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (!el || el === invoiceRoot || isSelfHidden(el) || isExcluded(el)) continue;
       if (el.hasAttribute("data-ab-io-hdr") || el.id === "abShareOrderWrap" || el.id === "abMandatorySaveInvoiceWrap") continue;
       if (el.closest && el.closest("table, button, a, [role='button'], .ab-io-sec-hdr, #abMandatorySaveInvoiceWrap, #abShareOrderWrap")) continue;
-      if (el.querySelector && el.querySelector("table, input, textarea, select, canvas, #abShareOrderWrap")) continue;
 
-      var hasVisibleChild = false;
-      var hasDirectText = false;
-      var hadHiddenChild = false;
-
-      var cNodes = el.childNodes;
-      for (var j = 0; j < cNodes.length; j++) {
-        var cn = cNodes[j];
-        if (cn.nodeType === 3) {
-          if (norm(cn.nodeValue).length > 0) {
-            hasDirectText = true;
-            break;
-          }
-        } else if (cn.nodeType === 1) {
-          if (isSelfHidden(cn)) {
-            hadHiddenChild = true;
-          } else {
-            hasVisibleChild = true;
-            break;
-          }
+      // فحص وجود أي عنصر تفاعلي أو صورة أو جدول ظاهر فعلياً داخل الحاوية
+      var controls = el.querySelectorAll("table, input, textarea, select, button, a, [role='button'], img, svg, canvas");
+      var hasVisibleControl = false;
+      for (var k = 0; k < controls.length; k++) {
+        if (!isSelfHidden(controls[k]) && isVisible(controls[k])) {
+          hasVisibleControl = true;
+          break;
         }
       }
+      if (hasVisibleControl) continue;
 
-      if (!hasDirectText && !hasVisibleChild) {
-        if (hadHiddenChild || el.offsetHeight >= 6) {
-          el.setAttribute("data-ab-io-inv-gap", "1");
-        }
+      // innerText يتجاهل تلقائياً العناصر المخفية بـ display:none
+      var visTxt = norm(el.innerText || "");
+      if (!visTxt && el.offsetHeight >= 14) {
+        el.setAttribute("data-ab-io-inv-gap", "1");
       }
     }
   }
@@ -42821,6 +42827,17 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
         for (var idx = 0; idx < custFields.length; idx++) {
           var field = custFields[idx];
+          var metaCheck = (String(field.id || "") + " " + String(field.name || "") + " " + String(field.placeholder || "")).toLowerCase();
+          var valCheck = toEnDigits(norm(field.value || "")).replace(/\s+/g, "");
+          var isPhoneFld = (field.type === "tel" || /phone|mobile|tel|جوال|رقم|هاتف|واتساب/.test(metaCheck) || /^(\+?967|0)?7\d{7,8}$/.test(valCheck));
+          field.style.setProperty("text-align", "right", "important");
+          if (isPhoneFld) {
+            field.setAttribute("data-ab-io-phone", "1");
+            field.style.setProperty("direction", "ltr", "important");
+            field.style.setProperty("text-align", "right", "important");
+          } else {
+            field.style.setProperty("direction", "rtl", "important");
+          }
           if (field.getAttribute("data-ab-io-labeled") === "1") continue;
 
           var meta = (String(field.id || "") + " " + String(field.name || "") + " " + String(field.placeholder || "")).toLowerCase();
