@@ -398,6 +398,8 @@
 </script>
 <!-- ABUDHIYA_OFFLINE_UNFREEZE_PAGE_END -->
 
+
+
 <!-- ABUDHIYA_PERF_ENGINE_START -->
 <style id="abZeroJitterSpeedStyle">
   /* تثبيت كامل للتخطيط ومنع أي تمايل أفقي أو اهتزاز أثناء التمرير */
@@ -41758,10 +41760,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_COSMIC_VIP_END -->
 
+
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
   /* إخفاء مركز قيادة المدير الشامل تلقائياً داخل شاشة الفاتورة فقط */
   html body #abAdminProHub.ab-io-hide-on-invoice {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+  }
+
+  /* إخفاء قسم المستودع والإيصالات المسعّرة بالكامل من شاشة الفاتورة */
+  [data-ab-io-hide-wh="1"],
+  [data-ab-io-hdr="wh_hdr"] {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
@@ -41803,12 +41818,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-size: 11px !important;
     font-weight: 900 !important;
     flex-shrink: 0 !important;
-  }
-  .ab-io-sec-hdr.ab-io-warehouse {
-    background: #fffbeb !important;
-    border-color: #fde68a !important;
-    color: #78350f !important;
-    margin-top: 2px !important;
   }
 
   /* تسميات الحقول فوق خانات العميل */
@@ -41862,10 +41871,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     margin-top: 2px !important;
   }
 </style>
-<script data-ab-invoice-organizer="3">
+<script data-ab-invoice-organizer="4">
 (function () {
-  if (window.__abInvoiceOrganizerV3) return;
-  window.__abInvoiceOrganizerV3 = true;
+  if (window.__abInvoiceOrganizerV4) return;
+  window.__abInvoiceOrganizerV4 = true;
 
   var gridObserverAttached = false;
   var orgDebounceTimer = null;
@@ -41966,6 +41975,63 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return els[0].parentElement;
   }
 
+  // إخفاء بطاقة «قسم المستودع والإيصالات المسعّرة» وأزرارها بالكامل بأمان دون المساس ببقية الشاشة
+  function hideWarehouseSection(invoiceRoot) {
+    var oldHdrs = document.querySelectorAll('[data-ab-io-hdr="wh_hdr"]');
+    for (var h = 0; h < oldHdrs.length; h++) {
+      if (oldHdrs[h].parentNode) oldHdrs[h].parentNode.removeChild(oldHdrs[h]);
+    }
+
+    var btns = document.querySelectorAll("button, a, [role='button']");
+    var whBtns = [];
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || isExcluded(b)) continue;
+      var t = norm(b.textContent);
+      if (!t || t.length > 90) continue;
+      if (
+        t.indexOf("إرسال صورة الإيصال لإدارة المستودع") !== -1 ||
+        t.indexOf("صورة إيصال بالسعر") !== -1 ||
+        t.indexOf("رقم المستودع") !== -1
+      ) {
+        whBtns.push(b);
+      }
+    }
+    if (!whBtns.length) return;
+
+    function isSafeWarehouseBox(el) {
+      if (!el || el === document.body || el === document.documentElement || el === invoiceRoot) return false;
+      if (el.querySelector && el.querySelector("input, textarea, select, #prodGrid, .products-grid, #abAdminProHub")) return false;
+      var tx = norm(el.textContent);
+      if (
+        tx.indexOf("تفصيل الكميات") !== -1 ||
+        tx.indexOf("بيانات العميل") !== -1 ||
+        tx.indexOf("اعتماد وإرسال") !== -1 ||
+        tx.indexOf("أرشيف الطلبات") !== -1 ||
+        tx.indexOf("حفظ الطلب") !== -1
+      ) return false;
+      return true;
+    }
+
+    var whBox = whBtns.length >= 2
+      ? findLowestCommonAncestor(whBtns, invoiceRoot || document.body)
+      : whBtns[0].parentElement;
+
+    for (var step = 0; step < 3 && whBox && isSafeWarehouseBox(whBox.parentElement); step++) {
+      whBox = whBox.parentElement;
+    }
+
+    if (whBox && isSafeWarehouseBox(whBox)) {
+      whBox.setAttribute("data-ab-io-hide-wh", "1");
+      whBox.style.setProperty("display", "none", "important");
+    } else {
+      for (var k = 0; k < whBtns.length; k++) {
+        whBtns[k].setAttribute("data-ab-io-hide-wh", "1");
+        whBtns[k].style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
   // تطبيق inline !important مباشر لتفكيك تداخل زري حفظ الصورة مهما كانت أولوية CSS الأصلية
   function forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot) {
     if (!imgSaveBtns || !imgSaveBtns.length) return;
@@ -41987,7 +42053,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       row.style.setProperty("overflow", "visible", "important");
       row.style.setProperty("box-sizing", "border-box", "important");
 
-      // معالجة أي أغلفة وسطية داخل الصف
       var kids = row.children;
       for (var c = 0; c < kids.length; c++) {
         var ch = kids[c];
@@ -42042,11 +42107,11 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function organizeInvoiceScreen() {
     syncAdminHubVisibilityForInvoice();
     attachGridTabObserver();
+    hideWarehouseSection(null);
 
     var allBtns = document.querySelectorAll("button, a, [role='button']");
     var sendBtn = null;
     var archiveBtn = null;
-    var warehouseBtn = null;
     var imgSaveBtns = [];
 
     for (var i = 0; i < allBtns.length; i++) {
@@ -42060,9 +42125,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
       if (!archiveBtn && t.indexOf("أرشيف الطلبات") !== -1) {
         archiveBtn = b;
-      }
-      if (!warehouseBtn && (t.indexOf("صورة إيصال بالسعر") !== -1 || t.indexOf("رقم المستودع") !== -1 || t.indexOf("إدارة المستودع") !== -1)) {
-        warehouseBtn = b;
       }
       if (t.indexOf("حفظ كصورة") !== -1 || t.indexOf("حفظ صورة الطلب") !== -1 || t.indexOf("الكمية والصنف فقط") !== -1) {
         imgSaveBtns.push(b);
@@ -42083,7 +42145,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       invoiceRoot.setAttribute("data-ab-io-scroll-pad", "1");
     }
 
-    // إصلاح زري حفظ الصورة بأولوية inline !important
+    hideWarehouseSection(invoiceRoot);
     forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot);
 
     if (sendBtn && archiveBtn) {
@@ -42189,19 +42251,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
       }
     }
-
-    if (warehouseBtn) {
-      var whBox = warehouseBtn.parentElement;
-      for (var w = 0; w < 3 && whBox && whBox !== invoiceRoot; w++) {
-        var wt = norm(whBox.textContent);
-        if (wt.indexOf("إدارة المستودع") !== -1 && wt.indexOf("رقم المستودع") !== -1) break;
-        if (whBox.parentElement && whBox.parentElement !== invoiceRoot) whBox = whBox.parentElement;
-      }
-      if (whBox && whBox.firstElementChild) {
-        ensureHeaderBefore(whBox.firstElementChild, "wh_hdr",
-          '📦 قسم المستودع والإيصالات المسعّرة', 'ab-io-warehouse');
-      }
-    }
   }
 
   function scheduleOrganize(ms) {
@@ -42221,6 +42270,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var target = prodGrid.parentElement || prodGrid;
       var obs = new MutationObserver(function () {
         syncAdminHubVisibilityForInvoice();
+        hideWarehouseSection(null);
         scheduleOrganize(80);
       });
       obs.observe(target, { attributes: true, attributeFilter: ["style", "class", "hidden"], subtree: true });
@@ -42235,6 +42285,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
   document.addEventListener("click", function () {
     syncAdminHubVisibilityForInvoice();
+    hideWarehouseSection(null);
     scheduleOrganize(60);
   }, false);
 
