@@ -570,6 +570,9 @@
 
 
 
+
+
+
 <!-- ABUDHIYA_ONESIGNAL_PROXY_START -->
 <script data-ab-os-proxy="1">
 (function () {
@@ -40558,6 +40561,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_WOW_STORIES_TRACKER_END -->
 
+
 <!-- ABUDHIYA_COSMIC_VIP_START -->
 <style id="abCosmicVipStyle">
   /* إخفاء أي سطر ملخص/مختارات ديناميكي يظهر فوق الأصناف عند اختيار صنف */
@@ -40573,88 +40577,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     display: none !important;
   }
 
-  /* =========================================================================
-     1) حاوية بطاقة التاجر البلاتينية 3D الثابتة أعلى الكتالوج
-     ========================================================================= */
-  #abCosmicTopDock {
-    width: 100% !important;
-    margin: 6px 0 8px 0 !important;
-    direction: rtl !important;
-    box-sizing: border-box !important;
-    font-family: Tahoma, Arial, sans-serif !important;
-    perspective: 900px !important;
-  }
-  #abCosmicTopDock.ab-dock-hidden {
-    display: none !important;
-  }
-  #abPlatinumCard {
-    --ab-rx: 0deg;
-    --ab-ry: 0deg;
-    --ab-gx: 50%;
-    --ab-gy: 20%;
-    position: relative !important;
-    width: 100% !important;
-    border-radius: 18px !important;
-    padding: 12px 13px 11px 13px !important;
-    background: linear-gradient(135deg, #0b1320 0%, #111c2d 46%, #062b22 100%) !important;
-    border: 1.5px solid rgba(251, 191, 36, 0.62) !important;
-    box-shadow: 0 14px 30px -14px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(254, 243, 199, 0.25) !important;
-    color: #f8fafc !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-    transform: rotateX(var(--ab-rx)) rotateY(var(--ab-ry)) !important;
-    transition: transform 0.16s ease-out !important;
-    will-change: transform !important;
-  }
-  #abPlatinumCard::before {
-    content: "" !important;
-    position: absolute !important;
-    inset: 0 !important;
-    background: radial-gradient(circle at var(--ab-gx) var(--ab-gy), rgba(253, 230, 138, 0.24) 0%, rgba(16, 185, 129, 0.08) 38%, transparent 68%) !important;
-    pointer-events: none !important;
-  }
-  #abPlatinumCard::after {
-    content: "" !important;
-    position: absolute !important;
-    top: -40% !important;
-    left: -20% !important;
-    width: 140% !important;
-    height: 60% !important;
-    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.07) 50%, transparent 65%) !important;
-    pointer-events: none !important;
-  }
-  .ab-pc-top {
-    position: relative !important;
-    z-index: 2 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-  }
-  .ab-pc-tier {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    font-size: 10px !important;
-    font-weight: 900 !important;
-    color: #fde68a !important;
-    letter-spacing: 0.4px !important;
-  }
-  .ab-pc-chip {
-    width: 26px !important;
-    height: 19px !important;
-    border-radius: 5px !important;
-    background: linear-gradient(135deg, #fde68a 0%, #d97706 55%, #fef3c7 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
-    box-shadow: inset 0 0 0 1px rgba(120, 53, 15, 0.35) !important;
-    display: inline-block !important;
-    flex-shrink: 0 !important;
-  }
-  .ab-pc-top-acts {
-    display: flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-  }
+  /* أزرار مساعدة مستخدمة داخل غرفة العمليات التنفيذية */
   .ab-pc-mini-ic {
     border: 1px solid rgba(251, 191, 36, 0.38) !important;
     background: rgba(255, 255, 255, 0.09) !important;
@@ -40666,55 +40589,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-weight: 800 !important;
     cursor: pointer !important;
     font-family: inherit !important;
-  }
-  .ab-pc-mid {
-    position: relative !important;
-    z-index: 2 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin: 9px 0 10px 0 !important;
-  }
-  .ab-pc-shop {
-    font-size: 14.5px !important;
-    font-weight: 900 !important;
-    color: #ffffff !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    line-height: 1.3 !important;
-  }
-  .ab-pc-sub {
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    color: #a7f3d0 !important;
-    margin-top: 2px !important;
-  }
-  .ab-pc-id-box {
-    text-align: left !important;
-    direction: ltr !important;
-    flex-shrink: 0 !important;
-  }
-  .ab-pc-id-num {
-    font-size: 11px !important;
-    font-weight: 900 !important;
-    color: #fde68a !important;
-    letter-spacing: 0.8px !important;
-  }
-  .ab-pc-ord-cnt {
-    font-size: 10px !important;
-    font-weight: 700 !important;
-    color: #cbd5e1 !important;
-    direction: rtl !important;
-    text-align: left !important;
-  }
-  .ab-pc-actions {
-    position: relative !important;
-    z-index: 2 !important;
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 7px !important;
   }
   .ab-pc-btn {
     border: 1px solid rgba(251, 191, 36, 0.55) !important;
@@ -40743,18 +40617,9 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     color: #ecfdf5 !important;
     -webkit-text-fill-color: #ecfdf5 !important;
   }
-  #abPlatinumCard.ab-pc-folded {
-    padding: 8px 11px !important;
-  }
-  #abPlatinumCard.ab-pc-folded .ab-pc-mid {
-    display: none !important;
-  }
-  #abPlatinumCard.ab-pc-folded .ab-pc-actions {
-    margin-top: 7px !important;
-  }
 
   /* =========================================================================
-     2) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
+     1) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
      ========================================================================= */
   #abAmbientStageModal {
     --ab-glow-rgb: 16, 185, 129;
@@ -40897,7 +40762,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   /* =========================================================================
-     3) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية
+     2) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية
      ========================================================================= */
   html body #abExecCockpitHubBtn {
     display: flex !important;
@@ -41114,16 +40979,15 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 </style>
-<script data-ab-cosmic-vip="2">
+<script data-ab-cosmic-vip="3">
 (function () {
-  if (window.__abCosmicVipV2) return;
-  window.__abCosmicVipV2 = true;
+  if (window.__abCosmicVipV3) return;
+  window.__abCosmicVipV3 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var BRAND_NAME = "أبوضياء للتوزيع";
   var BRAND_PHONE = "771458609";
   var HAPTIC_PREF_KEY = "ab_cosmic_haptics_v1";
-  var CARD_FOLD_KEY = "ab_platinum_card_folded_v1";
   var STD_QTYS = [10, 20, 30, 40, 50, 100, 200, 300];
 
   var clickAudioCtx = null;
@@ -41153,15 +41017,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-  }
-
-  function loadJson(k, fb) {
-    try {
-      var r = localStorage.getItem(k);
-      if (!r) return fb;
-      var v = JSON.parse(r);
-      return v == null ? fb : v;
-    } catch (e) { return fb; }
   }
 
   function showMsg(msg) {
@@ -41228,15 +41083,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return !!document.getElementById("abAdminProHub");
   }
 
-  // ===========================================================================
-  // إخفاء السطر/الشريط الذي يظهر فوق الأصناف عند اختيار صنف (بشكل آمن ومحدّد)
-  // ===========================================================================
+  // إخفاء السطر/الشريط الذي يظهر فوق الأصناف عند اختيار صنف
   function hideSelectionStripAboveProducts() {
     var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
     if (!prodGrid || !prodGrid.parentNode) return;
 
     var protectedIds = {
-      "abCosmicTopDock": 1,
       "abOfficialDock": 1,
       "abAdminProHub": 1,
       "abAdminPromoBanner": 1,
@@ -41261,7 +41113,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           tx.indexOf("آخر طلب") !== -1 ||
           tx.indexOf("تفريغ") !== -1 ||
           tx.indexOf("العروض والأصناف المعتمدة") !== -1 ||
-          tx.indexOf("PLATINUM") !== -1 ||
           tx.indexOf("دعوات المناديب") !== -1 ||
           tx.indexOf("معاينة كعميل") !== -1;
 
@@ -41280,9 +41131,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  // ===========================================================================
-  // 1) اللمسة الهبتيكية الدقيقة والصوت الميكانيكي الهادئ
-  // ===========================================================================
+  // اللمسة الهبتيكية الدقيقة والصوت الميكانيكي الهادئ
   function isHapticsOn() {
     try { return localStorage.getItem(HAPTIC_PREF_KEY) !== "0"; } catch (e) { return true; }
   }
@@ -41340,18 +41189,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return best;
   }
 
-  function clickAllFilterChipIfNeeded() {
-    var allChips = document.querySelectorAll("button, [role='button']");
-    for (var c = 0; c < allChips.length; c++) {
-      var ct = norm(allChips[c].textContent);
-      if (ct.indexOf("الكل") === 0 || (ct.indexOf("الكل") !== -1 && ct.length <= 16)) {
-        allChips[c].click();
-        return true;
-      }
-    }
-    return false;
-  }
-
   function applyProductQtyOnCard(productName, targetQty) {
     var target = norm(productName);
     var qtyStr = String(snapToStdQty(targetQty));
@@ -41380,216 +41217,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return false;
   }
 
-  function applyBatchOrdersToCatalog(itemsList) {
-    if (!Array.isArray(itemsList) || !itemsList.length) return;
-    clickAllFilterChipIfNeeded();
-    setTimeout(function () {
-      var applied = 0;
-      for (var i = 0; i < itemsList.length; i++) {
-        if (applyProductQtyOnCard(itemsList[i].name, itemsList[i].qty)) applied++;
-      }
-      triggerMicroTactile(true);
-      hideSelectionStripAboveProducts();
-      if (applied > 0) {
-        showMsg("✨ تمت تعبئة (" + applied + ") أصناف في الفاتورة تلقائياً");
-      } else {
-        showMsg("⚠️ تعذر مطابقة الأصناف مع القائمة الحالية");
-      }
-    }, 120);
-  }
-
   // ===========================================================================
-  // 2) بطاقة العميل البلاتينية ثلاثية الأبعاد (بدون زر التعبئة السحرية)
-  // ===========================================================================
-  function getCustomerDisplayName() {
-    var keys = ["ab_customer_name", "ab_shop_name_v1", "customerName", "shopName"];
-    for (var i = 0; i < keys.length; i++) {
-      try {
-        var v = norm(localStorage.getItem(keys[i]));
-        if (v && v.charAt(0) !== "{" && v.length <= 50) return v;
-      } catch (e) {}
-    }
-    var last = loadJson("ab_last_confirm_order_v1", null);
-    if (last && norm(last.customerName) && norm(last.customerName) !== "عميل") return norm(last.customerName);
-    return "عميل معتمد (اضغط لكتابة اسم محلك)";
-  }
-
-  function getMemberIdCode() {
-    var dev = "";
-    try { dev = localStorage.getItem("ab_cloud_dev_id_v1") || ""; } catch (e) {}
-    var sum = 4100;
-    for (var i = 0; i < dev.length; i++) sum = ((sum * 31) + dev.charCodeAt(i)) % 9000;
-    return "VIP-" + String(1000 + Math.abs(sum));
-  }
-
-  function getApprovedRepName() {
-    var rep = loadJson("ab_secret_locked_rep_v2", null);
-    if (rep && norm(rep.name)) return norm(rep.name);
-    return "مندوب المبيعات المعتمد";
-  }
-
-  function getLocalOrdersCount() {
-    var arch = loadJson("ab_orders_archive_v1", []);
-    return Array.isArray(arch) ? arch.length : 0;
-  }
-
-  function repeatLastOrderNow() {
-    var arch = loadJson("ab_orders_archive_v1", []);
-    var last = (Array.isArray(arch) && arch.length) ? arch[0] : loadJson("ab_last_confirm_order_v1", null);
-    if (!last || !Array.isArray(last.items) || !last.items.length) {
-      showMsg("ℹ️ لا يوجد طلب سابق محفوظ على جهازك بعد");
-      return;
-    }
-    applyBatchOrdersToCatalog(last.items);
-  }
-
-  function bindPlatinumCard3D(cardEl) {
-    if (!cardEl || cardEl.__ab3dBound) return;
-    cardEl.__ab3dBound = true;
-
-    function setTilt(rx, ry, gx, gy) {
-      cardEl.style.setProperty("--ab-rx", rx.toFixed(2) + "deg");
-      cardEl.style.setProperty("--ab-ry", ry.toFixed(2) + "deg");
-      cardEl.style.setProperty("--ab-gx", gx.toFixed(1) + "%");
-      cardEl.style.setProperty("--ab-gy", gy.toFixed(1) + "%");
-    }
-
-    function handleMove(clientX, clientY) {
-      var r = cardEl.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      var px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-      var py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
-      setTilt((0.5 - py) * 10, (px - 0.5) * 12, px * 100, py * 100);
-    }
-
-    cardEl.addEventListener("pointermove", function (ev) {
-      handleMove(ev.clientX, ev.clientY);
-    }, { passive: true });
-    cardEl.addEventListener("touchmove", function (ev) {
-      if (ev.touches && ev.touches[0]) handleMove(ev.touches[0].clientX, ev.touches[0].clientY);
-    }, { passive: true });
-    cardEl.addEventListener("pointerleave", function () { setTilt(0, 0, 50, 20); }, { passive: true });
-    cardEl.addEventListener("touchend", function () { setTilt(0, 0, 50, 20); }, { passive: true });
-
-    if (window.DeviceOrientationEvent) {
-      window.addEventListener("deviceorientation", function (ev) {
-        if (document.hidden || cardEl.classList.contains("ab-pc-folded")) return;
-        var gamma = Number(ev.gamma);
-        var beta = Number(ev.beta);
-        if (isNaN(gamma) || isNaN(beta)) return;
-        var ry = Math.max(-9, Math.min(9, gamma * 0.28));
-        var rx = Math.max(-7, Math.min(7, (beta - 45) * 0.18));
-        var gx = Math.max(10, Math.min(90, 50 + gamma * 1.4));
-        var gy = Math.max(10, Math.min(90, 30 + (beta - 45) * 0.9));
-        setTilt(rx, ry, gx, gy);
-      }, { passive: true });
-    }
-  }
-
-  function syncPlatinumCardDock() {
-    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
-    if (!prodGrid || !prodGrid.parentNode) return;
-
-    var anchor = document.getElementById("abOfficialDock") || prodGrid;
-    var dock = document.getElementById("abCosmicTopDock");
-
-    if (!dock) {
-      dock = document.createElement("div");
-      dock.id = "abCosmicTopDock";
-      dock.innerHTML =
-        '<div id="abPlatinumCard">' +
-          '<div class="ab-pc-top">' +
-            '<div class="ab-pc-tier"><span class="ab-pc-chip"></span> PLATINUM • ' + BRAND_NAME + '</div>' +
-            '<div class="ab-pc-top-acts">' +
-              '<button type="button" class="ab-pc-mini-ic" id="abPcHapticBtn">🔊</button>' +
-              '<button type="button" class="ab-pc-mini-ic" id="abPcFoldBtn">طي</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="ab-pc-mid">' +
-            '<div style="min-width:0;">' +
-              '<div class="ab-pc-shop" id="abPcShopBtn" style="cursor:pointer;"><span id="abPcShopName"></span> <span style="font-size:11px;opacity:0.75;">✏️</span></div>' +
-              '<div class="ab-pc-sub" id="abPcRepName"></div>' +
-            '</div>' +
-            '<div class="ab-pc-id-box">' +
-              '<div class="ab-pc-id-num" id="abPcMemberId"></div>' +
-              '<div class="ab-pc-ord-cnt" id="abPcOrdCnt"></div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="ab-pc-actions">' +
-            '<button type="button" class="ab-pc-btn ab-pc-btn-gold" id="abPcRepeatBtn">🔁 إعادة آخر طلب بلمسة واحدة</button>' +
-          '</div>' +
-        '</div>';
-
-      anchor.parentNode.insertBefore(dock, anchor);
-      bindPlatinumCard3D(document.getElementById("abPlatinumCard"));
-
-      document.getElementById("abPcHapticBtn").addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        var next = !isHapticsOn();
-        try { localStorage.setItem(HAPTIC_PREF_KEY, next ? "1" : "0"); } catch (e) {}
-        updatePlatinumCardText();
-        if (next) triggerMicroTactile(true);
-        showMsg(next ? "🔊 تم تفعيل اللمسة الصوتية والاهتزاز" : "🔇 تم إيقاف اللمسة الصوتية");
-      });
-
-      document.getElementById("abPcFoldBtn").addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        var next = localStorage.getItem(CARD_FOLD_KEY) === "1" ? "0" : "1";
-        try { localStorage.setItem(CARD_FOLD_KEY, next); } catch (e) {}
-        updatePlatinumCardText();
-      });
-
-      document.getElementById("abPcShopBtn").addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        var cur = getCustomerDisplayName();
-        if (cur.indexOf("اضغط") !== -1) cur = "";
-        var nm = prompt("اكتب اسم المحل / البقالة ليظهر على بطاقتك البلاتينية:", cur);
-        if (nm !== null && norm(nm)) {
-          try {
-            localStorage.setItem("ab_customer_name", norm(nm));
-            localStorage.setItem("ab_shop_name_v1", norm(nm));
-          } catch (e) {}
-          updatePlatinumCardText();
-          showMsg("✅ تم تحديث اسم بطاقتك البلاتينية");
-        }
-      });
-
-      document.getElementById("abPcRepeatBtn").addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        repeatLastOrderNow();
-      });
-    }
-
-    if (isHiddenByCss(prodGrid)) dock.classList.add("ab-dock-hidden");
-    else dock.classList.remove("ab-dock-hidden");
-
-    updatePlatinumCardText();
-  }
-
-  function updatePlatinumCardText() {
-    var card = document.getElementById("abPlatinumCard");
-    if (!card) return;
-    var folded = localStorage.getItem(CARD_FOLD_KEY) === "1";
-    if (folded) card.classList.add("ab-pc-folded");
-    else card.classList.remove("ab-pc-folded");
-
-    var fBtn = document.getElementById("abPcFoldBtn");
-    var hBtn = document.getElementById("abPcHapticBtn");
-    var sEl = document.getElementById("abPcShopName");
-    var rEl = document.getElementById("abPcRepName");
-    var idEl = document.getElementById("abPcMemberId");
-    var cEl = document.getElementById("abPcOrdCnt");
-
-    if (fBtn) fBtn.textContent = folded ? "عرض" : "طي";
-    if (hBtn) hBtn.textContent = isHapticsOn() ? "🔊" : "🔇";
-    if (sEl) sEl.textContent = getCustomerDisplayName();
-    if (rEl) rEl.textContent = "المندوب: " + getApprovedRepName();
-    if (idEl) idEl.textContent = getMemberIdCode();
-    if (cEl) cEl.textContent = "طلباتي: " + getLocalOrdersCount();
-  }
-
-  // ===========================================================================
-  // 3) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
+  // مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
   // ===========================================================================
   function extractDominantGlowRgb(imgEl) {
     var src = (imgEl && (imgEl.currentSrc || imgEl.src)) || "";
@@ -41725,7 +41354,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   document.addEventListener("click", function (ev) {
     var img = ev.target && ev.target.tagName === "IMG" ? ev.target : null;
     if (!img) return;
-    if (img.closest && img.closest("#abAmbientStageModal, #abOfficialOfferModal, #abOfficialDock, #abCosmicTopDock, #abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, header, footer")) return;
+    if (img.closest && img.closest("#abAmbientStageModal, #abOfficialOfferModal, #abOfficialDock, #abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, header, footer")) return;
     var card = img.closest ? img.closest('[data-ab-tight-card], #prodGrid > div, .products-grid > div') : null;
     if (!card) return;
     var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
@@ -41737,7 +41366,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }, false);
 
   // ===========================================================================
-  // 4) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية 80mm
+  // غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية 80mm
   // ===========================================================================
   function fetchOrdersForCockpit(force) {
     if (!force && (Date.now() - ecLoadedAt) < 10000 && ecOrdersCache.length) {
@@ -41991,10 +41620,23 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
           '<div class="ab-ec-kpi"><b>' + st.skippedScroll + '</b><span>دورة مؤجّلة بالتمرير</span></div>' +
           '<div class="ab-ec-kpi"><b>' + st.skippedHidden + '</b><span>دورة موفّرة بالخلفية</span></div>' +
         '</div>' +
-        '<div class="ab-ec-card">' +
-          '<div style="font-weight:800;color:#fde68a;">إجمالي المؤقتات المسجّلة: ' + st.totalRegistered + '</div>' +
-          '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">حالة اللمسة الصوتية والاهتزاز: ' + (isHapticsOn() ? "مفعّلة 🔊" : "صامتة 🔇") + '</div>' +
+        '<div class="ab-ec-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+          '<div>' +
+            '<div style="font-weight:800;color:#fde68a;">إجمالي المؤقتات المسجّلة: ' + st.totalRegistered + '</div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">اللمسة الصوتية والاهتزاز: ' + (isHapticsOn() ? "مفعّلة 🔊" : "صامتة 🔇") + '</div>' +
+          '</div>' +
+          '<button type="button" class="ab-pc-mini-ic" id="abEcToggleHaptic">' + (isHapticsOn() ? "🔇 إيقاف" : "🔊 تشغيل") + '</button>' +
         '</div>';
+
+      var thBtn = document.getElementById("abEcToggleHaptic");
+      if (thBtn) {
+        thBtn.addEventListener("click", function () {
+          var next = !isHapticsOn();
+          try { localStorage.setItem(HAPTIC_PREF_KEY, next ? "1" : "0"); } catch (e) {}
+          if (next) triggerMicroTactile(true);
+          renderExecCockpitBody();
+        });
+      }
     }
   }
 
@@ -42079,7 +41721,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function syncCosmicSuite() {
-    syncPlatinumCardDock();
     ensureAdminExecHubButton();
     hideSelectionStripAboveProducts();
   }
