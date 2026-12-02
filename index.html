@@ -398,19 +398,31 @@
 </script>
 <!-- ABUDHIYA_OFFLINE_UNFREEZE_PAGE_END -->
 
-
-
-
-
-
-
-
-
 <!-- ABUDHIYA_PERF_ENGINE_START -->
-<script data-ab-perf-engine="1">
+<style id="abZeroJitterSpeedStyle">
+  /* تثبيت كامل للتخطيط ومنع أي تمايل أفقي أو اهتزاز أثناء التمرير */
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+    overscroll-behavior-x: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #prodGrid, .products-grid {
+    contain: layout style !important;
+  }
+  [data-ab-tight-card], #prodGrid > div, .products-grid > div {
+    contain: layout style paint !important;
+    content-visibility: auto !important;
+    contain-intrinsic-size: 215px !important;
+  }
+  #abMandatorySaveInvoiceWrap.ab-msi-shake {
+    animation: none !important;
+  }
+</style>
+<script data-ab-perf-engine="2">
 (function () {
-  if (window.__abPerfEngineV1) return;
-  window.__abPerfEngineV1 = true;
+  if (window.__abPerfEngineV2) return;
+  window.__abPerfEngineV2 = true;
 
   var isScrolling = false;
   var scrollTimer = null;
@@ -427,7 +439,7 @@
     scrollTimer = setTimeout(function () {
       isScrolling = false;
       scrollTimer = null;
-    }, 150);
+    }, 400);
   }
 
   try {
@@ -441,20 +453,22 @@
       stats.totalRegistered++;
       var ms = Number(delay) || 0;
       var args = Array.prototype.slice.call(arguments, 2);
-      if (typeof fn === "function" && ms >= 250 && ms <= 2500) {
+      // تهدئة المؤقتات المتكررة (200ms - 2500ms) وتجميدها أثناء التمرير وفي الخلفية
+      if (typeof fn === "function" && ms >= 200 && ms <= 2500) {
         stats.governedCount++;
+        var pacedMs = ms < 1800 ? 1800 : ms;
         var wrapped = function () {
           if (document.hidden) {
             stats.skippedHidden++;
             return;
           }
-          if (isScrolling && ms <= 1600) {
+          if (isScrolling) {
             stats.skippedScroll++;
             return;
           }
           return fn.apply(this, args);
         };
-        return origSetInterval.call(window, wrapped, ms);
+        return origSetInterval.call(window, wrapped, pacedMs);
       }
       return origSetInterval.apply(window, arguments);
     };
@@ -462,6 +476,17 @@
 })();
 </script>
 <!-- ABUDHIYA_PERF_ENGINE_END -->
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -37474,1191 +37499,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 <!-- ABUDHIYA_WOW_STORIES_TRACKER_END -->
 
 
-<!-- ABUDHIYA_COSMIC_VIP_START -->
-<style id="abCosmicVipStyle">
-  /* إخفاء أي سطر ملخص/مختارات ديناميكي يظهر فوق الأصناف عند اختيار صنف */
-  [data-ab-hide-sel-strip="1"],
-  #abSelectedStrip,
-  #selectedItemsBar,
-  #selectedBar,
-  #cartSummaryStrip,
-  #abCartSummaryBar,
-  #abSelectedProductsBar,
-  .ab-selected-strip,
-  .selected-items-bar {
-    display: none !important;
-  }
 
-  /* أزرار مساعدة مستخدمة داخل غرفة العمليات التنفيذية */
-  .ab-pc-mini-ic {
-    border: 1px solid rgba(251, 191, 36, 0.38) !important;
-    background: rgba(255, 255, 255, 0.09) !important;
-    color: #fef3c7 !important;
-    -webkit-text-fill-color: #fef3c7 !important;
-    border-radius: 8px !important;
-    padding: 3px 7px !important;
-    font-size: 10px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
-  }
-  .ab-pc-btn {
-    border: 1px solid rgba(251, 191, 36, 0.55) !important;
-    border-radius: 11px !important;
-    padding: 8px 10px !important;
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    cursor: pointer !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    font-family: inherit !important;
-    box-sizing: border-box !important;
-    transition: transform 0.12s ease !important;
-  }
-  .ab-pc-btn:active { transform: scale(0.97) !important; }
-  .ab-pc-btn-gold {
-    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
-    color: #0b1320 !important;
-    -webkit-text-fill-color: #0b1320 !important;
-  }
-  .ab-pc-btn-glass {
-    background: rgba(16, 185, 129, 0.18) !important;
-    border-color: rgba(110, 231, 183, 0.5) !important;
-    color: #ecfdf5 !important;
-    -webkit-text-fill-color: #ecfdf5 !important;
-  }
 
-  /* =========================================================================
-     1) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
-     ========================================================================= */
-  #abAmbientStageModal {
-    --ab-glow-rgb: 16, 185, 129;
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 2147483630 !important;
-    background: rgba(3, 10, 18, 0.84) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
-    display: none !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 14px !important;
-    direction: rtl !important;
-    font-family: Tahoma, Arial, sans-serif !important;
-    box-sizing: border-box !important;
-  }
-  #abAmbientStageModal.ab-open { display: flex !important; }
-  .ab-as-shell {
-    position: relative !important;
-    width: 100% !important;
-    max-width: 410px !important;
-    border-radius: 24px !important;
-    background: radial-gradient(circle at 50% 24%, rgba(var(--ab-glow-rgb), 0.42) 0%, rgba(15, 23, 42, 0.96) 56%, #070d17 100%) !important;
-    border: 1.5px solid rgba(var(--ab-glow-rgb), 0.72) !important;
-    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68), 0 0 44px -8px rgba(var(--ab-glow-rgb), 0.55) !important;
-    padding: 14px !important;
-    color: #ffffff !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-  }
-  .ab-as-top {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    margin-bottom: 8px !important;
-  }
-  .ab-as-badge {
-    display: inline-block !important;
-    padding: 3px 10px !important;
-    border-radius: 999px !important;
-    background: rgba(var(--ab-glow-rgb), 0.24) !important;
-    border: 1px solid rgba(var(--ab-glow-rgb), 0.65) !important;
-    color: #f8fafc !important;
-    font-size: 10.5px !important;
-    font-weight: 900 !important;
-  }
-  .ab-as-close {
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 50% !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    font-size: 15px !important;
-    font-weight: 900 !important;
-    cursor: pointer !important;
-  }
-  .ab-as-stage {
-    position: relative !important;
-    height: 215px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    perspective: 750px !important;
-    margin: 4px 0 10px 0 !important;
-  }
-  .ab-as-halo {
-    position: absolute !important;
-    width: 185px !important;
-    height: 185px !important;
-    border-radius: 50% !important;
-    background: radial-gradient(circle, rgba(var(--ab-glow-rgb), 0.68) 0%, rgba(var(--ab-glow-rgb), 0.16) 52%, transparent 74%) !important;
-    filter: blur(12px) !important;
-    pointer-events: none !important;
-  }
-  #abAsProductImg {
-    position: relative !important;
-    z-index: 2 !important;
-    max-width: 195px !important;
-    max-height: 195px !important;
-    object-fit: contain !important;
-    filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.58)) !important;
-    transform: rotateX(var(--ab-srx, 0deg)) rotateY(var(--ab-sry, 0deg)) scale(1.02) !important;
-    transition: transform 0.14s ease-out !important;
-  }
-  .ab-as-name {
-    text-align: center !important;
-    font-size: 17px !important;
-    font-weight: 900 !important;
-    color: #ffffff !important;
-    margin-bottom: 4px !important;
-    line-height: 1.35 !important;
-  }
-  .ab-as-sub {
-    text-align: center !important;
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    color: #cbd5e1 !important;
-    margin-bottom: 12px !important;
-  }
-  .ab-as-qgrid {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 6px !important;
-    margin-bottom: 11px !important;
-  }
-  .ab-as-qbtn {
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: #f8fafc !important;
-    -webkit-text-fill-color: #f8fafc !important;
-    border-radius: 11px !important;
-    padding: 9px 4px !important;
-    font-size: 13px !important;
-    font-weight: 900 !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
-  }
-  .ab-as-qbtn.ab-active {
-    background: rgba(var(--ab-glow-rgb), 0.92) !important;
-    border-color: #fef3c7 !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    box-shadow: 0 0 16px rgba(var(--ab-glow-rgb), 0.65) !important;
-  }
-  .ab-as-apply {
-    width: 100% !important;
-    border: 0 !important;
-    border-radius: 13px !important;
-    padding: 12px !important;
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
-    color: #0b1320 !important;
-    -webkit-text-fill-color: #0b1320 !important;
-    font-size: 14px !important;
-    font-weight: 900 !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
-  }
-
-  /* =========================================================================
-     2) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية
-     ========================================================================= */
-  html body #abExecCockpitHubBtn {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin: 0 0 9px 0 !important;
-    padding: 9px 11px !important;
-    border-radius: 12px !important;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(6, 78, 59, 0.88) 100%) !important;
-    border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
-    color: #fef3c7 !important;
-    -webkit-text-fill-color: #fef3c7 !important;
-    font-family: Tahoma, Arial, sans-serif !important;
-    cursor: pointer !important;
-    box-sizing: border-box !important;
-    min-height: 44px !important;
-  }
-  #abExecCockpitModal {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 2147483580 !important;
-    background: rgba(2, 6, 23, 0.82) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    display: none !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-    padding: 8px !important;
-    direction: rtl !important;
-    font-family: Tahoma, Arial, sans-serif !important;
-    box-sizing: border-box !important;
-  }
-  #abExecCockpitModal.ab-open { display: flex !important; }
-  .ab-ec-sheet {
-    width: 100% !important;
-    max-width: 540px !important;
-    max-height: 92vh !important;
-    background: #0f172a !important;
-    border-radius: 20px !important;
-    border: 1.5px solid #fbbf24 !important;
-    color: #f8fafc !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65) !important;
-  }
-  .ab-ec-hdr {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 12px 14px !important;
-    background: linear-gradient(135deg, #064e3b 0%, #0b1320 100%) !important;
-    border-bottom: 1px solid rgba(251, 191, 36, 0.35) !important;
-    font-size: 13.5px !important;
-    font-weight: 900 !important;
-    color: #fde68a !important;
-  }
-  .ab-ec-tabs {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 5px !important;
-    padding: 8px 10px !important;
-    background: #1e293b !important;
-  }
-  .ab-ec-tab {
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: #cbd5e1 !important;
-    -webkit-text-fill-color: #cbd5e1 !important;
-    border-radius: 10px !important;
-    padding: 8px 4px !important;
-    font-size: 11px !important;
-    font-weight: 900 !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
-  }
-  .ab-ec-tab.ab-active {
-    background: #fbbf24 !important;
-    border-color: #fbbf24 !important;
-    color: #0b1320 !important;
-    -webkit-text-fill-color: #0b1320 !important;
-  }
-  .ab-ec-body {
-    padding: 12px !important;
-    overflow-y: auto !important;
-    font-size: 12px !important;
-  }
-  .ab-ec-kpis {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
-    margin-bottom: 10px !important;
-  }
-  .ab-ec-kpi {
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(251, 191, 36, 0.3) !important;
-    border-radius: 12px !important;
-    padding: 8px 6px !important;
-    text-align: center !important;
-  }
-  .ab-ec-kpi b {
-    display: block !important;
-    font-size: 17px !important;
-    color: #fde68a !important;
-  }
-  .ab-ec-kpi span {
-    font-size: 10px !important;
-    color: #cbd5e1 !important;
-    font-weight: 700 !important;
-  }
-  .ab-ec-card {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 12px !important;
-    padding: 9px 10px !important;
-    margin-bottom: 8px !important;
-  }
-  .ab-ec-bar-bg {
-    width: 100% !important;
-    height: 6px !important;
-    border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    overflow: hidden !important;
-    margin-top: 6px !important;
-  }
-  .ab-ec-bar-fill {
-    height: 100% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, #10b981 0%, #fbbf24 100%) !important;
-  }
-  .ab-ec-sel {
-    width: 100% !important;
-    padding: 8px 10px !important;
-    border-radius: 10px !important;
-    border: 1px solid rgba(251, 191, 36, 0.45) !important;
-    background: #1e293b !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    margin-bottom: 8px !important;
-    font-family: inherit !important;
-  }
-  .ab-ec-table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    margin-bottom: 10px !important;
-  }
-  .ab-ec-table th {
-    background: #064e3b !important;
-    color: #fef3c7 !important;
-    padding: 7px 6px !important;
-    font-size: 11px !important;
-    text-align: right !important;
-  }
-  .ab-ec-table td {
-    padding: 7px 6px !important;
-    font-size: 11.5px !important;
-    font-weight: 800 !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-  }
-
-  /* الطباعة الحرارية المباشرة 80mm */
-  #abThermalPrintArea { display: none; }
-  @media print {
-    body.ab-printing-picking > *:not(#abThermalPrintArea) {
-      display: none !important;
-    }
-    body.ab-printing-picking #abThermalPrintArea {
-      display: block !important;
-      width: 74mm !important;
-      margin: 0 auto !important;
-      padding: 2mm !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-      font-family: Tahoma, Arial, sans-serif !important;
-      direction: rtl !important;
-      font-size: 12px !important;
-    }
-    #abThermalPrintArea h2 {
-      margin: 0 0 4px 0 !important;
-      font-size: 15px !important;
-      text-align: center !important;
-    }
-    #abThermalPrintArea .ab-tp-meta {
-      text-align: center !important;
-      font-size: 11px !important;
-      border-bottom: 1px dashed #000 !important;
-      padding-bottom: 5px !important;
-      margin-bottom: 6px !important;
-    }
-    #abThermalPrintArea table {
-      width: 100% !important;
-      border-collapse: collapse !important;
-    }
-    #abThermalPrintArea th, #abThermalPrintArea td {
-      border-bottom: 1px solid #000 !important;
-      padding: 4px 2px !important;
-      font-size: 11.5px !important;
-      text-align: right !important;
-    }
-    #abThermalPrintArea .ab-tp-foot {
-      margin-top: 7px !important;
-      padding-top: 5px !important;
-      border-top: 1px dashed #000 !important;
-      text-align: center !important;
-      font-weight: 900 !important;
-      font-size: 12px !important;
-    }
-  }
-</style>
-<script data-ab-cosmic-vip="3">
-(function () {
-  if (window.__abCosmicVipV3) return;
-  window.__abCosmicVipV3 = true;
-
-  var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
-  var BRAND_NAME = "أبوضياء للتوزيع";
-  var BRAND_PHONE = "771458609";
-  var HAPTIC_PREF_KEY = "ab_cosmic_haptics_v1";
-  var STD_QTYS = [10, 20, 30, 40, 50, 100, 200, 300];
-
-  var clickAudioCtx = null;
-  var colorCache = {};
-  var activeStageProduct = null;
-  var activeStageQty = 20;
-
-  var ecTab = "leaderboard";
-  var ecPeriod = "today";
-  var ecRepFilter = "all";
-  var ecOrdersCache = [];
-  var ecLoadedAt = 0;
-
-  function norm(s) {
-    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  }
-
-  function toEnDigits(s) {
-    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
-      return String(d.charCodeAt(0) - 0x0660);
-    });
-  }
-
-  function escHtml(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function showMsg(msg) {
-    try {
-      if (typeof window.showToast === "function") {
-        window.showToast(msg);
-        return;
-      }
-      var t = document.getElementById("toastEl");
-      if (t) {
-        t.textContent = msg;
-        t.classList.add("show");
-        setTimeout(function () { t.classList.remove("show"); }, 3000);
-      }
-    } catch (e) {}
-  }
-
-  function copyText(txt, okMsg) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () {
-          showMsg(okMsg || "✅ تم النسخ");
-        }, function () { fallbackCopy(txt, okMsg); });
-        return;
-      }
-    } catch (e) {}
-    fallbackCopy(txt, okMsg);
-  }
-
-  function fallbackCopy(txt, okMsg) {
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = txt;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showMsg(okMsg || "✅ تم النسخ");
-    } catch (e) {}
-  }
-
-  function isHiddenByCss(el) {
-    var cur = el;
-    while (cur && cur !== document.body && cur !== document.documentElement) {
-      try {
-        if (cur.hidden) return true;
-        var st = getComputedStyle(cur);
-        if (st.display === "none" || st.visibility === "hidden") return true;
-      } catch (e) {}
-      cur = cur.parentElement;
-    }
-    return false;
-  }
-
-  function isAdminUiActive() {
-    try {
-      var previewExit = document.getElementById("abAdminPreviewExitBtn");
-      if (previewExit && !isHiddenByCss(previewExit)) return false;
-      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
-      if (r === "admin" || r === "manager" || r === "owner") return true;
-    } catch (e) {}
-    return !!document.getElementById("abAdminProHub");
-  }
-
-  // إخفاء السطر/الشريط الذي يظهر فوق الأصناف عند اختيار صنف
-  function hideSelectionStripAboveProducts() {
-    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
-    if (!prodGrid || !prodGrid.parentNode) return;
-
-    var protectedIds = {
-      "abOfficialDock": 1,
-      "abAdminProHub": 1,
-      "abAdminPromoBanner": 1,
-      "prodGrid": 1
-    };
-
-    var sib = prodGrid.previousElementSibling;
-    var checked = 0;
-    while (sib && checked < 10) {
-      checked++;
-      var id = String(sib.id || "");
-      var cls = String(sib.className || "");
-      var prev = sib.previousElementSibling;
-
-      if (!protectedIds[id]) {
-        var hasSearchOrCats = !!(sib.querySelector && sib.querySelector("input, select, textarea"));
-        var tx = norm(sib.textContent);
-        var isCoreUi = hasSearchOrCats ||
-          tx.indexOf("ابحث") !== -1 ||
-          tx.indexOf("الكل") !== -1 ||
-          tx.indexOf("المعتادة") !== -1 ||
-          tx.indexOf("آخر طلب") !== -1 ||
-          tx.indexOf("تفريغ") !== -1 ||
-          tx.indexOf("العروض والأصناف المعتمدة") !== -1 ||
-          tx.indexOf("دعوات المناديب") !== -1 ||
-          tx.indexOf("معاينة كعميل") !== -1;
-
-        if (!isCoreUi && tx.length > 0 && tx.length < 320) {
-          var metaLow = (id + " " + cls).toLowerCase();
-          var looksLikeSelStrip =
-            /(selected|sel-?bar|sel-?strip|picked|chosen|cart-?bar|cart-?strip|cart-?summary|order-?strip|qty-?bar|active-?items|mini-?cart)/.test(metaLow) ||
-            /(الأصناف المختارة|تم اختيار|ملخص المختار|المختارة حالياً|في الفاتورة|في السلة|إجمالي الأكياس|أكياس.*كراتين|كراتين.*أكياس|كيس.*كرتون|\d+\s*[×x]\s*[^0-9]{2,})/.test(tx);
-
-          if (looksLikeSelStrip) {
-            sib.setAttribute("data-ab-hide-sel-strip", "1");
-          }
-        }
-      }
-      sib = prev;
-    }
-  }
-
-  // اللمسة الهبتيكية الدقيقة والصوت الميكانيكي الهادئ
-  function isHapticsOn() {
-    try { return localStorage.getItem(HAPTIC_PREF_KEY) !== "0"; } catch (e) { return true; }
-  }
-
-  function triggerMicroTactile(strong) {
-    if (!isHapticsOn()) return;
-    try {
-      if (navigator.vibrate) navigator.vibrate(strong ? [16, 24, 16] : 11);
-    } catch (e) {}
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!clickAudioCtx) clickAudioCtx = new Ctx();
-      if (clickAudioCtx.state === "suspended") clickAudioCtx.resume().catch(function () {});
-      var now = clickAudioCtx.currentTime;
-      var osc = clickAudioCtx.createOscillator();
-      var g = clickAudioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(strong ? 920 : 680, now);
-      osc.frequency.exponentialRampToValueAtTime(strong ? 420 : 300, now + 0.022);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(strong ? 0.065 : 0.038, now + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
-      osc.connect(g);
-      g.connect(clickAudioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.028);
-    } catch (e2) {}
-  }
-
-  document.addEventListener("click", function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest("button, [role='button']") : null;
-    if (!b) return;
-    var t = toEnDigits(norm(b.textContent));
-    if (/^(?:10|20|30|40|50|100|200|300)$/.test(t)) {
-      triggerMicroTactile(false);
-      setTimeout(hideSelectionStripAboveProducts, 30);
-      setTimeout(hideSelectionStripAboveProducts, 180);
-    } else if (b.id === "abMandatorySaveInvoiceBtn" || t.indexOf("حفظ فاتورة") !== -1) {
-      triggerMicroTactile(true);
-    }
-  }, true);
-
-  function snapToStdQty(q) {
-    var n = Number(q) || 10;
-    var best = STD_QTYS[0];
-    var bestDiff = Math.abs(n - best);
-    for (var i = 1; i < STD_QTYS.length; i++) {
-      var d = Math.abs(n - STD_QTYS[i]);
-      if (d < bestDiff) {
-        bestDiff = d;
-        best = STD_QTYS[i];
-      }
-    }
-    return best;
-  }
-
-  function applyProductQtyOnCard(productName, targetQty) {
-    var target = norm(productName);
-    var qtyStr = String(snapToStdQty(targetQty));
-    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
-      var nm = tEl ? norm(tEl.textContent) : "";
-      if (!nm) continue;
-      if (nm === target || nm.indexOf(target) !== -1 || target.indexOf(nm) !== -1) {
-        var btns = card.querySelectorAll("button, [role='button'], [onclick], span, div");
-        var exactBtn = null, fallbackBtn = null;
-        for (var b = 0; b < btns.length; b++) {
-          if (btns[b].children.length > 0) continue;
-          var bt = toEnDigits(norm(btns[b].textContent));
-          if (bt === qtyStr) { exactBtn = btns[b]; break; }
-          if (!fallbackBtn && /^(?:10|20|30|40|50|100|200|300)$/.test(bt)) fallbackBtn = btns[b];
-        }
-        var chosen = exactBtn || fallbackBtn;
-        if (chosen) {
-          chosen.click();
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  // ===========================================================================
-  // مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
-  // ===========================================================================
-  function extractDominantGlowRgb(imgEl) {
-    var src = (imgEl && (imgEl.currentSrc || imgEl.src)) || "";
-    if (src && colorCache[src]) return colorCache[src];
-    var fallback = "16, 185, 129";
-    try {
-      if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return fallback;
-      var cv = document.createElement("canvas");
-      cv.width = 24;
-      cv.height = 24;
-      var ctx = cv.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return fallback;
-      ctx.drawImage(imgEl, 0, 0, 24, 24);
-      var data = ctx.getImageData(0, 0, 24, 24).data;
-
-      var rSum = 0, gSum = 0, bSum = 0, wSum = 0;
-      for (var i = 0; i < data.length; i += 4) {
-        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-        if (a < 140) continue;
-        var max = Math.max(r, g, b), min = Math.min(r, g, b);
-        if (max > 240 && min > 230) continue;
-        if (max < 25) continue;
-        var sat = max === 0 ? 0 : (max - min) / max;
-        var weight = 0.25 + sat * 2.5;
-        rSum += r * weight;
-        gSum += g * weight;
-        bSum += b * weight;
-        wSum += weight;
-      }
-      if (wSum > 0) {
-        var rr = Math.min(255, Math.round(rSum / wSum * 1.12));
-        var gg = Math.min(255, Math.round(gSum / wSum * 1.12));
-        var bb = Math.min(255, Math.round(bSum / wSum * 1.12));
-        var res = rr + ", " + gg + ", " + bb;
-        if (src) colorCache[src] = res;
-        return res;
-      }
-    } catch (e) {}
-    return fallback;
-  }
-
-  function openAmbientProductStage(prodName, imgEl) {
-    activeStageProduct = {
-      name: norm(prodName),
-      img: (imgEl && (imgEl.getAttribute("data-ab-orig-src") || imgEl.currentSrc || imgEl.src)) || ""
-    };
-    activeStageQty = 20;
-
-    var m = document.getElementById("abAmbientStageModal");
-    if (!m) {
-      m = document.createElement("div");
-      m.id = "abAmbientStageModal";
-      m.innerHTML =
-        '<div class="ab-as-shell" id="abAsShell">' +
-          '<div class="ab-as-top">' +
-            '<span class="ab-as-badge">✨ معاينة ذكية 3D</span>' +
-            '<button type="button" class="ab-as-close" id="abAsClose">✕</button>' +
-          '</div>' +
-          '<div class="ab-as-stage" id="abAsStage">' +
-            '<div class="ab-as-halo"></div>' +
-            '<img id="abAsProductImg" alt="">' +
-          '</div>' +
-          '<div class="ab-as-name" id="abAsName"></div>' +
-          '<div class="ab-as-sub">اختر الكمية لإضافتها فوراً إلى الفاتورة</div>' +
-          '<div class="ab-as-qgrid" id="abAsQGrid">' +
-            STD_QTYS.map(function (q) {
-              return '<button type="button" class="ab-as-qbtn" data-as-q="' + q + '">' + q + '</button>';
-            }).join("") +
-          '</div>' +
-          '<button type="button" class="ab-as-apply" id="abAsApplyBtn">➕ إضافة للفاتورة الآن</button>' +
-        '</div>';
-      document.body.appendChild(m);
-
-      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
-      document.getElementById("abAsClose").addEventListener("click", function () { m.classList.remove("ab-open"); });
-
-      var stage = document.getElementById("abAsStage");
-      var stImg = document.getElementById("abAsProductImg");
-      stage.addEventListener("pointermove", function (ev) {
-        var r = stage.getBoundingClientRect();
-        var px = (ev.clientX - r.left) / r.width - 0.5;
-        var py = (ev.clientY - r.top) / r.height - 0.5;
-        stImg.style.setProperty("--ab-srx", (-py * 20).toFixed(1) + "deg");
-        stImg.style.setProperty("--ab-sry", (px * 24).toFixed(1) + "deg");
-      }, { passive: true });
-      stage.addEventListener("pointerleave", function () {
-        stImg.style.setProperty("--ab-srx", "0deg");
-        stImg.style.setProperty("--ab-sry", "0deg");
-      }, { passive: true });
-
-      document.getElementById("abAsQGrid").addEventListener("click", function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest("[data-as-q]") : null;
-        if (!b) return;
-        activeStageQty = parseInt(b.getAttribute("data-as-q"), 10) || 20;
-        triggerMicroTactile(false);
-        syncStageQtyUI();
-      });
-
-      document.getElementById("abAsApplyBtn").addEventListener("click", function () {
-        var p = activeStageProduct;
-        var q = activeStageQty;
-        m.classList.remove("ab-open");
-        if (p && p.name) {
-          if (applyProductQtyOnCard(p.name, q)) {
-            triggerMicroTactile(true);
-            hideSelectionStripAboveProducts();
-            showMsg("✅ تمت إضافة (" + q + ") من " + p.name + " إلى الفاتورة");
-          }
-        }
-      });
-    }
-
-    var glowRgb = extractDominantGlowRgb(imgEl);
-    m.style.setProperty("--ab-glow-rgb", glowRgb);
-    document.getElementById("abAsName").textContent = activeStageProduct.name;
-    document.getElementById("abAsProductImg").src = activeStageProduct.img;
-    syncStageQtyUI();
-    m.classList.add("ab-open");
-    triggerMicroTactile(false);
-  }
-
-  function syncStageQtyUI() {
-    var btns = document.querySelectorAll("#abAsQGrid [data-as-q]");
-    for (var i = 0; i < btns.length; i++) {
-      var q = parseInt(btns[i].getAttribute("data-as-q"), 10);
-      if (q === activeStageQty) btns[i].classList.add("ab-active");
-      else btns[i].classList.remove("ab-active");
-    }
-    var btn = document.getElementById("abAsApplyBtn");
-    if (btn) btn.textContent = "➕ إضافة (" + activeStageQty + ") للفاتورة الآن";
-  }
-
-  document.addEventListener("click", function (ev) {
-    var img = ev.target && ev.target.tagName === "IMG" ? ev.target : null;
-    if (!img) return;
-    if (img.closest && img.closest("#abAmbientStageModal, #abOfficialOfferModal, #abOfficialDock, #abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, header, footer")) return;
-    var card = img.closest ? img.closest('[data-ab-tight-card], #prodGrid > div, .products-grid > div') : null;
-    if (!card) return;
-    var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
-    var pName = tEl ? norm(tEl.textContent) : "";
-    if (!pName) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    openAmbientProductStage(pName, img);
-  }, false);
-
-  // ===========================================================================
-  // غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية 80mm
-  // ===========================================================================
-  function fetchOrdersForCockpit(force) {
-    if (!force && (Date.now() - ecLoadedAt) < 10000 && ecOrdersCache.length) {
-      renderExecCockpitBody();
-      return;
-    }
-    var body = document.getElementById("abEcBody");
-    if (body && !ecOrdersCache.length) {
-      body.innerHTML = '<div style="text-align:center;padding:22px;color:#fde68a;font-weight:800;">⏳ جاري تحميل بيانات غرفة العمليات...</div>';
-    }
-    fetch(DB_URL + "/orders.json?_ts=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (data) {
-        ecOrdersCache = [];
-        if (data && typeof data === "object") {
-          var ks = Object.keys(data);
-          for (var i = 0; i < ks.length; i++) {
-            if (data[ks[i]] && typeof data[ks[i]] === "object") ecOrdersCache.push(data[ks[i]]);
-          }
-        }
-        ecOrdersCache.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
-        ecLoadedAt = Date.now();
-        renderExecCockpitBody();
-      })
-      .catch(function () {
-        renderExecCockpitBody();
-      });
-  }
-
-  function filterOrdersByPeriod(orders, period) {
-    if (period === "all") return orders;
-    var now = new Date();
-    var minTs = 0;
-    if (period === "today") {
-      now.setHours(0, 0, 0, 0);
-      minTs = now.getTime();
-    } else if (period === "7d") {
-      minTs = Date.now() - (7 * 86400 * 1000);
-    }
-    return orders.filter(function (o) { return (Number(o.ts) || 0) >= minTs; });
-  }
-
-  function printThermalPickingSheet(rows, totalBags, totalCartons, orderCount, periodLabel, repLabel) {
-    var area = document.getElementById("abThermalPrintArea");
-    if (!area) {
-      area = document.createElement("div");
-      area.id = "abThermalPrintArea";
-      document.body.appendChild(area);
-    }
-    var nowStr = "";
-    try { nowStr = new Date().toLocaleString("ar-YE", { hour12: true }); } catch (e) { nowStr = new Date().toISOString().slice(0, 16); }
-
-    area.innerHTML =
-      '<h2>' + BRAND_NAME + '</h2>' +
-      '<div class="ab-tp-meta">' +
-        '<div>كشف تجهيز المخزن المجمّع • ' + BRAND_PHONE + '</div>' +
-        '<div>الفترة: ' + escHtml(periodLabel) + ' | المندوب: ' + escHtml(repLabel) + '</div>' +
-        '<div>عدد الفواتير: ' + orderCount + ' | ' + escHtml(nowStr) + '</div>' +
-      '</div>' +
-      '<table>' +
-        '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
-        '<tbody>' +
-          rows.map(function (r, idx) {
-            return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(r.name) + '</td><td><b>' + r.qty + '</b></td><td>' + escHtml(r.unit) + '</td></tr>';
-          }).join("") +
-        '</tbody>' +
-      '</table>' +
-      '<div class="ab-tp-foot">إجمالي الأكياس: ' + totalBags + ' | إجمالي الكراتين: ' + totalCartons + '</div>';
-
-    document.body.classList.add("ab-printing-picking");
-    setTimeout(function () {
-      try { window.print(); } catch (e) {}
-      setTimeout(function () {
-        document.body.classList.remove("ab-printing-picking");
-      }, 900);
-    }, 120);
-  }
-
-  function renderExecCockpitBody() {
-    var body = document.getElementById("abEcBody");
-    if (!body) return;
-
-    var periodLabels = { today: "اليوم", "7d": "آخر 7 أيام", all: "الكل" };
-    var filtered = filterOrdersByPeriod(ecOrdersCache, ecPeriod);
-
-    var periodBar =
-      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;">' +
-        ["today", "7d", "all"].map(function (p) {
-          var act = (ecPeriod === p) ? "background:#064e3b !important;border-color:#fbbf24 !important;color:#fde68a !important;-webkit-text-fill-color:#fde68a !important;" : "";
-          return '<button type="button" class="ab-ec-tab" style="' + act + '" data-ec-per="' + p + '">' + periodLabels[p] + '</button>';
-        }).join("") +
-      '</div>';
-
-    if (ecTab === "leaderboard") {
-      var repMap = {};
-      var totBags = 0, totCartons = 0;
-      for (var i = 0; i < filtered.length; i++) {
-        var o = filtered[i];
-        var rn = norm(o.repName) || "مباشر";
-        if (!repMap[rn]) repMap[rn] = { name: rn, orders: 0, bags: 0, cartons: 0, units: 0 };
-        var b = Number(o.bags) || 0;
-        var c = Number(o.cartons) || 0;
-        repMap[rn].orders++;
-        repMap[rn].bags += b;
-        repMap[rn].cartons += c;
-        repMap[rn].units += (b + c);
-        totBags += b;
-        totCartons += c;
-      }
-
-      var reps = Object.keys(repMap).map(function (k) { return repMap[k]; })
-        .sort(function (a, b) { return (b.units - a.units) || (b.orders - a.orders); });
-      var maxUnits = reps.length ? Math.max(1, reps[0].units) : 1;
-      var medals = ["🥇", "🥈", "🥉"];
-
-      var listHtml = reps.length
-        ? reps.map(function (r, idx) {
-            var pct = Math.max(8, Math.round((r.units / maxUnits) * 100));
-            return (
-              '<div class="ab-ec-card">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                  '<b style="font-size:13px;color:#fef3c7;">' + (medals[idx] || ("#" + (idx + 1))) + ' ' + escHtml(r.name) + '</b>' +
-                  '<span style="font-size:11px;font-weight:900;color:#34d399;">' + r.orders + ' فاتورة</span>' +
-                '</div>' +
-                '<div style="font-size:11px;color:#cbd5e1;margin-top:3px;">🛍️ أكياس: <b>' + r.bags + '</b> &nbsp;•&nbsp; 📦 كراتين: <b>' + r.cartons + '</b> &nbsp;•&nbsp; الإجمالي: <b>' + r.units + '</b></div>' +
-                '<div class="ab-ec-bar-bg"><div class="ab-ec-bar-fill" style="width:' + pct + '%;"></div></div>' +
-              '</div>'
-            );
-          }).join("")
-        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد فواتير في هذه الفترة</div>';
-
-      body.innerHTML =
-        periodBar +
-        '<div class="ab-ec-kpis">' +
-          '<div class="ab-ec-kpi"><b>' + filtered.length + '</b><span>🧾 فواتير</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + totBags + '</b><span>🛍️ أكياس</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + totCartons + '</b><span>📦 كراتين</span></div>' +
-        '</div>' +
-        listHtml;
-
-      bindPeriodButtons(body);
-      return;
-    }
-
-    if (ecTab === "picking") {
-      var repNamesSet = {};
-      for (var r = 0; r < filtered.length; r++) {
-        repNamesSet[norm(filtered[r].repName) || "مباشر"] = true;
-      }
-      var repNames = Object.keys(repNamesSet).sort();
-      if (ecRepFilter !== "all" && !repNamesSet[ecRepFilter]) ecRepFilter = "all";
-
-      var targetOrders = ecRepFilter === "all"
-        ? filtered
-        : filtered.filter(function (o) { return (norm(o.repName) || "مباشر") === ecRepFilter; });
-
-      var aggMap = {};
-      var sumBags = 0, sumCartons = 0;
-      for (var j = 0; j < targetOrders.length; j++) {
-        var its = Array.isArray(targetOrders[j].items) ? targetOrders[j].items : [];
-        for (var k = 0; k < its.length; k++) {
-          var it = its[k];
-          if (!it || !norm(it.name)) continue;
-          var q = Number(it.qty) || 0;
-          if (q <= 0) continue;
-          var u = norm(it.unit) || (/كرتون|شراب|عصير|جيلي|اكواب/.test(it.name) ? "كرتون" : "كيس");
-          var key = norm(it.name) + "|" + u;
-          if (!aggMap[key]) aggMap[key] = { name: norm(it.name), unit: u, qty: 0 };
-          aggMap[key].qty += q;
-          if (/كرتون|كراتين/i.test(u)) sumCartons += q;
-          else sumBags += q;
-        }
-      }
-
-      var rows = Object.keys(aggMap).map(function (k) { return aggMap[k]; })
-        .sort(function (a, b) { return b.qty - a.qty; });
-
-      var repOpts = '<option value="all">🚚 كل المناديب (' + filtered.length + ' فاتورة)</option>' +
-        repNames.map(function (rn) {
-          return '<option value="' + escHtml(rn) + '"' + (ecRepFilter === rn ? ' selected' : '') + '>🚚 ' + escHtml(rn) + '</option>';
-        }).join("");
-
-      var tblHtml = rows.length
-        ? (
-          '<table class="ab-ec-table">' +
-            '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
-            '<tbody>' +
-              rows.map(function (rw, idx) {
-                return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(rw.name) + '</td><td style="color:#065f46;font-size:13px;">' + rw.qty + '</td><td>' + escHtml(rw.unit) + '</td></tr>';
-              }).join("") +
-            '</tbody>' +
-          '</table>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
-            '<button type="button" class="ab-pc-btn ab-pc-btn-gold" id="abEcCopyPickBtn">📋 نسخ للواتساب</button>' +
-            '<button type="button" class="ab-pc-btn ab-pc-btn-glass" id="abEcPrintPickBtn">🖨️ طباعة حرارية 80mm</button>' +
-          '</div>'
-        )
-        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد أصناف لتجهيزها في هذه الفترة</div>';
-
-      body.innerHTML =
-        periodBar +
-        '<select class="ab-ec-sel" id="abEcRepSel">' + repOpts + '</select>' +
-        '<div class="ab-ec-kpis">' +
-          '<div class="ab-ec-kpi"><b>' + targetOrders.length + '</b><span>🧾 فواتير</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + sumBags + '</b><span>🛍️ أكياس</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + sumCartons + '</b><span>📦 كراتين</span></div>' +
-        '</div>' +
-        tblHtml;
-
-      bindPeriodButtons(body);
-      document.getElementById("abEcRepSel").addEventListener("change", function () {
-        ecRepFilter = this.value;
-        renderExecCockpitBody();
-      });
-
-      var cpBtn = document.getElementById("abEcCopyPickBtn");
-      if (cpBtn) {
-        cpBtn.addEventListener("click", function () {
-          var repLbl = ecRepFilter === "all" ? "كل المناديب" : ecRepFilter;
-          var txt = "📦 *كشف تجهيز المخزن المجمّع — " + BRAND_NAME + "*\n" +
-            "📞 " + BRAND_PHONE + "\n" +
-            "🗓️ الفترة: " + periodLabels[ecPeriod] + " | 🚚 المندوب: " + repLbl + "\n" +
-            "🧾 عدد الفواتير: " + targetOrders.length + "\n" +
-            "🛍️ إجمالي الأكياس: *" + sumBags + "* | 📦 إجمالي الكراتين: *" + sumCartons + "*\n" +
-            "━━━━━━━━━━━━━━━━━━━━\n" +
-            rows.map(function (rw, idx) {
-              return (idx + 1) + ") " + rw.name + " — *" + rw.qty + "* " + rw.unit;
-            }).join("\n");
-          copyText(txt, "✅ تم نسخ كشف تجهيز المخزن للواتساب");
-        });
-      }
-
-      var prBtn = document.getElementById("abEcPrintPickBtn");
-      if (prBtn) {
-        prBtn.addEventListener("click", function () {
-          printThermalPickingSheet(rows, sumBags, sumCartons, targetOrders.length, periodLabels[ecPeriod], ecRepFilter === "all" ? "كل المناديب" : ecRepFilter);
-        });
-      }
-      return;
-    }
-
-    if (ecTab === "perf") {
-      var st = window.__abPerfStats || { totalRegistered: 0, governedCount: 0, skippedHidden: 0, skippedScroll: 0 };
-      body.innerHTML =
-        '<div class="ab-ec-card" style="border-color:#10b981;">' +
-          '<b style="color:#6ee7b7;font-size:13px;">⚡ محرك السلاسة الفائقة (120Hz Engine) مفعّل</b>' +
-          '<div style="color:#cbd5e1;margin-top:5px;line-height:1.55;">يقوم المحرك تلقائياً بإيقاف المؤقتات غير الضرورية أثناء التمرير السريع أو عند تصغير التطبيق للحفاظ على البطارية وسلاسة التصفح على جميع الجوالات.</div>' +
-        '</div>' +
-        '<div class="ab-ec-kpis">' +
-          '<div class="ab-ec-kpi"><b>' + st.governedCount + '</b><span>مؤقت منظّم</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + st.skippedScroll + '</b><span>دورة مؤجّلة بالتمرير</span></div>' +
-          '<div class="ab-ec-kpi"><b>' + st.skippedHidden + '</b><span>دورة موفّرة بالخلفية</span></div>' +
-        '</div>' +
-        '<div class="ab-ec-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-          '<div>' +
-            '<div style="font-weight:800;color:#fde68a;">إجمالي المؤقتات المسجّلة: ' + st.totalRegistered + '</div>' +
-            '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">اللمسة الصوتية والاهتزاز: ' + (isHapticsOn() ? "مفعّلة 🔊" : "صامتة 🔇") + '</div>' +
-          '</div>' +
-          '<button type="button" class="ab-pc-mini-ic" id="abEcToggleHaptic">' + (isHapticsOn() ? "🔇 إيقاف" : "🔊 تشغيل") + '</button>' +
-        '</div>';
-
-      var thBtn = document.getElementById("abEcToggleHaptic");
-      if (thBtn) {
-        thBtn.addEventListener("click", function () {
-          var next = !isHapticsOn();
-          try { localStorage.setItem(HAPTIC_PREF_KEY, next ? "1" : "0"); } catch (e) {}
-          if (next) triggerMicroTactile(true);
-          renderExecCockpitBody();
-        });
-      }
-    }
-  }
-
-  function bindPeriodButtons(root) {
-    var btns = root.querySelectorAll("[data-ec-per]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].addEventListener("click", function () {
-        ecPeriod = this.getAttribute("data-ec-per") || "today";
-        renderExecCockpitBody();
-      });
-    }
-  }
-
-  function openExecCockpitModal() {
-    if (!isAdminUiActive()) return;
-    var m = document.getElementById("abExecCockpitModal");
-    if (!m) {
-      m = document.createElement("div");
-      m.id = "abExecCockpitModal";
-      m.innerHTML =
-        '<div class="ab-ec-sheet">' +
-          '<div class="ab-ec-hdr">' +
-            '<span>🧭 غرفة العمليات التنفيذية — ' + BRAND_NAME + '</span>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" class="ab-pc-mini-ic" id="abEcRefreshBtn">🔄 تحديث</button>' +
-              '<button type="button" class="ab-pc-mini-ic" id="abEcCloseBtn">✕</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="ab-ec-tabs" id="abEcTabs">' +
-            '<button type="button" class="ab-ec-tab ab-active" data-ec-tab="leaderboard">🏆 ترتيب المناديب</button>' +
-            '<button type="button" class="ab-ec-tab" data-ec-tab="picking">📦 كشف المخزن</button>' +
-            '<button type="button" class="ab-ec-tab" data-ec-tab="perf">⚡ الأداء 120Hz</button>' +
-          '</div>' +
-          '<div class="ab-ec-body" id="abEcBody"></div>' +
-        '</div>';
-      document.body.appendChild(m);
-
-      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
-      document.getElementById("abEcCloseBtn").addEventListener("click", function () { m.classList.remove("ab-open"); });
-      document.getElementById("abEcRefreshBtn").addEventListener("click", function () { fetchOrdersForCockpit(true); });
-      document.getElementById("abEcTabs").addEventListener("click", function (ev) {
-        var b = ev.target && ev.target.closest ? ev.target.closest("[data-ec-tab]") : null;
-        if (!b) return;
-        ecTab = b.getAttribute("data-ec-tab");
-        var all = document.querySelectorAll("#abEcTabs [data-ec-tab]");
-        for (var i = 0; i < all.length; i++) {
-          if (all[i].getAttribute("data-ec-tab") === ecTab) all[i].classList.add("ab-active");
-          else all[i].classList.remove("ab-active");
-        }
-        renderExecCockpitBody();
-      });
-    }
-    m.classList.add("ab-open");
-    fetchOrdersForCockpit(false);
-  }
-
-  function ensureAdminExecHubButton() {
-    var hub = document.getElementById("abAdminProHub");
-    if (!hub || !isAdminUiActive()) return;
-    if (document.getElementById("abExecCockpitHubBtn")) return;
-
-    var btn = document.createElement("div");
-    btn.id = "abExecCockpitHubBtn";
-    btn.setAttribute("tabindex", "0");
-    btn.innerHTML =
-      '<div>' +
-        '<div style="font-size:12px;font-weight:900;color:#fde68a;">🧭 غرفة العمليات وكشف تجهيز المخزن</div>' +
-        '<div style="font-size:10px;font-weight:700;color:#a7f3d0;margin-top:1px;">ترتيب المناديب • تجميع الأصناف للطباعة الحرارية • مراقب 120Hz</div>' +
-      '</div>' +
-      '<span style="font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#0b1320;">فتح</span>';
-
-    btn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      triggerMicroTactile(false);
-      openExecCockpitModal();
-    });
-
-    var grid = hub.querySelector(".ab-ap-grid");
-    if (grid && grid.parentNode) grid.parentNode.insertBefore(btn, grid);
-    else hub.appendChild(btn);
-  }
-
-  function syncCosmicSuite() {
-    ensureAdminExecHubButton();
-    hideSelectionStripAboveProducts();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncCosmicSuite, { once: true });
-  } else {
-    syncCosmicSuite();
-  }
-
-  document.addEventListener("click", function () {
-    setTimeout(syncCosmicSuite, 60);
-  }, false);
-
-  setInterval(syncCosmicSuite, 900);
-})();
-</script>
-<!-- ABUDHIYA_COSMIC_VIP_END -->
 
 
 
 <!-- ABUDHIYA_CLOUD_SYNC_START -->
 <style id="abCloudSyncStyle">
-  /* 1) زر حفظ الطلب العادي (بدون قفل أو إجبار) */
+  /* 1) زر حفظ الطلب النشط والواضح (بدون قفل أو إجبار) */
   #abMandatorySaveInvoiceWrap {
-    margin: 7px 0 6px 0 !important;
+    margin: 8px 0 6px 0 !important;
     padding: 0 !important;
     background: transparent !important;
     border: 0 !important;
@@ -38668,41 +37518,48 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-sizing: border-box !important;
     font-family: Tahoma, Arial, sans-serif !important;
     width: 100% !important;
+    position: relative !important;
+    z-index: 40 !important;
+    pointer-events: auto !important;
   }
   .ab-msi-hint {
     display: none !important;
   }
   #abMandatorySaveInvoiceBtn {
     width: 100% !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1.5px solid #059669 !important;
     border-radius: 12px !important;
-    padding: 10px 12px !important;
-    background: #ffffff !important;
-    color: #065f46 !important;
-    -webkit-text-fill-color: #065f46 !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
+    padding: 11px 12px !important;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    color: #064e3b !important;
+    -webkit-text-fill-color: #064e3b !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
     cursor: pointer !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: 7px !important;
     font-family: inherit !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-    transition: transform 0.14s ease, background 0.14s ease !important;
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.16) !important;
+    opacity: 1 !important;
+    filter: none !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
     box-sizing: border-box !important;
     white-space: normal !important;
     line-height: 1.35 !important;
+    position: relative !important;
+    z-index: 41 !important;
   }
   #abMandatorySaveInvoiceBtn:active {
-    transform: scale(0.98) !important;
-    background: #f0fdf4 !important;
+    background: #a7f3d0 !important;
   }
   #abMandatorySaveInvoiceWrap.ab-saved-ok #abMandatorySaveInvoiceBtn {
-    background: #ecfdf5 !important;
-    border-color: #6ee7b7 !important;
-    color: #065f46 !important;
-    -webkit-text-fill-color: #065f46 !important;
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%) !important;
+    border-color: #047857 !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
   }
 
   /* 2) إصلاح تداخل نص زري أسفل الفاتورة */
@@ -39116,10 +37973,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #b91c1c !important;
   }
 </style>
-<script data-ab-cloud-sync="12">
+<script data-ab-cloud-sync="14">
 (function () {
-  if (window.__abCloudSyncV12) return;
-  window.__abCloudSyncV12 = true;
+  if (window.__abCloudSyncV14) return;
+  window.__abCloudSyncV14 = true;
 
   var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
   var DEV_ID_KEY = "ab_cloud_dev_id_v1";
@@ -39859,9 +38716,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       opts.body = JSON.stringify(data);
     }
     // تفعيل keepalive للرفع المضمون حتى عند مغادرة التطبيق لواتساب فوراً
-    if (useKeepalive && method !== "GET" && (!opts.body || opts.body.length < 48000)) {
-      opts.keepalive = true;
-    }
+    // تجنب keepalive مع PUT/PATCH العابرة للنطاقات لمنع تعليق CORS في Chrome أندرويد
 
     if (typeof navigator !== "undefined" && navigator.onLine === false && method !== "GET") {
       cloudOnline = false;
@@ -39871,13 +38726,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var ctrl = null;
     var tId = null;
-    if (typeof AbortController === "function" && !opts.keepalive) {
+    if (typeof AbortController === "function") {
       try {
         ctrl = new AbortController();
         opts.signal = ctrl.signal;
         tId = setTimeout(function () {
           try { ctrl.abort(); } catch (eA) {}
-        }, 15000);
+        }, 10000);
       } catch (eC) {}
     }
 
@@ -40642,123 +39497,143 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return /(اعتماد\s*وإرسال|إرسال\s*الطلب|اعتماد\s*الطلب|واتساب|مشاركة|طباعة|تصدير|pdf|حفظ\s*صورة|حفظ\s*كصورة|نسخ\s*الطلب|نسخ\s*الفاتورة|نسخ\s*صورة|تحميل\s*الفاتورة)/i.test(t);
   }
 
-  function saveCurrentInvoiceToCloudAndLocal(ctx, isExplicitClick) {
-    var scope = ctx ? ctx.scope : null;
-    var inv = extractLiveInvoiceData(scope);
-    var cartCnt = detectCartCount();
+  var lastExplicitSaveTap = 0;
 
-    if (!inv.items.length && cartCnt <= 0) {
-      if (isExplicitClick) showMsg("⚠️ الفاتورة فارغة — اختر أصنافاً أولاً");
+  function triggerExplicitSaveAction() {
+    var nowTap = Date.now();
+    if (nowTap - lastExplicitSaveTap < 400) return;
+    lastExplicitSaveTap = nowTap;
+    try {
+      var liveCtx = findActiveInvoiceContext();
+      saveCurrentInvoiceToCloudAndLocal(liveCtx, true);
+    } catch (eSave) {
+      showMsg("⚠️ تعذر الحفظ مؤقتاً — حاول مرة أخرى");
+    }
+  }
+
+  function saveCurrentInvoiceToCloudAndLocal(ctx, isExplicitClick) {
+    try {
+      var scope = (ctx && ctx.scope) ? ctx.scope : document;
+      var inv = extractLiveInvoiceData(scope);
+      var cartCnt = detectCartCount();
+
+      if (!inv.items.length && cartCnt <= 0) {
+        if (isExplicitClick) showMsg("⚠️ الفاتورة فارغة — اختر أصنافاً أولاً");
+        return Promise.resolve(false);
+      }
+
+      var cartSig = computeCartLockSignature(inv);
+      var metaSig = computeMetaSignature(inv);
+      var isUpdateSameOrder = !!(savedState.orderKey && savedState.cartSig === cartSig);
+
+      if (!isExplicitClick && isUpdateSameOrder && savedState.metaSig === metaSig) {
+        flushOfflineQueue();
+        syncMandatorySaveUI();
+        return Promise.resolve(true);
+      }
+
+      var nowTs = Date.now();
+      var fp = isUpdateSameOrder ? savedState.orderKey : safeKey("inv_" + nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6));
+      var ordId = (isUpdateSameOrder && savedState.orderId) ? savedState.orderId : ("INV-" + String(nowTs).slice(-6));
+      var dateTxt = fmtDateTime(nowTs);
+
+      var itemsToSave = inv.items.length
+        ? inv.items
+        : [{ name: "فاتورة (" + cartCnt + " صنف)", qty: (inv.bags + inv.cartons) || cartCnt, unit: "وحدة" }];
+
+      var cloudOrder = {
+        key: fp,
+        orderId: ordId,
+        customerName: inv.customerName,
+        customerPhone: inv.customerPhone,
+        payment: inv.payment,
+        notes: inv.notes,
+        repName: inv.repName,
+        repPhone: inv.repPhone,
+        items: itemsToSave,
+        bags: inv.bags,
+        cartons: inv.cartons,
+        dateText: dateTxt,
+        ts: nowTs,
+        devId: getDeviceId(),
+        device: detectDeviceType(),
+        osVersion: (typeof detectOsVersionFromUa === "function") ? detectOsVersionFromUa() : "",
+        browser: (typeof detectBrowserName === "function") ? detectBrowserName() : "",
+        appMode: (typeof detectAppMode === "function") ? detectAppMode() : "",
+        netType: (typeof detectNetType === "function") ? detectNetType() : "",
+        role: detectCurrentRoleLabel(),
+        savedExplicitly: true
+      };
+
+      // 1) حفظ محلي وتأكيد لحظي فوري للمستخدم دون انتظار الشبكة
+      ordersFetchEpoch++;
+      savedState = {
+        cartSig: cartSig,
+        orderKey: fp,
+        orderId: ordId,
+        metaSig: metaSig,
+        savedAt: nowTs
+      };
+      persistSavedState();
+      unmarkOrderDeleted(fp, cloudOrder);
+
+      var localEntry = {
+        key: fp,
+        orderId: ordId,
+        customerName: inv.customerName,
+        customerPhone: inv.customerPhone,
+        payment: inv.payment,
+        notes: inv.notes,
+        repName: inv.repName,
+        repPhone: inv.repPhone,
+        items: itemsToSave,
+        bags: inv.bags,
+        cartons: inv.cartons,
+        date: dateTxt,
+        ts: nowTs
+      };
+
+      var synced = loadJson(SYNCED_ORDS_KEY, {});
+      synced[orderFingerprint(localEntry)] = nowTs;
+      synced[fp] = nowTs;
+      saveJson(SYNCED_ORDS_KEY, synced);
+
+      internalArchiveWrite = true;
+      try {
+        var arch = loadJson("ab_orders_archive_v1", []);
+        if (!Array.isArray(arch)) arch = [];
+        var replaced = false;
+        for (var i = 0; i < arch.length; i++) {
+          if (arch[i] && (arch[i].key === fp || arch[i].orderId === ordId)) {
+            arch[i] = localEntry;
+            replaced = true;
+            break;
+          }
+        }
+        if (!replaced) arch.unshift(localEntry);
+        if (arch.length > 100) arch = arch.slice(0, 100);
+        saveJson("ab_orders_archive_v1", arch);
+        saveJson("ab_last_confirm_order_v1", localEntry);
+      } catch (eAr) {}
+      internalArchiveWrite = false;
+
+      cachedSnapshot.orders[fp] = cloudOrder;
+      knownOrderKeys[fp] = true;
+      updateHubLiveButtonSummary();
+      syncMandatorySaveUI();
+
+      if (isExplicitClick) {
+        showMsg("✅ تم حفظ الطلب بنجاح (" + ordId + ")");
+      }
+
+      // 2) الرفع السحابي المضمون في الخلفية
+      return pushOrderReliably(fp, cloudOrder, !isUpdateSameOrder).catch(function () {
+        return true;
+      });
+    } catch (err) {
+      if (isExplicitClick) showMsg("⚠️ حدث خطأ أثناء الحفظ — حاول مرة أخرى");
       return Promise.resolve(false);
     }
-
-    var cartSig = computeCartLockSignature(inv);
-    var metaSig = computeMetaSignature(inv);
-
-    var isUpdateSameOrder = !!(savedState.orderKey && savedState.cartSig === cartSig);
-    if (isUpdateSameOrder && savedState.metaSig === metaSig) {
-      flushOfflineQueue();
-      syncMandatorySaveUI();
-      if (isExplicitClick) showMsg("✅ الطلب محفوظ مسبقاً");
-      return Promise.resolve(true);
-    }
-
-    var nowTs = Date.now();
-    var fp = isUpdateSameOrder ? savedState.orderKey : safeKey("inv_" + nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6));
-    var ordId = (isUpdateSameOrder && savedState.orderId) ? savedState.orderId : ("INV-" + String(nowTs).slice(-6));
-    var dateTxt = fmtDateTime(nowTs);
-
-    var itemsToSave = inv.items.length
-      ? inv.items
-      : [{ name: "فاتورة (" + cartCnt + " صنف)", qty: (inv.bags + inv.cartons) || cartCnt, unit: "وحدة" }];
-
-    var cloudOrder = {
-      key: fp,
-      orderId: ordId,
-      customerName: inv.customerName,
-      customerPhone: inv.customerPhone,
-      payment: inv.payment,
-      notes: inv.notes,
-      repName: inv.repName,
-      repPhone: inv.repPhone,
-      items: itemsToSave,
-      bags: inv.bags,
-      cartons: inv.cartons,
-      dateText: dateTxt,
-      ts: nowTs,
-      devId: getDeviceId(),
-      device: detectDeviceType(),
-      osVersion: detectOsVersionFromUa(),
-      browser: detectBrowserName(),
-      appMode: detectAppMode(),
-      netType: detectNetType(),
-      role: detectCurrentRoleLabel(),
-      savedExplicitly: true
-    };
-
-    ordersFetchEpoch++;
-    savedState = {
-      cartSig: cartSig,
-      orderKey: fp,
-      orderId: ordId,
-      metaSig: metaSig,
-      savedAt: nowTs
-    };
-    persistSavedState();
-    unmarkOrderDeleted(fp, cloudOrder);
-
-    var localEntry = {
-      key: fp,
-      orderId: ordId,
-      customerName: inv.customerName,
-      customerPhone: inv.customerPhone,
-      payment: inv.payment,
-      notes: inv.notes,
-      repName: inv.repName,
-      repPhone: inv.repPhone,
-      items: itemsToSave,
-      bags: inv.bags,
-      cartons: inv.cartons,
-      date: dateTxt,
-      ts: nowTs
-    };
-
-    var synced = loadJson(SYNCED_ORDS_KEY, {});
-    synced[orderFingerprint(localEntry)] = nowTs;
-    synced[fp] = nowTs;
-    saveJson(SYNCED_ORDS_KEY, synced);
-
-    internalArchiveWrite = true;
-    try {
-      var arch = loadJson("ab_orders_archive_v1", []);
-      if (!Array.isArray(arch)) arch = [];
-      var replaced = false;
-      for (var i = 0; i < arch.length; i++) {
-        if (arch[i] && (arch[i].key === fp || arch[i].orderId === ordId)) {
-          arch[i] = localEntry;
-          replaced = true;
-          break;
-        }
-      }
-      if (!replaced) arch.unshift(localEntry);
-      if (arch.length > 100) arch = arch.slice(0, 100);
-      saveJson("ab_orders_archive_v1", arch);
-      saveJson("ab_last_confirm_order_v1", localEntry);
-    } catch (eAr) {}
-    internalArchiveWrite = false;
-
-    cachedSnapshot.orders[fp] = cloudOrder;
-    knownOrderKeys[fp] = true;
-    updateHubLiveButtonSummary();
-    syncMandatorySaveUI();
-
-    if (isExplicitClick) {
-      showMsg(isUpdateSameOrder
-        ? "✅ تم تحديث الطلب المحفوظ"
-        : "✅ تم حفظ الطلب");
-    }
-
-    return pushOrderReliably(fp, cloudOrder, !isUpdateSameOrder);
   }
 
   function scheduleSilentMetaUpdate(ctx) {
@@ -40773,7 +39648,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (computeCartLockSignature(inv) === savedState.cartSig && computeMetaSignature(inv) !== savedState.metaSig) {
         saveCurrentInvoiceToCloudAndLocal(liveCtx, false);
       }
-    }, 800);
+    }, 900);
   }
 
   function syncMandatorySaveUI() {
@@ -40793,7 +39668,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var isSaved = !!(hasItems && curCartSig && savedState.cartSig && savedState.cartSig === curCartSig);
 
-    // التأكد من عدم قفل أي زر إرسال أو حفظ صورة إطلاقاً
     var lockedEls = ctx.scope.querySelectorAll('[data-ab-locked-by-save]');
     for (var i = 0; i < lockedEls.length; i++) {
       lockedEls[i].removeAttribute("data-ab-locked-by-save");
@@ -40803,18 +39677,24 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "abMandatorySaveInvoiceWrap";
-      wrap.innerHTML =
-        '<button type="button" id="abMandatorySaveInvoiceBtn">💾 حفظ الطلب</button>';
-
-      wrap.querySelector("#abMandatorySaveInvoiceBtn").addEventListener("click", function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var liveCtx = findActiveInvoiceContext();
-        saveCurrentInvoiceToCloudAndLocal(liveCtx, true);
-      });
+      wrap.innerHTML = '<button type="button" id="abMandatorySaveInvoiceBtn">💾 حفظ الطلب</button>';
     }
 
-    // وضع زر حفظ الطلب العادي أسفل زر الإرسال الرئيسي مباشرة
+    var btnEl = document.getElementById("abMandatorySaveInvoiceBtn") || wrap.querySelector("#abMandatorySaveInvoiceBtn");
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.removeAttribute("disabled");
+      btnEl.removeAttribute("aria-disabled");
+      if (!btnEl.__abSaveBound) {
+        btnEl.__abSaveBound = true;
+        btnEl.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          triggerExplicitSaveAction();
+        }, false);
+      }
+    }
+
     var targetAnchor = ctx.primarySendBtn || ctx.anchorBtn;
     if (targetAnchor && targetAnchor.parentNode && targetAnchor.nextElementSibling !== wrap) {
       targetAnchor.parentNode.insertBefore(wrap, targetAnchor.nextSibling);
@@ -40822,20 +39702,27 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     wrap.style.setProperty("display", hasItems ? "block" : "none", "important");
 
-    var btnEl = document.getElementById("abMandatorySaveInvoiceBtn");
-    if (isSaved) {
-      wrap.classList.add("ab-saved-ok");
-      if (btnEl) btnEl.textContent = "✅ تم حفظ الطلب";
-    } else {
-      wrap.classList.remove("ab-saved-ok");
-      if (btnEl) btnEl.textContent = "💾 حفظ الطلب";
+    if (btnEl) {
+      if (isSaved) {
+        wrap.classList.add("ab-saved-ok");
+        btnEl.textContent = "✅ تم حفظ الطلب" + (savedState.orderId ? (" (" + savedState.orderId + ")") : "");
+      } else {
+        wrap.classList.remove("ab-saved-ok");
+        btnEl.textContent = "💾 حفظ الطلب";
+      }
     }
   }
 
-  // حفظ تلقائي صامت في الخلفية عند الضغط على الإرسال أو حفظ الصورة دون أي منع أو تعطيل
   document.addEventListener("click", function (ev) {
     var targetBtn = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button']") : null;
-    if (!targetBtn || targetBtn.id === "abMandatorySaveInvoiceBtn") return;
+    if (!targetBtn) return;
+
+    if (targetBtn.id === "abMandatorySaveInvoiceBtn") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      triggerExplicitSaveAction();
+      return;
+    }
 
     var ctx = findActiveInvoiceContext();
     if (!ctx || !ctx.scope || !ctx.scope.contains(targetBtn)) return;
@@ -41667,7 +40554,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (isAdminUiActive() && !sseSource && document.visibilityState === "visible") {
       startOrdersStreamForAdmin();
     }
-  }, 450);
+  }, 2200);
 
   // محرك إعادة محاولة تلقائي لطابور الفواتير المعلقة كل 6 ثوانٍ
   setInterval(function () {
@@ -41693,6 +40580,1184 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_CLOUD_SYNC_END -->
 
+<!-- ABUDHIYA_COSMIC_VIP_START -->
+<style id="abCosmicVipStyle">
+  /* إخفاء أي سطر ملخص/مختارات ديناميكي يظهر فوق الأصناف عند اختيار صنف */
+  [data-ab-hide-sel-strip="1"],
+  #abSelectedStrip,
+  #selectedItemsBar,
+  #selectedBar,
+  #cartSummaryStrip,
+  #abCartSummaryBar,
+  #abSelectedProductsBar,
+  .ab-selected-strip,
+  .selected-items-bar {
+    display: none !important;
+  }
+
+  /* أزرار مساعدة مستخدمة داخل غرفة العمليات التنفيذية */
+  .ab-pc-mini-ic {
+    border: 1px solid rgba(251, 191, 36, 0.38) !important;
+    background: rgba(255, 255, 255, 0.09) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    border-radius: 8px !important;
+    padding: 3px 7px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-pc-btn {
+    border: 1px solid rgba(251, 191, 36, 0.55) !important;
+    border-radius: 11px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-family: inherit !important;
+    box-sizing: border-box !important;
+    transition: transform 0.12s ease !important;
+  }
+  .ab-pc-btn:active { transform: scale(0.97) !important; }
+  .ab-pc-btn-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+  }
+  .ab-pc-btn-glass {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(110, 231, 183, 0.5) !important;
+    color: #ecfdf5 !important;
+    -webkit-text-fill-color: #ecfdf5 !important;
+  }
+
+  /* =========================================================================
+     1) مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
+     ========================================================================= */
+  #abAmbientStageModal {
+    --ab-glow-rgb: 16, 185, 129;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483630 !important;
+    background: rgba(3, 10, 18, 0.84) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abAmbientStageModal.ab-open { display: flex !important; }
+  .ab-as-shell {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 410px !important;
+    border-radius: 24px !important;
+    background: radial-gradient(circle at 50% 24%, rgba(var(--ab-glow-rgb), 0.42) 0%, rgba(15, 23, 42, 0.96) 56%, #070d17 100%) !important;
+    border: 1.5px solid rgba(var(--ab-glow-rgb), 0.72) !important;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68), 0 0 44px -8px rgba(var(--ab-glow-rgb), 0.55) !important;
+    padding: 14px !important;
+    color: #ffffff !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .ab-as-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-as-badge {
+    display: inline-block !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: rgba(var(--ab-glow-rgb), 0.24) !important;
+    border: 1px solid rgba(var(--ab-glow-rgb), 0.65) !important;
+    color: #f8fafc !important;
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+  }
+  .ab-as-close {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+  }
+  .ab-as-stage {
+    position: relative !important;
+    height: 215px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    perspective: 750px !important;
+    margin: 4px 0 10px 0 !important;
+  }
+  .ab-as-halo {
+    position: absolute !important;
+    width: 185px !important;
+    height: 185px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle, rgba(var(--ab-glow-rgb), 0.68) 0%, rgba(var(--ab-glow-rgb), 0.16) 52%, transparent 74%) !important;
+    filter: blur(12px) !important;
+    pointer-events: none !important;
+  }
+  #abAsProductImg {
+    position: relative !important;
+    z-index: 2 !important;
+    max-width: 195px !important;
+    max-height: 195px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.58)) !important;
+    transform: rotateX(var(--ab-srx, 0deg)) rotateY(var(--ab-sry, 0deg)) scale(1.02) !important;
+    transition: transform 0.14s ease-out !important;
+  }
+  .ab-as-name {
+    text-align: center !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    margin-bottom: 4px !important;
+    line-height: 1.35 !important;
+  }
+  .ab-as-sub {
+    text-align: center !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #cbd5e1 !important;
+    margin-bottom: 12px !important;
+  }
+  .ab-as-qgrid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    margin-bottom: 11px !important;
+  }
+  .ab-as-qbtn {
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    border-radius: 11px !important;
+    padding: 9px 4px !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-as-qbtn.ab-active {
+    background: rgba(var(--ab-glow-rgb), 0.92) !important;
+    border-color: #fef3c7 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(var(--ab-glow-rgb), 0.65) !important;
+  }
+  .ab-as-apply {
+    width: 100% !important;
+    border: 0 !important;
+    border-radius: 13px !important;
+    padding: 12px !important;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+
+  /* =========================================================================
+     2) غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية
+     ========================================================================= */
+  html body #abExecCockpitHubBtn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 0 9px 0 !important;
+    padding: 9px 11px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(6, 78, 59, 0.88) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    min-height: 44px !important;
+  }
+  #abExecCockpitModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483580 !important;
+    background: rgba(2, 6, 23, 0.82) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abExecCockpitModal.ab-open { display: flex !important; }
+  .ab-ec-sheet {
+    width: 100% !important;
+    max-width: 540px !important;
+    max-height: 92vh !important;
+    background: #0f172a !important;
+    border-radius: 20px !important;
+    border: 1.5px solid #fbbf24 !important;
+    color: #f8fafc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65) !important;
+  }
+  .ab-ec-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 14px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #0b1320 100%) !important;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.35) !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    color: #fde68a !important;
+  }
+  .ab-ec-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+    padding: 8px 10px !important;
+    background: #1e293b !important;
+  }
+  .ab-ec-tab {
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 8px 4px !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+  }
+  .ab-ec-tab.ab-active {
+    background: #fbbf24 !important;
+    border-color: #fbbf24 !important;
+    color: #0b1320 !important;
+    -webkit-text-fill-color: #0b1320 !important;
+  }
+  .ab-ec-body {
+    padding: 12px !important;
+    overflow-y: auto !important;
+    font-size: 12px !important;
+  }
+  .ab-ec-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-ec-kpi {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(251, 191, 36, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 8px 6px !important;
+    text-align: center !important;
+  }
+  .ab-ec-kpi b {
+    display: block !important;
+    font-size: 17px !important;
+    color: #fde68a !important;
+  }
+  .ab-ec-kpi span {
+    font-size: 10px !important;
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+  }
+  .ab-ec-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 12px !important;
+    padding: 9px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  .ab-ec-bar-bg {
+    width: 100% !important;
+    height: 6px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    overflow: hidden !important;
+    margin-top: 6px !important;
+  }
+  .ab-ec-bar-fill {
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #10b981 0%, #fbbf24 100%) !important;
+  }
+  .ab-ec-sel {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(251, 191, 36, 0.45) !important;
+    background: #1e293b !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    margin-bottom: 8px !important;
+    font-family: inherit !important;
+  }
+  .ab-ec-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    margin-bottom: 10px !important;
+  }
+  .ab-ec-table th {
+    background: #064e3b !important;
+    color: #fef3c7 !important;
+    padding: 7px 6px !important;
+    font-size: 11px !important;
+    text-align: right !important;
+  }
+  .ab-ec-table td {
+    padding: 7px 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  /* الطباعة الحرارية المباشرة 80mm */
+  #abThermalPrintArea { display: none; }
+  @media print {
+    body.ab-printing-picking > *:not(#abThermalPrintArea) {
+      display: none !important;
+    }
+    body.ab-printing-picking #abThermalPrintArea {
+      display: block !important;
+      width: 74mm !important;
+      margin: 0 auto !important;
+      padding: 2mm !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-family: Tahoma, Arial, sans-serif !important;
+      direction: rtl !important;
+      font-size: 12px !important;
+    }
+    #abThermalPrintArea h2 {
+      margin: 0 0 4px 0 !important;
+      font-size: 15px !important;
+      text-align: center !important;
+    }
+    #abThermalPrintArea .ab-tp-meta {
+      text-align: center !important;
+      font-size: 11px !important;
+      border-bottom: 1px dashed #000 !important;
+      padding-bottom: 5px !important;
+      margin-bottom: 6px !important;
+    }
+    #abThermalPrintArea table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    #abThermalPrintArea th, #abThermalPrintArea td {
+      border-bottom: 1px solid #000 !important;
+      padding: 4px 2px !important;
+      font-size: 11.5px !important;
+      text-align: right !important;
+    }
+    #abThermalPrintArea .ab-tp-foot {
+      margin-top: 7px !important;
+      padding-top: 5px !important;
+      border-top: 1px dashed #000 !important;
+      text-align: center !important;
+      font-weight: 900 !important;
+      font-size: 12px !important;
+    }
+  }
+</style>
+<script data-ab-cosmic-vip="4">
+(function () {
+  if (window.__abCosmicVipV4) return;
+  window.__abCosmicVipV4 = true;
+
+  var DB_URL = "https://abusaif-store-default-rtdb.firebaseio.com";
+  var BRAND_NAME = "أبوضياء للتوزيع";
+  var BRAND_PHONE = "771458609";
+  var HAPTIC_PREF_KEY = "ab_cosmic_haptics_v1";
+  var STD_QTYS = [10, 20, 30, 40, 50, 100, 200, 300];
+
+  var clickAudioCtx = null;
+  var colorCache = {};
+  var activeStageProduct = null;
+  var activeStageQty = 20;
+
+  var ecTab = "leaderboard";
+  var ecPeriod = "today";
+  var ecRepFilter = "all";
+  var ecOrdersCache = [];
+  var ecLoadedAt = 0;
+
+  function norm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function toEnDigits(s) {
+    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showMsg(msg) {
+    try {
+      if (typeof window.showToast === "function") {
+        window.showToast(msg);
+        return;
+      }
+      var t = document.getElementById("toastEl");
+      if (t) {
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+    } catch (e) {}
+  }
+
+  function copyText(txt, okMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showMsg(okMsg || "✅ تم النسخ");
+        }, function () { fallbackCopy(txt, okMsg); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(txt, okMsg);
+  }
+
+  function fallbackCopy(txt, okMsg) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showMsg(okMsg || "✅ تم النسخ");
+    } catch (e) {}
+  }
+
+  function isHiddenByCss(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      try {
+        if (cur.hidden) return true;
+        var st = getComputedStyle(cur);
+        if (st.display === "none" || st.visibility === "hidden") return true;
+      } catch (e) {}
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function isAdminUiActive() {
+    try {
+      var previewExit = document.getElementById("abAdminPreviewExitBtn");
+      if (previewExit && !isHiddenByCss(previewExit)) return false;
+      var r = String(localStorage.getItem("ab_app_role_v1") || "").toLowerCase();
+      if (r === "admin" || r === "manager" || r === "owner") return true;
+    } catch (e) {}
+    return !!document.getElementById("abAdminProHub");
+  }
+
+  // إخفاء السطر/الشريط الذي يظهر فوق الأصناف عند اختيار صنف
+  function hideSelectionStripAboveProducts() {
+    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
+    if (!prodGrid || !prodGrid.parentNode) return;
+
+    var protectedIds = {
+      "abOfficialDock": 1,
+      "abAdminProHub": 1,
+      "abAdminPromoBanner": 1,
+      "prodGrid": 1
+    };
+
+    var sib = prodGrid.previousElementSibling;
+    var checked = 0;
+    while (sib && checked < 10) {
+      checked++;
+      var id = String(sib.id || "");
+      var cls = String(sib.className || "");
+      var prev = sib.previousElementSibling;
+
+      if (!protectedIds[id]) {
+        var hasSearchOrCats = !!(sib.querySelector && sib.querySelector("input, select, textarea"));
+        var tx = norm(sib.textContent);
+        var isCoreUi = hasSearchOrCats ||
+          tx.indexOf("ابحث") !== -1 ||
+          tx.indexOf("الكل") !== -1 ||
+          tx.indexOf("المعتادة") !== -1 ||
+          tx.indexOf("آخر طلب") !== -1 ||
+          tx.indexOf("تفريغ") !== -1 ||
+          tx.indexOf("العروض والأصناف المعتمدة") !== -1 ||
+          tx.indexOf("دعوات المناديب") !== -1 ||
+          tx.indexOf("معاينة كعميل") !== -1;
+
+        if (!isCoreUi && tx.length > 0 && tx.length < 320) {
+          var metaLow = (id + " " + cls).toLowerCase();
+          var looksLikeSelStrip =
+            /(selected|sel-?bar|sel-?strip|picked|chosen|cart-?bar|cart-?strip|cart-?summary|order-?strip|qty-?bar|active-?items|mini-?cart)/.test(metaLow) ||
+            /(الأصناف المختارة|تم اختيار|ملخص المختار|المختارة حالياً|في الفاتورة|في السلة|إجمالي الأكياس|أكياس.*كراتين|كراتين.*أكياس|كيس.*كرتون|\d+\s*[×x]\s*[^0-9]{2,})/.test(tx);
+
+          if (looksLikeSelStrip) {
+            sib.setAttribute("data-ab-hide-sel-strip", "1");
+          }
+        }
+      }
+      sib = prev;
+    }
+  }
+
+  // اللمسة الهبتيكية الدقيقة والصوت الميكانيكي الهادئ
+  function isHapticsOn() {
+    try { return localStorage.getItem(HAPTIC_PREF_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function triggerMicroTactile(strong) {
+    if (!isHapticsOn()) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(strong ? [16, 24, 16] : 11);
+    } catch (e) {}
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!clickAudioCtx) clickAudioCtx = new Ctx();
+      if (clickAudioCtx.state === "suspended") clickAudioCtx.resume().catch(function () {});
+      var now = clickAudioCtx.currentTime;
+      var osc = clickAudioCtx.createOscillator();
+      var g = clickAudioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(strong ? 920 : 680, now);
+      osc.frequency.exponentialRampToValueAtTime(strong ? 420 : 300, now + 0.022);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(strong ? 0.065 : 0.038, now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+      osc.connect(g);
+      g.connect(clickAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.028);
+    } catch (e2) {}
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("button, [role='button']") : null;
+    if (!b) return;
+    var t = toEnDigits(norm(b.textContent));
+    if (/^(?:10|20|30|40|50|100|200|300)$/.test(t)) {
+      triggerMicroTactile(false);
+      setTimeout(hideSelectionStripAboveProducts, 30);
+      setTimeout(hideSelectionStripAboveProducts, 180);
+    } else if (b.id === "abMandatorySaveInvoiceBtn" || t.indexOf("حفظ فاتورة") !== -1) {
+      triggerMicroTactile(true);
+    }
+  }, true);
+
+  function snapToStdQty(q) {
+    var n = Number(q) || 10;
+    var best = STD_QTYS[0];
+    var bestDiff = Math.abs(n - best);
+    for (var i = 1; i < STD_QTYS.length; i++) {
+      var d = Math.abs(n - STD_QTYS[i]);
+      if (d < bestDiff) {
+        bestDiff = d;
+        best = STD_QTYS[i];
+      }
+    }
+    return best;
+  }
+
+  function applyProductQtyOnCard(productName, targetQty) {
+    var target = norm(productName);
+    var qtyStr = String(snapToStdQty(targetQty));
+    var cards = document.querySelectorAll('[data-ab-tight-card], #prodGrid > div, .products-grid > div');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+      var nm = tEl ? norm(tEl.textContent) : "";
+      if (!nm) continue;
+      if (nm === target || nm.indexOf(target) !== -1 || target.indexOf(nm) !== -1) {
+        var btns = card.querySelectorAll("button, [role='button'], [onclick], span, div");
+        var exactBtn = null, fallbackBtn = null;
+        for (var b = 0; b < btns.length; b++) {
+          if (btns[b].children.length > 0) continue;
+          var bt = toEnDigits(norm(btns[b].textContent));
+          if (bt === qtyStr) { exactBtn = btns[b]; break; }
+          if (!fallbackBtn && /^(?:10|20|30|40|50|100|200|300)$/.test(bt)) fallbackBtn = btns[b];
+        }
+        var chosen = exactBtn || fallbackBtn;
+        if (chosen) {
+          chosen.click();
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // ===========================================================================
+  // مسرح المعاينة الذكي بإضاءة لون المنتج (Ambient 3D Stage)
+  // ===========================================================================
+  function extractDominantGlowRgb(imgEl) {
+    var src = (imgEl && (imgEl.currentSrc || imgEl.src)) || "";
+    if (src && colorCache[src]) return colorCache[src];
+    var fallback = "16, 185, 129";
+    try {
+      if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return fallback;
+      var cv = document.createElement("canvas");
+      cv.width = 24;
+      cv.height = 24;
+      var ctx = cv.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return fallback;
+      ctx.drawImage(imgEl, 0, 0, 24, 24);
+      var data = ctx.getImageData(0, 0, 24, 24).data;
+
+      var rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 140) continue;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max > 240 && min > 230) continue;
+        if (max < 25) continue;
+        var sat = max === 0 ? 0 : (max - min) / max;
+        var weight = 0.25 + sat * 2.5;
+        rSum += r * weight;
+        gSum += g * weight;
+        bSum += b * weight;
+        wSum += weight;
+      }
+      if (wSum > 0) {
+        var rr = Math.min(255, Math.round(rSum / wSum * 1.12));
+        var gg = Math.min(255, Math.round(gSum / wSum * 1.12));
+        var bb = Math.min(255, Math.round(bSum / wSum * 1.12));
+        var res = rr + ", " + gg + ", " + bb;
+        if (src) colorCache[src] = res;
+        return res;
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
+  function openAmbientProductStage(prodName, imgEl) {
+    activeStageProduct = {
+      name: norm(prodName),
+      img: (imgEl && (imgEl.getAttribute("data-ab-orig-src") || imgEl.currentSrc || imgEl.src)) || ""
+    };
+    activeStageQty = 20;
+
+    var m = document.getElementById("abAmbientStageModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abAmbientStageModal";
+      m.innerHTML =
+        '<div class="ab-as-shell" id="abAsShell">' +
+          '<div class="ab-as-top">' +
+            '<span class="ab-as-badge">✨ معاينة ذكية 3D</span>' +
+            '<button type="button" class="ab-as-close" id="abAsClose">✕</button>' +
+          '</div>' +
+          '<div class="ab-as-stage" id="abAsStage">' +
+            '<div class="ab-as-halo"></div>' +
+            '<img id="abAsProductImg" alt="">' +
+          '</div>' +
+          '<div class="ab-as-name" id="abAsName"></div>' +
+          '<div class="ab-as-sub">اختر الكمية لإضافتها فوراً إلى الفاتورة</div>' +
+          '<div class="ab-as-qgrid" id="abAsQGrid">' +
+            STD_QTYS.map(function (q) {
+              return '<button type="button" class="ab-as-qbtn" data-as-q="' + q + '">' + q + '</button>';
+            }).join("") +
+          '</div>' +
+          '<button type="button" class="ab-as-apply" id="abAsApplyBtn">➕ إضافة للفاتورة الآن</button>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abAsClose").addEventListener("click", function () { m.classList.remove("ab-open"); });
+
+      var stage = document.getElementById("abAsStage");
+      var stImg = document.getElementById("abAsProductImg");
+      stage.addEventListener("pointermove", function (ev) {
+        var r = stage.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5;
+        var py = (ev.clientY - r.top) / r.height - 0.5;
+        stImg.style.setProperty("--ab-srx", (-py * 20).toFixed(1) + "deg");
+        stImg.style.setProperty("--ab-sry", (px * 24).toFixed(1) + "deg");
+      }, { passive: true });
+      stage.addEventListener("pointerleave", function () {
+        stImg.style.setProperty("--ab-srx", "0deg");
+        stImg.style.setProperty("--ab-sry", "0deg");
+      }, { passive: true });
+
+      document.getElementById("abAsQGrid").addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-as-q]") : null;
+        if (!b) return;
+        activeStageQty = parseInt(b.getAttribute("data-as-q"), 10) || 20;
+        triggerMicroTactile(false);
+        syncStageQtyUI();
+      });
+
+      document.getElementById("abAsApplyBtn").addEventListener("click", function () {
+        var p = activeStageProduct;
+        var q = activeStageQty;
+        m.classList.remove("ab-open");
+        if (p && p.name) {
+          if (applyProductQtyOnCard(p.name, q)) {
+            triggerMicroTactile(true);
+            hideSelectionStripAboveProducts();
+            showMsg("✅ تمت إضافة (" + q + ") من " + p.name + " إلى الفاتورة");
+          }
+        }
+      });
+    }
+
+    var glowRgb = extractDominantGlowRgb(imgEl);
+    m.style.setProperty("--ab-glow-rgb", glowRgb);
+    document.getElementById("abAsName").textContent = activeStageProduct.name;
+    document.getElementById("abAsProductImg").src = activeStageProduct.img;
+    syncStageQtyUI();
+    m.classList.add("ab-open");
+    triggerMicroTactile(false);
+  }
+
+  function syncStageQtyUI() {
+    var btns = document.querySelectorAll("#abAsQGrid [data-as-q]");
+    for (var i = 0; i < btns.length; i++) {
+      var q = parseInt(btns[i].getAttribute("data-as-q"), 10);
+      if (q === activeStageQty) btns[i].classList.add("ab-active");
+      else btns[i].classList.remove("ab-active");
+    }
+    var btn = document.getElementById("abAsApplyBtn");
+    if (btn) btn.textContent = "➕ إضافة (" + activeStageQty + ") للفاتورة الآن";
+  }
+
+  document.addEventListener("click", function (ev) {
+    var img = ev.target && ev.target.tagName === "IMG" ? ev.target : null;
+    if (!img) return;
+    if (img.closest && img.closest("#abAmbientStageModal, #abOfficialOfferModal, #abOfficialDock, #abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, header, footer")) return;
+    var card = img.closest ? img.closest('[data-ab-tight-card], #prodGrid > div, .products-grid > div') : null;
+    if (!card) return;
+    var tEl = card.querySelector('[data-ab-tight-title], .prod-name, .product-name');
+    var pName = tEl ? norm(tEl.textContent) : "";
+    if (!pName) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openAmbientProductStage(pName, img);
+  }, false);
+
+  // ===========================================================================
+  // غرفة عمليات المدير التنفيذية + كشف تجهيز المخزن والطباعة الحرارية 80mm
+  // ===========================================================================
+  function fetchOrdersForCockpit(force) {
+    if (!force && (Date.now() - ecLoadedAt) < 10000 && ecOrdersCache.length) {
+      renderExecCockpitBody();
+      return;
+    }
+    var body = document.getElementById("abEcBody");
+    if (body && !ecOrdersCache.length) {
+      body.innerHTML = '<div style="text-align:center;padding:22px;color:#fde68a;font-weight:800;">⏳ جاري تحميل بيانات غرفة العمليات...</div>';
+    }
+    fetch(DB_URL + "/orders.json?_ts=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (data) {
+        ecOrdersCache = [];
+        if (data && typeof data === "object") {
+          var ks = Object.keys(data);
+          for (var i = 0; i < ks.length; i++) {
+            if (data[ks[i]] && typeof data[ks[i]] === "object") ecOrdersCache.push(data[ks[i]]);
+          }
+        }
+        ecOrdersCache.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+        ecLoadedAt = Date.now();
+        renderExecCockpitBody();
+      })
+      .catch(function () {
+        renderExecCockpitBody();
+      });
+  }
+
+  function filterOrdersByPeriod(orders, period) {
+    if (period === "all") return orders;
+    var now = new Date();
+    var minTs = 0;
+    if (period === "today") {
+      now.setHours(0, 0, 0, 0);
+      minTs = now.getTime();
+    } else if (period === "7d") {
+      minTs = Date.now() - (7 * 86400 * 1000);
+    }
+    return orders.filter(function (o) { return (Number(o.ts) || 0) >= minTs; });
+  }
+
+  function printThermalPickingSheet(rows, totalBags, totalCartons, orderCount, periodLabel, repLabel) {
+    var area = document.getElementById("abThermalPrintArea");
+    if (!area) {
+      area = document.createElement("div");
+      area.id = "abThermalPrintArea";
+      document.body.appendChild(area);
+    }
+    var nowStr = "";
+    try { nowStr = new Date().toLocaleString("ar-YE", { hour12: true }); } catch (e) { nowStr = new Date().toISOString().slice(0, 16); }
+
+    area.innerHTML =
+      '<h2>' + BRAND_NAME + '</h2>' +
+      '<div class="ab-tp-meta">' +
+        '<div>كشف تجهيز المخزن المجمّع • ' + BRAND_PHONE + '</div>' +
+        '<div>الفترة: ' + escHtml(periodLabel) + ' | المندوب: ' + escHtml(repLabel) + '</div>' +
+        '<div>عدد الفواتير: ' + orderCount + ' | ' + escHtml(nowStr) + '</div>' +
+      '</div>' +
+      '<table>' +
+        '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
+        '<tbody>' +
+          rows.map(function (r, idx) {
+            return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(r.name) + '</td><td><b>' + r.qty + '</b></td><td>' + escHtml(r.unit) + '</td></tr>';
+          }).join("") +
+        '</tbody>' +
+      '</table>' +
+      '<div class="ab-tp-foot">إجمالي الأكياس: ' + totalBags + ' | إجمالي الكراتين: ' + totalCartons + '</div>';
+
+    document.body.classList.add("ab-printing-picking");
+    setTimeout(function () {
+      try { window.print(); } catch (e) {}
+      setTimeout(function () {
+        document.body.classList.remove("ab-printing-picking");
+      }, 900);
+    }, 120);
+  }
+
+  function renderExecCockpitBody() {
+    var body = document.getElementById("abEcBody");
+    if (!body) return;
+
+    var periodLabels = { today: "اليوم", "7d": "آخر 7 أيام", all: "الكل" };
+    var filtered = filterOrdersByPeriod(ecOrdersCache, ecPeriod);
+
+    var periodBar =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px;">' +
+        ["today", "7d", "all"].map(function (p) {
+          var act = (ecPeriod === p) ? "background:#064e3b !important;border-color:#fbbf24 !important;color:#fde68a !important;-webkit-text-fill-color:#fde68a !important;" : "";
+          return '<button type="button" class="ab-ec-tab" style="' + act + '" data-ec-per="' + p + '">' + periodLabels[p] + '</button>';
+        }).join("") +
+      '</div>';
+
+    if (ecTab === "leaderboard") {
+      var repMap = {};
+      var totBags = 0, totCartons = 0;
+      for (var i = 0; i < filtered.length; i++) {
+        var o = filtered[i];
+        var rn = norm(o.repName) || "مباشر";
+        if (!repMap[rn]) repMap[rn] = { name: rn, orders: 0, bags: 0, cartons: 0, units: 0 };
+        var b = Number(o.bags) || 0;
+        var c = Number(o.cartons) || 0;
+        repMap[rn].orders++;
+        repMap[rn].bags += b;
+        repMap[rn].cartons += c;
+        repMap[rn].units += (b + c);
+        totBags += b;
+        totCartons += c;
+      }
+
+      var reps = Object.keys(repMap).map(function (k) { return repMap[k]; })
+        .sort(function (a, b) { return (b.units - a.units) || (b.orders - a.orders); });
+      var maxUnits = reps.length ? Math.max(1, reps[0].units) : 1;
+      var medals = ["🥇", "🥈", "🥉"];
+
+      var listHtml = reps.length
+        ? reps.map(function (r, idx) {
+            var pct = Math.max(8, Math.round((r.units / maxUnits) * 100));
+            return (
+              '<div class="ab-ec-card">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<b style="font-size:13px;color:#fef3c7;">' + (medals[idx] || ("#" + (idx + 1))) + ' ' + escHtml(r.name) + '</b>' +
+                  '<span style="font-size:11px;font-weight:900;color:#34d399;">' + r.orders + ' فاتورة</span>' +
+                '</div>' +
+                '<div style="font-size:11px;color:#cbd5e1;margin-top:3px;">🛍️ أكياس: <b>' + r.bags + '</b> &nbsp;•&nbsp; 📦 كراتين: <b>' + r.cartons + '</b> &nbsp;•&nbsp; الإجمالي: <b>' + r.units + '</b></div>' +
+                '<div class="ab-ec-bar-bg"><div class="ab-ec-bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '</div>'
+            );
+          }).join("")
+        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد فواتير في هذه الفترة</div>';
+
+      body.innerHTML =
+        periodBar +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + filtered.length + '</b><span>🧾 فواتير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + totBags + '</b><span>🛍️ أكياس</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + totCartons + '</b><span>📦 كراتين</span></div>' +
+        '</div>' +
+        listHtml;
+
+      bindPeriodButtons(body);
+      return;
+    }
+
+    if (ecTab === "picking") {
+      var repNamesSet = {};
+      for (var r = 0; r < filtered.length; r++) {
+        repNamesSet[norm(filtered[r].repName) || "مباشر"] = true;
+      }
+      var repNames = Object.keys(repNamesSet).sort();
+      if (ecRepFilter !== "all" && !repNamesSet[ecRepFilter]) ecRepFilter = "all";
+
+      var targetOrders = ecRepFilter === "all"
+        ? filtered
+        : filtered.filter(function (o) { return (norm(o.repName) || "مباشر") === ecRepFilter; });
+
+      var aggMap = {};
+      var sumBags = 0, sumCartons = 0;
+      for (var j = 0; j < targetOrders.length; j++) {
+        var its = Array.isArray(targetOrders[j].items) ? targetOrders[j].items : [];
+        for (var k = 0; k < its.length; k++) {
+          var it = its[k];
+          if (!it || !norm(it.name)) continue;
+          var q = Number(it.qty) || 0;
+          if (q <= 0) continue;
+          var u = norm(it.unit) || (/كرتون|شراب|عصير|جيلي|اكواب/.test(it.name) ? "كرتون" : "كيس");
+          var key = norm(it.name) + "|" + u;
+          if (!aggMap[key]) aggMap[key] = { name: norm(it.name), unit: u, qty: 0 };
+          aggMap[key].qty += q;
+          if (/كرتون|كراتين/i.test(u)) sumCartons += q;
+          else sumBags += q;
+        }
+      }
+
+      var rows = Object.keys(aggMap).map(function (k) { return aggMap[k]; })
+        .sort(function (a, b) { return b.qty - a.qty; });
+
+      var repOpts = '<option value="all">🚚 كل المناديب (' + filtered.length + ' فاتورة)</option>' +
+        repNames.map(function (rn) {
+          return '<option value="' + escHtml(rn) + '"' + (ecRepFilter === rn ? ' selected' : '') + '>🚚 ' + escHtml(rn) + '</option>';
+        }).join("");
+
+      var tblHtml = rows.length
+        ? (
+          '<table class="ab-ec-table">' +
+            '<thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th></tr></thead>' +
+            '<tbody>' +
+              rows.map(function (rw, idx) {
+                return '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(rw.name) + '</td><td style="color:#065f46;font-size:13px;">' + rw.qty + '</td><td>' + escHtml(rw.unit) + '</td></tr>';
+              }).join("") +
+            '</tbody>' +
+          '</table>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-gold" id="abEcCopyPickBtn">📋 نسخ للواتساب</button>' +
+            '<button type="button" class="ab-pc-btn ab-pc-btn-glass" id="abEcPrintPickBtn">🖨️ طباعة حرارية 80mm</button>' +
+          '</div>'
+        )
+        : '<div style="text-align:center;color:#94a3b8;padding:18px;">لا توجد أصناف لتجهيزها في هذه الفترة</div>';
+
+      body.innerHTML =
+        periodBar +
+        '<select class="ab-ec-sel" id="abEcRepSel">' + repOpts + '</select>' +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + targetOrders.length + '</b><span>🧾 فواتير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + sumBags + '</b><span>🛍️ أكياس</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + sumCartons + '</b><span>📦 كراتين</span></div>' +
+        '</div>' +
+        tblHtml;
+
+      bindPeriodButtons(body);
+      document.getElementById("abEcRepSel").addEventListener("change", function () {
+        ecRepFilter = this.value;
+        renderExecCockpitBody();
+      });
+
+      var cpBtn = document.getElementById("abEcCopyPickBtn");
+      if (cpBtn) {
+        cpBtn.addEventListener("click", function () {
+          var repLbl = ecRepFilter === "all" ? "كل المناديب" : ecRepFilter;
+          var txt = "📦 *كشف تجهيز المخزن المجمّع — " + BRAND_NAME + "*\n" +
+            "📞 " + BRAND_PHONE + "\n" +
+            "🗓️ الفترة: " + periodLabels[ecPeriod] + " | 🚚 المندوب: " + repLbl + "\n" +
+            "🧾 عدد الفواتير: " + targetOrders.length + "\n" +
+            "🛍️ إجمالي الأكياس: *" + sumBags + "* | 📦 إجمالي الكراتين: *" + sumCartons + "*\n" +
+            "━━━━━━━━━━━━━━━━━━━━\n" +
+            rows.map(function (rw, idx) {
+              return (idx + 1) + ") " + rw.name + " — *" + rw.qty + "* " + rw.unit;
+            }).join("\n");
+          copyText(txt, "✅ تم نسخ كشف تجهيز المخزن للواتساب");
+        });
+      }
+
+      var prBtn = document.getElementById("abEcPrintPickBtn");
+      if (prBtn) {
+        prBtn.addEventListener("click", function () {
+          printThermalPickingSheet(rows, sumBags, sumCartons, targetOrders.length, periodLabels[ecPeriod], ecRepFilter === "all" ? "كل المناديب" : ecRepFilter);
+        });
+      }
+      return;
+    }
+
+    if (ecTab === "perf") {
+      var st = window.__abPerfStats || { totalRegistered: 0, governedCount: 0, skippedHidden: 0, skippedScroll: 0 };
+      body.innerHTML =
+        '<div class="ab-ec-card" style="border-color:#10b981;">' +
+          '<b style="color:#6ee7b7;font-size:13px;">⚡ محرك السلاسة الفائقة (120Hz Engine) مفعّل</b>' +
+          '<div style="color:#cbd5e1;margin-top:5px;line-height:1.55;">يقوم المحرك تلقائياً بإيقاف المؤقتات غير الضرورية أثناء التمرير السريع أو عند تصغير التطبيق للحفاظ على البطارية وسلاسة التصفح على جميع الجوالات.</div>' +
+        '</div>' +
+        '<div class="ab-ec-kpis">' +
+          '<div class="ab-ec-kpi"><b>' + st.governedCount + '</b><span>مؤقت منظّم</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + st.skippedScroll + '</b><span>دورة مؤجّلة بالتمرير</span></div>' +
+          '<div class="ab-ec-kpi"><b>' + st.skippedHidden + '</b><span>دورة موفّرة بالخلفية</span></div>' +
+        '</div>' +
+        '<div class="ab-ec-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+          '<div>' +
+            '<div style="font-weight:800;color:#fde68a;">إجمالي المؤقتات المسجّلة: ' + st.totalRegistered + '</div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">اللمسة الصوتية والاهتزاز: ' + (isHapticsOn() ? "مفعّلة 🔊" : "صامتة 🔇") + '</div>' +
+          '</div>' +
+          '<button type="button" class="ab-pc-mini-ic" id="abEcToggleHaptic">' + (isHapticsOn() ? "🔇 إيقاف" : "🔊 تشغيل") + '</button>' +
+        '</div>';
+
+      var thBtn = document.getElementById("abEcToggleHaptic");
+      if (thBtn) {
+        thBtn.addEventListener("click", function () {
+          var next = !isHapticsOn();
+          try { localStorage.setItem(HAPTIC_PREF_KEY, next ? "1" : "0"); } catch (e) {}
+          if (next) triggerMicroTactile(true);
+          renderExecCockpitBody();
+        });
+      }
+    }
+  }
+
+  function bindPeriodButtons(root) {
+    var btns = root.querySelectorAll("[data-ec-per]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        ecPeriod = this.getAttribute("data-ec-per") || "today";
+        renderExecCockpitBody();
+      });
+    }
+  }
+
+  function openExecCockpitModal() {
+    if (!isAdminUiActive()) return;
+    var m = document.getElementById("abExecCockpitModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "abExecCockpitModal";
+      m.innerHTML =
+        '<div class="ab-ec-sheet">' +
+          '<div class="ab-ec-hdr">' +
+            '<span>🧭 غرفة العمليات التنفيذية — ' + BRAND_NAME + '</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="ab-pc-mini-ic" id="abEcRefreshBtn">🔄 تحديث</button>' +
+              '<button type="button" class="ab-pc-mini-ic" id="abEcCloseBtn">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ab-ec-tabs" id="abEcTabs">' +
+            '<button type="button" class="ab-ec-tab ab-active" data-ec-tab="leaderboard">🏆 ترتيب المناديب</button>' +
+            '<button type="button" class="ab-ec-tab" data-ec-tab="picking">📦 كشف المخزن</button>' +
+            '<button type="button" class="ab-ec-tab" data-ec-tab="perf">⚡ الأداء 120Hz</button>' +
+          '</div>' +
+          '<div class="ab-ec-body" id="abEcBody"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+
+      m.addEventListener("click", function (ev) { if (ev.target === m) m.classList.remove("ab-open"); });
+      document.getElementById("abEcCloseBtn").addEventListener("click", function () { m.classList.remove("ab-open"); });
+      document.getElementById("abEcRefreshBtn").addEventListener("click", function () { fetchOrdersForCockpit(true); });
+      document.getElementById("abEcTabs").addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-ec-tab]") : null;
+        if (!b) return;
+        ecTab = b.getAttribute("data-ec-tab");
+        var all = document.querySelectorAll("#abEcTabs [data-ec-tab]");
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].getAttribute("data-ec-tab") === ecTab) all[i].classList.add("ab-active");
+          else all[i].classList.remove("ab-active");
+        }
+        renderExecCockpitBody();
+      });
+    }
+    m.classList.add("ab-open");
+    fetchOrdersForCockpit(false);
+  }
+
+  function ensureAdminExecHubButton() {
+    var hub = document.getElementById("abAdminProHub");
+    if (!hub || !isAdminUiActive()) return;
+    if (document.getElementById("abExecCockpitHubBtn")) return;
+
+    var btn = document.createElement("div");
+    btn.id = "abExecCockpitHubBtn";
+    btn.setAttribute("tabindex", "0");
+    btn.innerHTML =
+      '<div>' +
+        '<div style="font-size:12px;font-weight:900;color:#fde68a;">🧭 غرفة العمليات وكشف تجهيز المخزن</div>' +
+        '<div style="font-size:10px;font-weight:700;color:#a7f3d0;margin-top:1px;">ترتيب المناديب • تجميع الأصناف للطباعة الحرارية • مراقب 120Hz</div>' +
+      '</div>' +
+      '<span style="font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#0b1320;">فتح</span>';
+
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      triggerMicroTactile(false);
+      openExecCockpitModal();
+    });
+
+    var grid = hub.querySelector(".ab-ap-grid");
+    if (grid && grid.parentNode) grid.parentNode.insertBefore(btn, grid);
+    else hub.appendChild(btn);
+  }
+
+  function syncCosmicSuite() {
+    ensureAdminExecHubButton();
+    hideSelectionStripAboveProducts();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncCosmicSuite, { once: true });
+  } else {
+    syncCosmicSuite();
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(syncCosmicSuite, 60);
+  }, false);
+
+  setInterval(syncCosmicSuite, 3000);
+})();
+</script>
+<!-- ABUDHIYA_COSMIC_VIP_END -->
+
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
   /* إخفاء مركز قيادة المدير الشامل تلقائياً داخل شاشة الفاتورة فقط */
@@ -41706,17 +41771,16 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     border: 0 !important;
   }
 
-  /* عناوين الأقسام المرقّمة داخل شاشة الفاتورة */
+  /* عناوين الأقسام المرقّمة النظيفة داخل شاشة الفاتورة */
   .ab-io-sec-hdr {
     display: flex !important;
     align-items: center !important;
-    gap: 7px !important;
-    margin: 10px 0 6px 0 !important;
-    padding: 6px 10px !important;
+    gap: 8px !important;
+    margin: 8px 0 6px 0 !important;
+    padding: 7px 10px !important;
     border-radius: 10px !important;
-    background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%) !important;
+    background: #ecfdf5 !important;
     border: 1px solid #a7f3d0 !important;
-    border-right: 4px solid #064e3b !important;
     color: #064e3b !important;
     font-size: 12px !important;
     font-weight: 900 !important;
@@ -41730,8 +41794,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 20px !important;
-    height: 20px !important;
+    width: 21px !important;
+    height: 21px !important;
     border-radius: 50% !important;
     background: #064e3b !important;
     color: #fde68a !important;
@@ -41741,14 +41805,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     flex-shrink: 0 !important;
   }
   .ab-io-sec-hdr.ab-io-warehouse {
-    background: linear-gradient(135deg, #fffbeb 0%, #f8fafc 100%) !important;
+    background: #fffbeb !important;
     border-color: #fde68a !important;
-    border-right-color: #d97706 !important;
     color: #78350f !important;
     margin-top: 2px !important;
   }
 
-  /* تسميات الحقول فوق خانات العميل (الاسم / الجوال / المنطقة) */
+  /* تسميات الحقول فوق خانات العميل */
   .ab-io-field-lbl {
     display: block !important;
     width: 100% !important;
@@ -41762,7 +41825,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     box-sizing: border-box !important;
   }
 
-  /* إعادة ترتيب بطاقة الاعتماد الرئيسية بـ Flexbox دون كسر أي مستمع أحداث */
+  /* ترتيب بطاقة الاعتماد الرئيسية */
   [data-ab-io-card="1"] {
     display: flex !important;
     flex-direction: column !important;
@@ -41774,47 +41837,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   [data-ab-io-order="2"] { order: 2 !important; width: 100% !important; }
   [data-ab-io-order="3"] { order: 3 !important; width: 100% !important; }
   [data-ab-io-order="4"] { order: 4 !important; width: 100% !important; }
-  [data-ab-io-order="5"] { order: 5 !important; width: 100% !important; }
 
-  /* إصلاح نهائي لقصّ وتداخل أزرار حفظ الصورة في أسفل الفاتورة */
-  [data-ab-io-imgrow="1"] {
-    display: flex !important;
-    flex-direction: column !important;
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: visible !important;
-    box-sizing: border-box !important;
-  }
-  [data-ab-io-imgbtn="1"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    flex: none !important;
-    height: auto !important;
-    min-height: 44px !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    line-height: 1.45 !important;
-    padding: 10px 12px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    font-size: 12.5px !important;
-    font-weight: 800 !important;
-    box-sizing: border-box !important;
-  }
-  [data-ab-io-imgbtn="1"] * {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-  }
-
-  /* معالجة الشريط الأسود الفارغ أو ذي النص غير الواضح فوق الأرشيف */
+  /* معالجة الشريط الأسود الفارغ */
   [data-ab-io-darkbar-empty="1"] {
     display: none !important;
   }
@@ -41824,12 +41848,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     -webkit-text-fill-color: #fef3c7 !important;
   }
 
-  /* هامش سفلي آمن لشاشة الفاتورة حتى لا يغطي الشريط العائم آخر الأزرار */
+  /* هامش سفلي آمن لشاشة الفاتورة */
   [data-ab-io-scroll-pad="1"] {
-    padding-bottom: 108px !important;
+    padding-bottom: 110px !important;
   }
 
-  /* تحسين مظهر زر الأرشيف بعد نقله للأسفل */
+  /* تحسين زر الأرشيف بعد نقله للأسفل */
   [data-ab-io-archive="1"] {
     background: #f8fafc !important;
     border: 1px dashed #94a3b8 !important;
@@ -41838,12 +41862,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     margin-top: 2px !important;
   }
 </style>
-<script data-ab-invoice-organizer="2">
+<script data-ab-invoice-organizer="3">
 (function () {
-  if (window.__abInvoiceOrganizerV2) return;
-  window.__abInvoiceOrganizerV2 = true;
+  if (window.__abInvoiceOrganizerV3) return;
+  window.__abInvoiceOrganizerV3 = true;
 
   var gridObserverAttached = false;
+  var orgDebounceTimer = null;
 
   function norm(s) {
     return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
@@ -41889,13 +41914,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
     var onInvoiceTab = isHiddenByCss(prodGrid);
     if (onInvoiceTab) {
-      hub.classList.add("ab-io-hide-on-invoice");
-      try {
-        if (getComputedStyle(hub).display !== "none") {
-          hub.style.setProperty("display", "none", "important");
-          hub.setAttribute("data-ab-io-forced", "1");
-        }
-      } catch (e) {}
+      if (!hub.classList.contains("ab-io-hide-on-invoice")) {
+        hub.classList.add("ab-io-hide-on-invoice");
+      }
+      if (hub.style.display !== "none") {
+        hub.style.setProperty("display", "none", "important");
+        hub.setAttribute("data-ab-io-forced", "1");
+      }
     } else {
       if (hub.classList.contains("ab-io-hide-on-invoice")) {
         hub.classList.remove("ab-io-hide-on-invoice");
@@ -41905,20 +41930,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         try { hub.style.removeProperty("display"); } catch (e2) {}
       }
     }
-  }
-
-  function attachGridTabObserver() {
-    if (gridObserverAttached || typeof MutationObserver !== "function") return;
-    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
-    if (!prodGrid) return;
-    gridObserverAttached = true;
-    try {
-      var target = prodGrid.parentElement || prodGrid;
-      var obs = new MutationObserver(function () {
-        syncAdminHubVisibilityForInvoice();
-      });
-      obs.observe(target, { attributes: true, attributeFilter: ["style", "class", "hidden"], subtree: true });
-    } catch (e) {}
   }
 
   function ensureHeaderBefore(refEl, idAttr, htmlText, extraCls) {
@@ -41941,6 +41952,93 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return (cur && cur.parentElement === parent) ? cur : null;
   }
 
+  function findLowestCommonAncestor(els, stopAt) {
+    if (!els || !els.length) return null;
+    var cur = els[0].parentElement;
+    while (cur && cur !== document.body && cur !== stopAt) {
+      var allIn = true;
+      for (var i = 1; i < els.length; i++) {
+        if (!cur.contains(els[i])) { allIn = false; break; }
+      }
+      if (allIn) return cur;
+      cur = cur.parentElement;
+    }
+    return els[0].parentElement;
+  }
+
+  // تطبيق inline !important مباشر لتفكيك تداخل زري حفظ الصورة مهما كانت أولوية CSS الأصلية
+  function forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot) {
+    if (!imgSaveBtns || !imgSaveBtns.length) return;
+
+    var row = imgSaveBtns.length >= 2
+      ? findLowestCommonAncestor(imgSaveBtns, invoiceRoot)
+      : imgSaveBtns[0].parentElement;
+
+    if (row && row !== document.body && row !== invoiceRoot) {
+      row.setAttribute("data-ab-io-imgrow", "1");
+      row.style.setProperty("display", "flex", "important");
+      row.style.setProperty("flex-direction", "column", "important");
+      row.style.setProperty("grid-template-columns", "1fr", "important");
+      row.style.setProperty("align-items", "stretch", "important");
+      row.style.setProperty("gap", "8px", "important");
+      row.style.setProperty("width", "100%", "important");
+      row.style.setProperty("max-width", "100%", "important");
+      row.style.setProperty("height", "auto", "important");
+      row.style.setProperty("overflow", "visible", "important");
+      row.style.setProperty("box-sizing", "border-box", "important");
+
+      // معالجة أي أغلفة وسطية داخل الصف
+      var kids = row.children;
+      for (var c = 0; c < kids.length; c++) {
+        var ch = kids[c];
+        if (!ch || ch.hasAttribute("data-ab-io-hdr")) continue;
+        ch.style.setProperty("width", "100%", "important");
+        ch.style.setProperty("max-width", "100%", "important");
+        ch.style.setProperty("min-width", "0", "important");
+        ch.style.setProperty("flex", "0 0 auto", "important");
+        ch.style.setProperty("height", "auto", "important");
+        ch.style.setProperty("overflow", "visible", "important");
+        ch.style.setProperty("box-sizing", "border-box", "important");
+      }
+    }
+
+    var targets = row ? row.querySelectorAll("button, a, [role='button']") : imgSaveBtns;
+    for (var i = 0; i < targets.length; i++) {
+      var btn = targets[i];
+      if (!btn || isExcluded(btn)) continue;
+      btn.setAttribute("data-ab-io-imgbtn", "1");
+      btn.style.setProperty("display", "flex", "important");
+      btn.style.setProperty("align-items", "center", "important");
+      btn.style.setProperty("justify-content", "center", "important");
+      btn.style.setProperty("text-align", "center", "important");
+      btn.style.setProperty("width", "100%", "important");
+      btn.style.setProperty("max-width", "100%", "important");
+      btn.style.setProperty("min-width", "0", "important");
+      btn.style.setProperty("flex", "0 0 auto", "important");
+      btn.style.setProperty("height", "auto", "important");
+      btn.style.setProperty("min-height", "44px", "important");
+      btn.style.setProperty("padding", "10px 12px", "important");
+      btn.style.setProperty("margin", "0", "important");
+      btn.style.setProperty("white-space", "normal", "important");
+      btn.style.setProperty("word-break", "break-word", "important");
+      btn.style.setProperty("overflow", "hidden", "important");
+      btn.style.setProperty("text-overflow", "clip", "important");
+      btn.style.setProperty("line-height", "1.45", "important");
+      btn.style.setProperty("font-size", "12.5px", "important");
+      btn.style.setProperty("font-weight", "800", "important");
+      btn.style.setProperty("position", "static", "important");
+      btn.style.setProperty("box-sizing", "border-box", "important");
+
+      var nested = btn.querySelectorAll("span, div, b, strong, small, p");
+      for (var n = 0; n < nested.length; n++) {
+        nested[n].style.setProperty("white-space", "normal", "important");
+        nested[n].style.setProperty("overflow", "visible", "important");
+        nested[n].style.setProperty("max-width", "100%", "important");
+        nested[n].style.setProperty("position", "static", "important");
+      }
+    }
+  }
+
   function organizeInvoiceScreen() {
     syncAdminHubVisibilityForInvoice();
     attachGridTabObserver();
@@ -41955,7 +42053,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var b = allBtns[i];
       if (!b || isExcluded(b) || !isVisible(b)) continue;
       var t = norm(b.textContent);
-      if (!t || t.length > 110) continue;
+      if (!t || t.length > 120) continue;
 
       if (!sendBtn && (t.indexOf("اعتماد وإرسال الطلب") !== -1 || t.indexOf("إرسال الطلب الرسمي") !== -1)) {
         sendBtn = b;
@@ -41985,25 +42083,8 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       invoiceRoot.setAttribute("data-ab-io-scroll-pad", "1");
     }
 
-    for (var k = 0; k < imgSaveBtns.length; k++) {
-      var ib = imgSaveBtns[k];
-      ib.setAttribute("data-ab-io-imgbtn", "1");
-      var row = ib.parentElement;
-      for (var step = 0; step < 3 && row && row !== invoiceRoot; step++) {
-        var rowBtns = row.querySelectorAll("button, a, [role='button']");
-        if (rowBtns.length >= 2 && rowBtns.length <= 4) {
-          row.setAttribute("data-ab-io-imgrow", "1");
-          for (var rb = 0; rb < rowBtns.length; rb++) {
-            rowBtns[rb].setAttribute("data-ab-io-imgbtn", "1");
-            if (rowBtns[rb].parentElement && rowBtns[rb].parentElement === row) {
-              rowBtns[rb].style.setProperty("width", "100%", "important");
-            }
-          }
-          break;
-        }
-        row = row.parentElement;
-      }
-    }
+    // إصلاح زري حفظ الصورة بأولوية inline !important
+    forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot);
 
     if (sendBtn && archiveBtn) {
       var common = archiveBtn.parentElement;
@@ -42019,7 +42100,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         if (sendChild) {
           sendChild.setAttribute("data-ab-io-order", "1");
           ensureHeaderBefore(sendChild.firstElementChild || sendBtn, "step2",
-            '<span class="ab-io-sec-num">2</span> المندوب المعتمد وتوثيق وإرسال الطلب');
+            '<span class="ab-io-sec-num">2</span> المندوب المعتمد وإرسال أو حفظ الطلب');
         }
         if (imgChild && imgChild !== sendChild) {
           imgChild.setAttribute("data-ab-io-order", "2");
@@ -42123,21 +42204,41 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
+  function scheduleOrganize(ms) {
+    if (orgDebounceTimer) clearTimeout(orgDebounceTimer);
+    orgDebounceTimer = setTimeout(function () {
+      orgDebounceTimer = null;
       organizeInvoiceScreen();
-    }, { once: true });
+    }, ms || 50);
+  }
+
+  function attachGridTabObserver() {
+    if (gridObserverAttached || typeof MutationObserver !== "function") return;
+    var prodGrid = document.getElementById("prodGrid") || document.querySelector(".products-grid");
+    if (!prodGrid) return;
+    gridObserverAttached = true;
+    try {
+      var target = prodGrid.parentElement || prodGrid;
+      var obs = new MutationObserver(function () {
+        syncAdminHubVisibilityForInvoice();
+        scheduleOrganize(80);
+      });
+      obs.observe(target, { attributes: true, attributeFilter: ["style", "class", "hidden"], subtree: true });
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { organizeInvoiceScreen(); }, { once: true });
   } else {
     organizeInvoiceScreen();
   }
 
   document.addEventListener("click", function () {
-    setTimeout(syncAdminHubVisibilityForInvoice, 20);
-    setTimeout(organizeInvoiceScreen, 70);
-    setTimeout(organizeInvoiceScreen, 240);
+    syncAdminHubVisibilityForInvoice();
+    scheduleOrganize(60);
   }, false);
 
-  setInterval(organizeInvoiceScreen, 900);
+  setInterval(organizeInvoiceScreen, 2600);
 })();
 </script>
 <!-- ABUDHIYA_INVOICE_ORGANIZER_END -->
