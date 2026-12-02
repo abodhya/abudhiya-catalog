@@ -398,6 +398,8 @@
 </script>
 <!-- ABUDHIYA_OFFLINE_UNFREEZE_PAGE_END -->
 
+
+
 <!-- ABUDHIYA_PERF_ENGINE_START -->
 <style id="abZeroJitterSpeedStyle">
   /* تسريع فائق وتثبيت تام بدون اهتزاز أو تأخير لمس */
@@ -41805,11 +41807,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 </script>
 <!-- ABUDHIYA_COSMIC_VIP_END -->
 
+
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
-  /* =========================================================================
-     1) إخفاء ترويسة المتجر وشريط الأدوات ولوحة المدير داخل شاشة الفاتورة فقط
-     ========================================================================= */
+  /* 1) إخفاء ترويسة المتجر وشريط الأدوات ولوحة المدير والفراغات داخل شاشة الفاتورة فقط */
   body.ab-on-invoice-tab #abAdminProHub,
   body.ab-on-invoice-tab #abOfficialDock,
   body.ab-on-invoice-tab [data-ab-io-inv-hide="1"],
@@ -41825,7 +41826,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     border: 0 !important;
   }
 
-  /* إخفاء قسم المستودع والإيصالات المسعّرة بالكامل من شاشة الفاتورة */
+  /* إخفاء قسم المستودع والإيصالات المسعّرة بالكامل (مع غلافه الخارجي) */
   [data-ab-io-hide-wh="1"],
   [data-ab-io-hdr="wh_hdr"] {
     display: none !important;
@@ -41838,9 +41839,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     border: 0 !important;
   }
 
-  /* =========================================================================
-     2) إزالة كل الفراغات العلوية والجانبية والبينية داخل شاشة الفاتورة
-     ========================================================================= */
+  /* 2) توحيد المسافات وإزالة كل الفراغات الزائدة داخل شاشة الفاتورة */
   body.ab-on-invoice-tab {
     padding-top: 4px !important;
     margin-top: 0 !important;
@@ -41853,32 +41852,31 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] {
     margin-top: 0 !important;
     padding-top: 2px !important;
-    padding-bottom: 82px !important;
+    padding-bottom: 80px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
   }
   body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] > div,
   body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] > section {
     margin-top: 0 !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 0 !important;
   }
-  body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] > div:empty,
-  body.ab-on-invoice-tab [data-ab-io-scroll-pad="1"] > section:empty {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  body.ab-on-invoice-tab [data-ab-io-tight-box="1"] {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
   body.ab-on-invoice-tab [data-ab-io-compact="1"] {
     margin-top: 0 !important;
-    margin-bottom: 6px !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    margin-bottom: 0 !important;
   }
 
-  /* عناوين الأقسام المرقّمة المضغوطة والنظيفة داخل شاشة الفاتورة */
+  /* عناوين الأقسام المرقّمة النظيفة داخل شاشة الفاتورة */
   .ab-io-sec-hdr {
     display: flex !important;
     align-items: center !important;
     gap: 7px !important;
-    margin: 5px 0 4px 0 !important;
+    margin: 4px 0 4px 0 !important;
     padding: 5px 9px !important;
     border-radius: 9px !important;
     background: #ecfdf5 !important;
@@ -41928,7 +41926,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     gap: 6px !important;
     padding: 9px 9px 10px 9px !important;
     margin-top: 0 !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 0 !important;
     box-sizing: border-box !important;
   }
   [data-ab-io-order="1"] { order: 1 !important; width: 100% !important; margin: 0 !important; }
@@ -41955,10 +41953,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     margin-top: 0 !important;
   }
 </style>
-<script data-ab-invoice-organizer="5">
+<script data-ab-invoice-organizer="6">
 (function () {
-  if (window.__abInvoiceOrganizerV5) return;
-  window.__abInvoiceOrganizerV5 = true;
+  if (window.__abInvoiceOrganizerV6) return;
+  window.__abInvoiceOrganizerV6 = true;
 
   var gridObserverAttached = false;
   var orgRafPending = false;
@@ -41985,6 +41983,22 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       } catch (e) {}
       cur = cur.parentElement;
     }
+    return false;
+  }
+
+  function isSelfHidden(el) {
+    if (!el) return true;
+    if (el.hidden) return true;
+    if (
+      el.getAttribute("data-ab-io-hide-wh") === "1" ||
+      el.getAttribute("data-ab-io-inv-hide") === "1" ||
+      el.getAttribute("data-ab-io-inv-gap") === "1" ||
+      el.getAttribute("data-ab-io-darkbar-empty") === "1"
+    ) return true;
+    try {
+      var st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden") return true;
+    } catch (e) {}
     return false;
   }
 
@@ -42026,8 +42040,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return els[0].parentElement;
   }
 
-  // وسم الترويسة العلوية (المدير•تبديل + بطاقة أبوسيف الخضراء + شريط أدوات سريعة/العروض/المدير/🔔)
-  // ليتم إخفاؤها لحظياً عند فتح الفاتورة فقط وبقائها سليمة في الأصناف
   function tagTopStoreChromeForInvoiceHiding() {
     var allNodes = document.querySelectorAll("header, section, div, button, a, nav");
     var quickBtns = [];
@@ -42040,7 +42052,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       var tx = norm(el.textContent);
       if (!tx) continue;
 
-      // 1) زر «المدير • تبديل» (أو مندوب/عميل • تبديل) في أعلى الشاشة
       if (tx.length <= 36 && tx.indexOf("تبديل") !== -1 && (tx.indexOf("المدير") !== -1 || tx.indexOf("مندوب") !== -1 || tx.indexOf("عميل") !== -1)) {
         if (!containsProtectedInvoiceOrGrid(el)) {
           var targetPill = el;
@@ -42053,14 +42064,12 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
       }
 
-      // 2) أزرار شريط «أدوات سريعة / العروض / المدير / 🔔»
       if ((el.tagName === "BUTTON" || el.tagName === "A" || el.getAttribute("role") === "button") && tx.length <= 28) {
         if (tx.indexOf("أدوات سريعة") !== -1 || (tx.indexOf("العروض") !== -1 && tx.indexOf("المعتمدة") === -1) || tx === "المدير" || tx.indexOf("المدير ▾") !== -1 || tx.indexOf("المدير ▴") !== -1) {
           quickBtns.push(el);
         }
       }
 
-      // 3) بطاقة الترويسة الخضراء «أبوسيف للتجارة العامة - لبيع المواد الغذائية والحلويات بالجملة»
       if (
         (tx.indexOf("لبيع المواد الغذائية") !== -1 || (tx.indexOf("05492417") !== -1 && tx.indexOf("772202525") !== -1)) &&
         tx.length <= 420 &&
@@ -42074,7 +42083,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // وسم صف شريط «أدوات سريعة / العروض / المدير / 🔔» بالكامل
     if (quickBtns.length >= 2) {
       var bar = findLowestCommonAncestor(quickBtns, document.body);
       while (bar && bar.parentElement && !containsProtectedInvoiceOrGrid(bar.parentElement) && norm(bar.parentElement.textContent).length <= 140) {
@@ -42089,7 +42097,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       }
     }
 
-    // وسم أي وسم <header> علوي لا يحتوي الفاتورة أو الأصناف
     var hdrs = document.querySelectorAll("header");
     for (var h = 0; h < hdrs.length; h++) {
       if (!containsProtectedInvoiceOrGrid(hdrs[h])) {
@@ -42100,37 +42107,123 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     chromeTagged = true;
   }
 
-  function collapseEmptyGapsAroundInvoice(invoiceRoot) {
+  // إخفاء بطاقة «قسم المستودع» بالكامل مع صعود كامل للغلاف الخارجي الآمن
+  function hideWarehouseSection(invoiceRoot) {
+    var btns = (invoiceRoot || document).querySelectorAll("button, a, [role='button']");
+    var whBtns = [];
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!b || isExcluded(b)) continue;
+      var t = norm(b.textContent);
+      if (!t || t.length > 95) continue;
+      if (
+        t.indexOf("إرسال صورة الإيصال لإدارة المستودع") !== -1 ||
+        t.indexOf("صورة إيصال بالسعر") !== -1 ||
+        t.indexOf("رقم المستودع") !== -1
+      ) {
+        whBtns.push(b);
+      }
+    }
+    if (!whBtns.length) return;
+
+    function isSafeWarehouseBox(el) {
+      if (!el || el === document.body || el === document.documentElement || el === invoiceRoot) return false;
+      if (el.querySelector && el.querySelector("input, textarea, select, table, #prodGrid, .products-grid, #abAdminProHub")) return false;
+      var tx = norm(el.textContent);
+      if (
+        tx.indexOf("تفصيل الكميات") !== -1 ||
+        tx.indexOf("بيانات العميل") !== -1 ||
+        tx.indexOf("طريقة الدفع") !== -1 ||
+        tx.indexOf("فاتورة طلب") !== -1 ||
+        tx.indexOf("اعتماد وإرسال") !== -1 ||
+        tx.indexOf("أرشيف الطلبات") !== -1 ||
+        tx.indexOf("حفظ الطلب") !== -1
+      ) return false;
+      return true;
+    }
+
+    var whBox = whBtns.length >= 2
+      ? findLowestCommonAncestor(whBtns, invoiceRoot || document.body)
+      : whBtns[0].parentElement;
+
+    for (var step = 0; step < 6 && whBox && isSafeWarehouseBox(whBox.parentElement); step++) {
+      whBox = whBox.parentElement;
+    }
+
+    if (whBox && isSafeWarehouseBox(whBox)) {
+      whBox.setAttribute("data-ab-io-hide-wh", "1");
+    } else {
+      for (var k = 0; k < whBtns.length; k++) {
+        whBtns[k].setAttribute("data-ab-io-hide-wh", "1");
+      }
+    }
+  }
+
+  // فحص تصاعدي (Bottom-Up) لطيّ أي بطاقة أو حاوية فارغة بصرياً (كل أبنائها مخفيون أو فارغون)
+  function collapseVisuallyEmptyContainers(invoiceRoot) {
     if (!invoiceRoot || invoiceRoot === document.body) return;
 
-    // إزالة الهوامش العلوية عن سلسلة الحاويات من الفاتورة وحتى body
+    var nodes = invoiceRoot.querySelectorAll("div, section, article, aside, p");
+    // المسح من الأعمق إلى الأعلى (عكس ترتيب DOM) ليُطوى الغلاف الداخلي ثم الغلاف الخارجي فوراً
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var el = nodes[i];
+      if (!el || el === invoiceRoot || isSelfHidden(el) || isExcluded(el)) continue;
+      if (el.hasAttribute("data-ab-io-hdr")) continue;
+      if (el.closest && el.closest("table, button, a, [role='button'], .ab-io-sec-hdr, #abMandatorySaveInvoiceWrap")) continue;
+      if (el.querySelector && el.querySelector("table, input, textarea, select, canvas")) continue;
+
+      var hasVisibleChild = false;
+      var hasDirectText = false;
+      var hadHiddenChild = false;
+
+      var cNodes = el.childNodes;
+      for (var j = 0; j < cNodes.length; j++) {
+        var cn = cNodes[j];
+        if (cn.nodeType === 3) {
+          if (norm(cn.nodeValue).length > 0) {
+            hasDirectText = true;
+            break;
+          }
+        } else if (cn.nodeType === 1) {
+          if (isSelfHidden(cn)) {
+            hadHiddenChild = true;
+          } else {
+            hasVisibleChild = true;
+            break;
+          }
+        }
+      }
+
+      if (!hasDirectText && !hasVisibleChild) {
+        // طيّ الحاوية إن كانت تحتوي أبناء مخفيين (مثل إطار قسم المستودع) أو كانت تشغل فراغاً واضحاً >= 6px
+        if (hadHiddenChild || el.offsetHeight >= 6) {
+          el.setAttribute("data-ab-io-inv-gap", "1");
+        }
+      }
+    }
+  }
+
+  // تضييق المسافة بين ترويسة الفاتورة («فاتورة طلب») و«طريقة الدفع» وكافة بطاقات الفاتورة
+  function tightenInvoiceBlocks(invoiceRoot) {
+    if (!invoiceRoot || invoiceRoot === document.body) return;
+
     var cur = invoiceRoot;
     for (var up = 0; up < 7 && cur && cur !== document.body && cur !== document.documentElement; up++) {
       cur.setAttribute("data-ab-io-inv-wrap", "1");
-
-      // فحص الأشقاء السابقين للفاتورة لإغلاق أي حاوية فارغة تترك فراغاً أبيض
       var prev = cur.previousElementSibling;
       var hops = 0;
       while (prev && hops < 12) {
         hops++;
         if (prev.id !== "prodGrid" && !containsProtectedInvoiceOrGrid(prev)) {
-          var pTxt = norm(prev.textContent);
-          var hasVisibleChild = false;
+          var hasVis = false;
           var kids = prev.children;
           for (var k = 0; k < kids.length; k++) {
-            var ch = kids[k];
-            if (
-              ch.getAttribute("data-ab-io-inv-hide") !== "1" &&
-              ch.getAttribute("data-ab-io-hide-wh") !== "1" &&
-              ch.id !== "abAdminProHub" &&
-              ch.id !== "abOfficialDock" &&
-              !isHiddenByCss(ch)
-            ) {
-              hasVisibleChild = true;
+            if (!isSelfHidden(kids[k]) && kids[k].id !== "abAdminProHub" && kids[k].id !== "abOfficialDock") {
+              hasVis = true;
               break;
             }
           }
-          if (!hasVisibleChild || (!pTxt && !(prev.querySelector && prev.querySelector("img, input, button")))) {
+          if (!hasVis) {
             prev.setAttribute("data-ab-io-inv-gap", "1");
           }
         }
@@ -42139,17 +42232,33 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       cur = cur.parentElement;
     }
 
-    // ضغط البطاقات المباشرة داخل شاشة الفاتورة لإزالة الفراغات البينية الكبيرة
+    // إزالة الهوامش الزائدة من كل بطاقة مباشرة داخل الفاتورة (مثل الترويسة وطريقة الدفع والكميات)
     var directBlocks = invoiceRoot.children;
     for (var b = 0; b < directBlocks.length; b++) {
       var blk = directBlocks[b];
-      if (!blk || blk.hasAttribute("data-ab-io-hdr")) continue;
-      if (blk.getAttribute("data-ab-io-hide-wh") === "1" || blk.getAttribute("data-ab-io-inv-hide") === "1") continue;
-      var bt = norm(blk.textContent);
-      if (!bt && !(blk.querySelector && blk.querySelector("input, textarea, button, table, img"))) {
-        blk.setAttribute("data-ab-io-inv-gap", "1");
-      } else {
-        blk.setAttribute("data-ab-io-compact", "1");
+      if (!blk || isSelfHidden(blk) || blk.hasAttribute("data-ab-io-hdr")) continue;
+      blk.setAttribute("data-ab-io-tight-box", "1");
+      blk.style.setProperty("margin-top", "0px", "important");
+      blk.style.setProperty("margin-bottom", "0px", "important");
+    }
+
+    // تضييق إضافي لبطاقة «فاتورة طلب» وبطاقة «طريقة الدفع» إن كانتا داخل غلاف فرعي
+    var subBlocks = invoiceRoot.querySelectorAll("div, section");
+    for (var s = 0; s < subBlocks.length; s++) {
+      var sb = subBlocks[s];
+      if (!sb || isSelfHidden(sb)) continue;
+      var stx = norm(sb.textContent);
+      if (
+        (stx.indexOf("طريقة الدفع") !== -1 && stx.length <= 60) ||
+        (stx.indexOf("فاتورة طلب") !== -1 && stx.indexOf("إضافة أصناف") !== -1 && stx.length <= 180)
+      ) {
+        sb.setAttribute("data-ab-io-tight-box", "1");
+        sb.style.setProperty("margin-top", "0px", "important");
+        sb.style.setProperty("margin-bottom", "0px", "important");
+        if (sb.parentElement && sb.parentElement !== invoiceRoot && norm(sb.parentElement.textContent).length <= 240) {
+          sb.parentElement.style.setProperty("margin-top", "0px", "important");
+          sb.parentElement.style.setProperty("margin-bottom", "0px", "important");
+        }
       }
     }
   }
@@ -42207,55 +42316,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       cur = cur.parentElement;
     }
     return (cur && cur.parentElement === parent) ? cur : null;
-  }
-
-  function hideWarehouseSection(invoiceRoot) {
-    var btns = (invoiceRoot || document).querySelectorAll("button, a, [role='button']");
-    var whBtns = [];
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (!b || isExcluded(b)) continue;
-      var t = norm(b.textContent);
-      if (!t || t.length > 90) continue;
-      if (
-        t.indexOf("إرسال صورة الإيصال لإدارة المستودع") !== -1 ||
-        t.indexOf("صورة إيصال بالسعر") !== -1 ||
-        t.indexOf("رقم المستودع") !== -1
-      ) {
-        whBtns.push(b);
-      }
-    }
-    if (!whBtns.length) return;
-
-    function isSafeWarehouseBox(el) {
-      if (!el || el === document.body || el === document.documentElement || el === invoiceRoot) return false;
-      if (el.querySelector && el.querySelector("input, textarea, select, #prodGrid, .products-grid, #abAdminProHub")) return false;
-      var tx = norm(el.textContent);
-      if (
-        tx.indexOf("تفصيل الكميات") !== -1 ||
-        tx.indexOf("بيانات العميل") !== -1 ||
-        tx.indexOf("اعتماد وإرسال") !== -1 ||
-        tx.indexOf("أرشيف الطلبات") !== -1 ||
-        tx.indexOf("حفظ الطلب") !== -1
-      ) return false;
-      return true;
-    }
-
-    var whBox = whBtns.length >= 2
-      ? findLowestCommonAncestor(whBtns, invoiceRoot || document.body)
-      : whBtns[0].parentElement;
-
-    for (var step = 0; step < 3 && whBox && isSafeWarehouseBox(whBox.parentElement); step++) {
-      whBox = whBox.parentElement;
-    }
-
-    if (whBox && isSafeWarehouseBox(whBox)) {
-      whBox.setAttribute("data-ab-io-hide-wh", "1");
-    } else {
-      for (var k = 0; k < whBtns.length; k++) {
-        whBtns[k].setAttribute("data-ab-io-hide-wh", "1");
-      }
-    }
   }
 
   function forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot) {
@@ -42332,7 +42392,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   function organizeInvoiceScreen() {
     attachGridTabObserver();
     var onInv = syncInvoiceMode();
-    // عدم مسح أو تعديل DOM عند التواجد في شاشة الأصناف لتوفير 100% من سرعة التمرير
     if (!onInv) return;
 
     tagTopStoreChromeForInvoiceHiding();
@@ -42377,7 +42436,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
 
     hideWarehouseSection(invoiceRoot);
-    collapseEmptyGapsAroundInvoice(invoiceRoot);
     forceStackImageButtonsCleanly(imgSaveBtns, invoiceRoot);
 
     if (sendBtn && archiveBtn) {
@@ -42483,6 +42541,10 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
         }
       }
     }
+
+    // أخيراً: طيّ أي إطار أو بطاقة فارغة بصرياً + تضييق المسافات بين كل البطاقات
+    collapseVisuallyEmptyContainers(invoiceRoot);
+    tightenInvoiceBlocks(invoiceRoot);
   }
 
   function scheduleOrganizeRaf() {
