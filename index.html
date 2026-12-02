@@ -408,6 +408,8 @@
 
 
 
+
+
 <!-- ABUDHIYA_PERF_ENGINE_START -->
 <style id="abZeroJitterSpeedStyle">
   /* تسريع فائق وتثبيت تام بدون اهتزاز أو تأخير لمس */
@@ -41820,6 +41822,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 
 
 
+
 <!-- ABUDHIYA_INVOICE_ORGANIZER_START -->
 <style id="abInvoiceOrganizerStyle">
   /* 1) إخفاء ترويسة المتجر وشريط الأدوات ولوحة المدير والفراغات داخل شاشة الفاتورة فقط */
@@ -42007,11 +42010,131 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     font-size: 12px !important;
     margin-top: 0 !important;
   }
+
+  /* نافذة معاينة ومشاركة الفاتورة الرسمية المفصّلة */
+  #abOfficialShareModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483635 !important;
+    background: rgba(2, 24, 18, 0.78) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    display: none !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 8px !important;
+    direction: rtl !important;
+    font-family: Tahoma, Arial, sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  #abOfficialShareModal.ab-open {
+    display: flex !important;
+  }
+  .ab-osm-sheet {
+    width: 100% !important;
+    max-width: 500px !important;
+    max-height: 92vh !important;
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    border: 1.5px solid #064e3b !important;
+    box-shadow: 0 24px 52px rgba(2, 44, 34, 0.45) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .ab-osm-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 11px 14px !important;
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+    color: #fef3c7 !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+  }
+  .ab-osm-close {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+  }
+  .ab-osm-preview {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    background: #f1f5f9 !important;
+    text-align: center !important;
+  }
+  #abOsmPreviewImg {
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+  .ab-osm-foot {
+    padding: 10px 12px 12px 12px !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+  }
+  .ab-osm-btn {
+    width: 100% !important;
+    border-radius: 12px !important;
+    padding: 11px 12px !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    box-sizing: border-box !important;
+    touch-action: manipulation !important;
+  }
+  .ab-osm-btn-img {
+    border: 1.5px solid #fbbf24 !important;
+    background: linear-gradient(135deg, #064e3b 0%, #059669 100%) !important;
+    color: #fef3c7 !important;
+    -webkit-text-fill-color: #fef3c7 !important;
+    box-shadow: 0 6px 16px -6px rgba(6, 78, 59, 0.5) !important;
+  }
+  .ab-osm-btn-txt {
+    border: 1.5px solid #d97706 !important;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+    color: #78350f !important;
+    -webkit-text-fill-color: #78350f !important;
+  }
+  .ab-osm-row2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+  }
+  .ab-osm-btn-sub {
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    padding: 9px 8px !important;
+    font-size: 11.5px !important;
+  }
 </style>
-<script data-ab-invoice-organizer="8">
+<script data-ab-invoice-organizer="9">
 (function () {
-  if (window.__abInvoiceOrganizerV8) return;
-  window.__abInvoiceOrganizerV8 = true;
+  if (window.__abInvoiceOrganizerV9) return;
+  window.__abInvoiceOrganizerV9 = true;
 
   var gridObserverAttached = false;
   var orgRafPending = false;
@@ -42120,7 +42243,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   }
 
   function isExcluded(el) {
-    return !!(el && el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, #abAdminProHub, #abOfficialOfferModal, #abAmbientStageModal, #abOfficialAdminModal"));
+    return !!(el && el.closest && el.closest("#abAdminProModal, #abCloudMonitorModal, #abExecCockpitModal, #abAdminProHub, #abOfficialOfferModal, #abAmbientStageModal, #abOfficialAdminModal, #abOfficialShareModal"));
   }
 
   function containsProtectedInvoiceOrGrid(el) {
@@ -42147,8 +42270,13 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     return els[0].parentElement;
   }
 
-  // استخراج نص الطلب الكامل والمنسق للمشاركة المباشرة
-  function buildShareOrderText(invoiceRoot) {
+  // استخراج بيانات الفاتورة الرسمية المفصّلة وتوليد (صورة فاتورة رسمية HD + نص رسمي مفصّل)
+  var readyShareFile = null;
+  var readyShareDataUrl = "";
+  var readyShareText = "";
+  var readyShareOrderId = "";
+
+  function extractStructuredInvoiceForShare(invoiceRoot) {
     var scope = invoiceRoot || document;
     var items = [];
     var seen = {};
@@ -42163,7 +42291,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       items.push({ name: nm, qty: q, unit: u });
     }
 
-    // 1) من جدول الفاتورة الظاهر
     var rows = scope.querySelectorAll("table tbody tr, table tr");
     for (var r = 0; r < rows.length; r++) {
       var tr = rows[r];
@@ -42196,7 +42323,6 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       if (nm && qv > 0) addItem(nm, qv, "");
     }
 
-    // 2) احتياطياً من الذاكرة (cart) إن لم يُقرأ الجدول
     if (!items.length) {
       try {
         var prods = (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS)) ? PRODUCTS : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
@@ -42222,7 +42348,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       } catch (eCart) {}
     }
 
-    if (!items.length) return "";
+    if (!items.length) return null;
 
     var custName = "", custPhone = "", custArea = "", custNotes = "", payment = "آجل";
     var inputs = scope.querySelectorAll("input, textarea");
@@ -42270,10 +42396,28 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     }
 
     var repName = "";
+    var btnsScope = scope.querySelectorAll("button, a, [role='button']");
+    for (var rb = 0; rb < btnsScope.length; rb++) {
+      var rbt = norm(btnsScope[rb].textContent);
+      var rm = rbt.match(/إلى\s*مندوبك\s*[:：]\s*(.+)$/);
+      if (rm && norm(rm[1]) && norm(rm[1]).length <= 45) {
+        repName = norm(rm[1]);
+        break;
+      }
+    }
+    if (!repName) {
+      try {
+        var repObj = JSON.parse(localStorage.getItem("ab_secret_locked_rep_v2") || "null");
+        if (repObj && repObj.name) repName = norm(repObj.name);
+      } catch (eR) {}
+    }
+
+    var orderId = "";
     try {
-      var repObj = JSON.parse(localStorage.getItem("ab_secret_locked_rep_v2") || "null");
-      if (repObj && repObj.name) repName = norm(repObj.name);
-    } catch (eR) {}
+      var ss = JSON.parse(sessionStorage.getItem("ab_saved_inv_state_v9") || "null");
+      if (ss && ss.orderId) orderId = norm(ss.orderId);
+    } catch (eS) {}
+    if (!orderId) orderId = "INV-" + String(Date.now()).slice(-6);
 
     var bags = 0, cartons = 0;
     for (var j = 0; j < items.length; j++) {
@@ -42281,52 +42425,598 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
       else bags += items[j].qty;
     }
 
-    var nowStr = "";
-    try { nowStr = new Date().toLocaleString("ar-YE", { hour12: true, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (eD) { nowStr = new Date().toISOString().slice(0, 16); }
+    var now = new Date();
+    var yyyy = now.getFullYear();
+    var mm = String(now.getMonth() + 1).padStart(2, "0");
+    var dd = String(now.getDate()).padStart(2, "0");
+    var dateStr = yyyy + "/" + mm + "/" + dd;
+    var hr = now.getHours();
+    var mn = String(now.getMinutes()).padStart(2, "0");
+    var ampm = hr >= 12 ? "م" : "ص";
+    var hr12 = hr % 12;
+    if (hr12 === 0) hr12 = 12;
+    var timeStr = hr12 + ":" + mn + " " + ampm;
 
+    return {
+      orderId: orderId,
+      dateStr: dateStr,
+      timeStr: timeStr,
+      custName: custName || "عميل",
+      custPhone: custPhone,
+      custArea: custArea,
+      custNotes: custNotes,
+      repName: repName || "مبيعات أبوضياء للتوزيع",
+      payment: payment,
+      items: items,
+      bags: bags,
+      cartons: cartons,
+      totalUnits: bags + cartons
+    };
+  }
+
+  function buildOfficialInvoiceText(d) {
+    if (!d || !d.items || !d.items.length) return "";
     var lines = [
-      "🧾 *فاتورة طلب — أبوسيف للتجارة العامة (أبوضياء للتوزيع)*",
+      "╔════════════════════════╗",
+      "    🧾 *فاتورة طلب رسمية*",
+      "      *أبوضياء للتوزيع*",
+      "  📍 حضرموت - سيئون • 📞 771458609",
+      "╚════════════════════════╝",
+      "",
+      "🔢 *رقم الفاتورة:* " + d.orderId,
+      "📅 *التاريخ:* " + d.dateStr + "   •   🕒 *الوقت:* " + d.timeStr,
       "━━━━━━━━━━━━━━━━━━━━",
-      custName ? ("🏪 العميل / المحل: *" + custName + "*") : null,
-      custPhone ? ("📞 الجوال: " + custPhone) : null,
-      custArea ? ("📍 المنطقة: " + custArea) : null,
-      repName ? ("🚚 المندوب: " + repName) : null,
-      "💳 طريقة الدفع: *" + payment + "*",
-      "🕒 التاريخ: " + nowStr,
+      "📋 *بيانات العميل والتوصيل:*",
+      "🏪 *العميل / المحل:* " + d.custName,
+      d.custPhone ? ("📞 *رقم الجوال:* " + d.custPhone) : null,
+      d.custArea ? ("📍 *المنطقة / العنوان:* " + d.custArea) : null,
+      "🚚 *المندوب المعتمد:* " + d.repName,
+      "💳 *طريقة الدفع:* *" + d.payment + "*",
       "━━━━━━━━━━━━━━━━━━━━",
-      "*الأصناف المطلوبة:*"
-    ].filter(Boolean);
+      "📦 *تفاصيل الأصناف المطلوبة (" + d.items.length + " صنف):*",
+      ""
+    ].filter(function (x) { return x !== null; });
 
-    for (var idx = 0; idx < items.length; idx++) {
-      lines.push((idx + 1) + ") " + items[idx].name + " — *" + items[idx].qty + "* " + items[idx].unit);
+    for (var i = 0; i < d.items.length; i++) {
+      var it = d.items[i];
+      lines.push((i + 1) + ") *" + it.name + "*");
+      lines.push("    ▪️ الكمية: *" + it.qty + "* " + it.unit);
     }
 
     lines.push("━━━━━━━━━━━━━━━━━━━━");
-    lines.push("🛍️ إجمالي الأكياس: *" + bags + "* | 📦 إجمالي الكراتين: *" + cartons + "*");
-    if (custNotes) lines.push("📝 ملاحظات: " + custNotes);
-
+    lines.push("📊 *ملخص الكميات الرسمي:*");
+    lines.push("• عدد الأصناف: *" + d.items.length + "* صنف");
+    lines.push("• إجمالي الأكياس: *" + d.bags + "* كيس");
+    lines.push("• إجمالي الكراتين: *" + d.cartons + "* كرتون");
+    lines.push("• إجمالي الوحدات: *" + d.totalUnits + "* وحدة");
+    if (d.custNotes) {
+      lines.push("━━━━━━━━━━━━━━━━━━━━");
+      lines.push("📝 *ملاحظات:* " + d.custNotes);
+    }
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("✅ *فاتورة إلكترونية معتمدة — أبوضياء للتوزيع (771458609)*");
     return lines.join("\n");
   }
 
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapCanvasLines(ctx, text, maxW) {
+    var words = norm(text).split(" ");
+    var lines = [];
+    var cur = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? (cur + " " + words[i]) : words[i];
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+
+  function renderOfficialInvoiceCanvas(d) {
+    var W = 960;
+    var PAD = 34;
+    var INNER_W = W - PAD * 2;
+    var fontFam = 'Tahoma, "Segoe UI", Arial, sans-serif';
+
+    var tmpCv = document.createElement("canvas");
+    var mCtx = tmpCv.getContext("2d");
+    mCtx.font = "bold 21px " + fontFam;
+    var preparedRows = [];
+    var tableRowsH = 0;
+    for (var i = 0; i < d.items.length; i++) {
+      var it = d.items[i];
+      var nmLines = wrapCanvasLines(mCtx, it.name, 495);
+      var rowH = Math.max(54, 24 + nmLines.length * 28);
+      preparedRows.push({ idx: i + 1, lines: nmLines, qty: it.qty, unit: it.unit, h: rowH });
+      tableRowsH += rowH;
+    }
+
+    var notesLines = [];
+    var notesBoxH = 0;
+    if (d.custNotes) {
+      mCtx.font = "bold 19px " + fontFam;
+      notesLines = wrapCanvasLines(mCtx, d.custNotes, INNER_W - 70);
+      notesBoxH = 44 + notesLines.length * 28 + 18;
+    }
+
+    var H = 26 + 178 + 18 + 168 + 18 + 54 + tableRowsH + 22 + 112 + (notesBoxH ? (notesBoxH + 18) : 0) + 154 + 26;
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    ctx.fillStyle = "#eef2f6";
+    ctx.fillRect(0, 0, W, H);
+
+    drawRoundRect(ctx, 16, 16, W - 32, H - 32, 24);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#064e3b";
+    ctx.stroke();
+
+    var y = 30;
+    var hdrH = 174;
+    drawRoundRect(ctx, PAD, y, INNER_W, hdrH, 18);
+    var grad = ctx.createLinearGradient(PAD, y, PAD + INNER_W, y + hdrH);
+    grad.addColorStop(0, "#022c22");
+    grad.addColorStop(0.55, "#064e3b");
+    grad.addColorStop(1, "#047857");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    drawRoundRect(ctx, PAD + 14, y + 10, INNER_W - 28, 4, 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "900 36px " + fontFam;
+    ctx.fillText("أبوضياء للتوزيع", PAD + INNER_W - 26, y + 54);
+
+    ctx.fillStyle = "#a7f3d0";
+    ctx.font = "bold 20px " + fontFam;
+    ctx.fillText("فاتورة طلب رسمية معتمدة  •  تجارة وتوزيع الجملة", PAD + INNER_W - 26, y + 98);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 17px " + fontFam;
+    ctx.fillText("حضرموت - سيئون   |   جوال التواصل: 771458609", PAD + INNER_W - 26, y + 136);
+
+    var badgeX = PAD + 22;
+    var badgeY = y + 28;
+    var badgeW = 248;
+    var badgeH = 118;
+    drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 14);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "bold 15px " + fontFam;
+    ctx.fillText("رقم الفاتورة الرسمية", badgeX + badgeW / 2, badgeY + 24);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 24px " + fontFam;
+    ctx.fillText(d.orderId, badgeX + badgeW / 2, badgeY + 56);
+
+    ctx.fillStyle = "#d1fae5";
+    ctx.font = "bold 15px " + fontFam;
+    ctx.fillText(d.dateStr + "  •  " + d.timeStr, badgeX + badgeW / 2, badgeY + 92);
+
+    y += hdrH + 18;
+    var infoH = 166;
+    var gap = 14;
+    var cardW = (INNER_W - gap) / 2;
+
+    var rCardX = PAD + cardW + gap;
+    drawRoundRect(ctx, rCardX, y, cardW, infoH, 14);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+
+    drawRoundRect(ctx, rCardX + cardW - 6, y + 12, 6, infoH - 24, 3);
+    ctx.fillStyle = "#064e3b";
+    ctx.fill();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#064e3b";
+    ctx.font = "900 18px " + fontFam;
+    ctx.fillText("بيانات العميل والتوصيل", rCardX + cardW - 22, y + 30);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rCardX + 16, y + 48);
+    ctx.lineTo(rCardX + cardW - 20, y + 48);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 18px " + fontFam;
+    ctx.fillText("العميل: " + d.custName.slice(0, 32), rCardX + cardW - 22, y + 76);
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 17px " + fontFam;
+    ctx.fillText("الجوال: " + (d.custPhone || "غير مسجّل"), rCardX + cardW - 22, y + 110);
+    ctx.fillText("المنطقة: " + (d.custArea ? d.custArea.slice(0, 32) : "—"), rCardX + cardW - 22, y + 142);
+
+    var lCardX = PAD;
+    drawRoundRect(ctx, lCardX, y, cardW, infoH, 14);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+
+    drawRoundRect(ctx, lCardX + cardW - 6, y + 12, 6, infoH - 24, 3);
+    ctx.fillStyle = "#d97706";
+    ctx.fill();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#78350f";
+    ctx.font = "900 18px " + fontFam;
+    ctx.fillText("بيانات المندوب والدفع", lCardX + cardW - 22, y + 30);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(lCardX + 16, y + 48);
+    ctx.lineTo(lCardX + cardW - 20, y + 48);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 18px " + fontFam;
+    ctx.fillText("المندوب: " + d.repName.slice(0, 28), lCardX + cardW - 22, y + 76);
+
+    var payIsCash = (d.payment === "نقد");
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 17px " + fontFam;
+    ctx.fillText("طريقة الدفع:", lCardX + cardW - 22, y + 112);
+
+    var pillW = 104, pillH = 30;
+    var pillX = lCardX + cardW - 22 - 110 - pillW;
+    var pillY = y + 97;
+    drawRoundRect(ctx, pillX, pillY, pillW, pillH, 8);
+    ctx.fillStyle = payIsCash ? "#dcfce7" : "#fef3c7";
+    ctx.fill();
+    ctx.strokeStyle = payIsCash ? "#16a34a" : "#d97706";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = payIsCash ? "#166534" : "#92400e";
+    ctx.font = "900 17px " + fontFam;
+    ctx.fillText(d.payment, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 17px " + fontFam;
+    ctx.fillText("إجمالي الأصناف: " + d.items.length + " صنف", lCardX + cardW - 22, y + 144);
+
+    y += infoH + 18;
+    var tblHeadH = 52;
+    var colNumX = PAD + INNER_W - 35;
+    var colNameRight = PAD + INNER_W - 82;
+    var colQtyX = PAD + 225;
+    var colUnitX = PAD + 88;
+
+    drawRoundRect(ctx, PAD, y, INNER_W, tblHeadH, 12);
+    ctx.fillStyle = "#064e3b";
+    ctx.fill();
+
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "900 19px " + fontFam;
+    ctx.textAlign = "center";
+    ctx.fillText("#", colNumX, y + tblHeadH / 2);
+    ctx.textAlign = "right";
+    ctx.fillText("بيان الصنف", colNameRight, y + tblHeadH / 2);
+    ctx.textAlign = "center";
+    ctx.fillText("الكمية", colQtyX, y + tblHeadH / 2);
+    ctx.fillText("الوحدة", colUnitX, y + tblHeadH / 2);
+
+    y += tblHeadH;
+    var tableStartY = y;
+
+    for (var r = 0; r < preparedRows.length; r++) {
+      var row = preparedRows[r];
+      ctx.fillStyle = (r % 2 === 0) ? "#ffffff" : "#f0fdf4";
+      ctx.fillRect(PAD, y, INNER_W, row.h);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(PAD, y + row.h);
+      ctx.lineTo(PAD + INNER_W, y + row.h);
+      ctx.stroke();
+
+      var midY = y + row.h / 2;
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#065f46";
+      ctx.font = "900 18px " + fontFam;
+      ctx.fillText(String(row.idx), colNumX, midY);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 21px " + fontFam;
+      var startTextY = midY - ((row.lines.length - 1) * 14);
+      for (var li = 0; li < row.lines.length; li++) {
+        ctx.fillText(row.lines[li], colNameRight, startTextY + li * 28);
+      }
+
+      drawRoundRect(ctx, colQtyX - 44, midY - 17, 88, 34, 9);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.fill();
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#064e3b";
+      ctx.font = "900 21px " + fontFam;
+      ctx.fillText(String(row.qty), colQtyX, midY + 1);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 19px " + fontFam;
+      ctx.fillText(row.unit, colUnitX, midY);
+
+      y += row.h;
+    }
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(PAD, tableStartY, INNER_W, tableRowsH);
+
+    y += 22;
+    var kpiH = 108;
+    var kpiGap = 14;
+    var kpiW = (INNER_W - kpiGap * 2) / 3;
+    var kpis = [
+      { label: "عدد الأصناف", val: d.items.length + " صنف", bg: "#f8fafc", bd: "#94a3b8", numCol: "#0f172a" },
+      { label: "إجمالي الأكياس", val: d.bags + " كيس", bg: "#fffbeb", bd: "#f59e0b", numCol: "#92400e" },
+      { label: "إجمالي الكراتين", val: d.cartons + " كرتون", bg: "#ecfdf5", bd: "#10b981", numCol: "#064e3b" }
+    ];
+
+    for (var k = 0; k < kpis.length; k++) {
+      var kx = PAD + INNER_W - (k + 1) * kpiW - k * kpiGap;
+      drawRoundRect(ctx, kx, y, kpiW, kpiH, 14);
+      ctx.fillStyle = kpis[k].bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = kpis[k].bd;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 17px " + fontFam;
+      ctx.fillText(kpis[k].label, kx + kpiW / 2, y + 32);
+
+      ctx.fillStyle = kpis[k].numCol;
+      ctx.font = "900 30px " + fontFam;
+      ctx.fillText(kpis[k].val, kx + kpiW / 2, y + 74);
+    }
+
+    y += kpiH + 18;
+
+    if (notesBoxH > 0) {
+      drawRoundRect(ctx, PAD, y, INNER_W, notesBoxH, 12);
+      ctx.fillStyle = "#fffbeb";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#fcd34d";
+      ctx.stroke();
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#92400e";
+      ctx.font = "900 18px " + fontFam;
+      ctx.fillText("ملاحظات إضافية:", PAD + INNER_W - 20, y + 26);
+
+      ctx.fillStyle = "#451a03";
+      ctx.font = "bold 18px " + fontFam;
+      for (var nl = 0; nl < notesLines.length; nl++) {
+        ctx.fillText(notesLines[nl], PAD + INNER_W - 20, y + 58 + nl * 28);
+      }
+      y += notesBoxH + 18;
+    }
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(PAD, y + 4);
+    ctx.lineTo(PAD + INNER_W, y + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var stampCx = PAD + 115;
+    var stampCy = y + 80;
+    ctx.save();
+    ctx.translate(stampCx, stampCy);
+    ctx.rotate(-0.14);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 62, 0, Math.PI * 2);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(6, 78, 59, 0.85)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 53, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.9)";
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#064e3b";
+    ctx.font = "900 16px " + fontFam;
+    ctx.fillText("أبوضياء للتوزيع", 0, -18);
+
+    ctx.fillStyle = "#b45309";
+    ctx.font = "900 17px " + fontFam;
+    ctx.fillText("★ معتمد ★", 0, 4);
+
+    ctx.fillStyle = "#064e3b";
+    ctx.font = "bold 14px " + fontFam;
+    ctx.fillText("771458609", 0, 26);
+    ctx.restore();
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#064e3b";
+    ctx.font = "900 20px " + fontFam;
+    ctx.fillText("توقيع العميل / المستلم: _____________________", PAD + INNER_W - 14, y + 58);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 16px " + fontFam;
+    ctx.fillText("فاتورة إلكترونية رسمية صادرة من منصة أبوضياء للتوزيع  •  حضرموت - سيئون", PAD + INNER_W - 14, y + 102);
+
+    ctx.fillStyle = "#047857";
+    ctx.font = "bold 15px " + fontFam;
+    ctx.fillText("شكراً لتعاملكم معنا  •  للتواصل والطلبات: 771458609", PAD + INNER_W - 14, y + 130);
+
+    return cv;
+  }
+
+  function downloadDataUrlPng(dataUrl, filename) {
+    try {
+      var a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename || "official_invoice.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToastMsg("✅ تم حفظ صورة الفاتورة الرسمية في جهازك");
+    } catch (e) {
+      showToastMsg("⚠️ تعذر تنزيل الصورة تلقائياً");
+    }
+  }
+
+  function ensureOfficialShareModal() {
+    var m = document.getElementById("abOfficialShareModal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "abOfficialShareModal";
+    m.innerHTML =
+      '<div class="ab-osm-sheet">' +
+        '<div class="ab-osm-hdr">' +
+          '<span id="abOsmTitle">🧾 معاينة ومشاركة الفاتورة الرسمية</span>' +
+          '<button type="button" class="ab-osm-close" id="abOsmCloseBtn">✕</button>' +
+        '</div>' +
+        '<div class="ab-osm-preview">' +
+          '<img id="abOsmPreviewImg" alt="الفاتورة الرسمية">' +
+        '</div>' +
+        '<div class="ab-osm-foot">' +
+          '<button type="button" class="ab-osm-btn ab-osm-btn-img" id="abOsmShareImgBtn">🖼️📤 مشاركة كصورة فاتورة رسمية</button>' +
+          '<button type="button" class="ab-osm-btn ab-osm-btn-txt" id="abOsmShareTxtBtn">📝📤 مشاركة كنص فاتورة مفصّل</button>' +
+          '<div class="ab-osm-row2">' +
+            '<button type="button" class="ab-osm-btn ab-osm-btn-sub" id="abOsmSavePngBtn">⬇️ حفظ الصورة</button>' +
+            '<button type="button" class="ab-osm-btn ab-osm-btn-sub" id="abOsmCopyTxtBtn">📋 نسخ النص</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+
+    m.addEventListener("click", function (ev) {
+      if (ev.target === m) m.classList.remove("ab-open");
+    });
+    document.getElementById("abOsmCloseBtn").addEventListener("click", function () {
+      m.classList.remove("ab-open");
+    });
+
+    document.getElementById("abOsmShareImgBtn").addEventListener("click", function () {
+      var fname = "invoice_" + (readyShareOrderId || "official") + ".png";
+      try {
+        if (readyShareFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [readyShareFile] }))) {
+          navigator.share({
+            files: [readyShareFile],
+            title: "فاتورة طلب رسمية — أبوضياء للتوزيع",
+            text: "🧾 فاتورة طلب رسمية (" + readyShareOrderId + ") — أبوضياء للتوزيع"
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            downloadDataUrlPng(readyShareDataUrl, fname);
+          });
+          return;
+        }
+      } catch (eSh) {}
+      downloadDataUrlPng(readyShareDataUrl, fname);
+    });
+
+    document.getElementById("abOsmShareTxtBtn").addEventListener("click", function () {
+      if (!readyShareText) return;
+      try {
+        if (navigator.share) {
+          navigator.share({
+            title: "فاتورة طلب رسمية — أبوضياء للتوزيع",
+            text: readyShareText
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copyFallback(readyShareText);
+          });
+          return;
+        }
+      } catch (eT) {}
+      copyFallback(readyShareText);
+    });
+
+    document.getElementById("abOsmSavePngBtn").addEventListener("click", function () {
+      downloadDataUrlPng(readyShareDataUrl, "invoice_" + (readyShareOrderId || "official") + ".png");
+    });
+
+    document.getElementById("abOsmCopyTxtBtn").addEventListener("click", function () {
+      copyFallback(readyShareText);
+    });
+
+    return m;
+  }
+
   function triggerShareOrder(invoiceRoot) {
-    var text = buildShareOrderText(invoiceRoot);
-    if (!text) {
+    var data = extractStructuredInvoiceForShare(invoiceRoot);
+    if (!data) {
       showToastMsg("⚠️ الفاتورة فارغة — اختر أصنافاً أولاً");
       return;
     }
+
+    readyShareOrderId = data.orderId;
+    readyShareText = buildOfficialInvoiceText(data);
+    readyShareFile = null;
+
+    var cv = renderOfficialInvoiceCanvas(data);
+    readyShareDataUrl = cv.toDataURL("image/png");
+
     try {
-      if (navigator.share) {
-        navigator.share({
-          title: "فاتورة طلب — أبوضياء للتوزيع",
-          text: text
-        }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          copyFallback(text);
-        });
-        return;
-      }
-    } catch (eSh) {}
-    copyFallback(text);
+      cv.toBlob(function (blob) {
+        if (blob && typeof File === "function") {
+          try {
+            readyShareFile = new File([blob], "invoice_" + data.orderId + ".png", { type: "image/png" });
+          } catch (eF) {
+            readyShareFile = null;
+          }
+        }
+      }, "image/png");
+    } catch (eB) {}
+
+    var modal = ensureOfficialShareModal();
+    var imgEl = document.getElementById("abOsmPreviewImg");
+    var ttlEl = document.getElementById("abOsmTitle");
+    if (imgEl) imgEl.src = readyShareDataUrl;
+    if (ttlEl) ttlEl.textContent = "🧾 الفاتورة الرسمية (" + data.orderId + ")";
+    modal.classList.add("ab-open");
   }
 
   // استعادة أي زر مشاركة أصلي إن كان مخفياً + ضمان وجود زر «📤 مشاركة الطلب» واضحاً في القسم (2)
@@ -42364,7 +43054,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "abShareOrderWrap";
-      wrap.innerHTML = '<button type="button" id="abShareOrderBtn">📤 مشاركة الطلب</button>';
+      wrap.innerHTML = '<button type="button" id="abShareOrderBtn">📤 مشاركة الطلب (فاتورة رسمية مفصّلة)</button>';
       wrap.querySelector("#abShareOrderBtn").addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
