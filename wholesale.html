@@ -1411,6 +1411,164 @@ input,select,textarea{background:#FFFFFF !important;color:#000000 !important;bor
 })();
 </script>
 <!-- ABUDHIYA_BROWSER_LOCK_HEAD_END -->
+
+<!-- ABUDHIYA_DIRECT_NUMPAD_CLICK_V1_START -->
+<script id="abDirectNumpadClickV1">
+(function () {
+  if (window.__abDirectNumpadClickV1) return;
+  window.__abDirectNumpadClickV1 = true;
+
+  var lastTap = { sid: "", time: 0 };
+
+  function extractSidFromAttr(str) {
+    if (!str) return "";
+    var m = String(str).match(/openQtyModal\(\s*['"]([^'"]+)['"]\s*\)/);
+    return m ? m[1] : "";
+  }
+
+  function findSidInEl(root) {
+    if (!root || root.nodeType !== 1) return "";
+    var direct = extractSidFromAttr(root.getAttribute && root.getAttribute("onclick"));
+    if (direct) return direct;
+    var nodes = root.querySelectorAll ? root.querySelectorAll('[onclick*="openQtyModal("]') : [];
+    var found = "";
+    for (var i = 0; i < nodes.length; i++) {
+      var sid = extractSidFromAttr(nodes[i].getAttribute("onclick"));
+      if (!sid) continue;
+      if (!found) {
+        found = sid;
+      } else if (found !== sid) {
+        return "";
+      }
+    }
+    if (found) return found;
+    return (root.getAttribute && (
+      root.getAttribute("data-pid") ||
+      root.getAttribute("data-product-id") ||
+      root.getAttribute("data-sid")
+    )) || "";
+  }
+
+  function isIgnoredZone(el) {
+    if (!el || !el.closest) return true;
+    return Boolean(el.closest(
+      "#qtyModal, #zoomModal, #abAmbientStageModal, #abInstallGateOverlay, #abPostInstallExitOverlay, " +
+      ".ab-modal-bg, .ab-sv3-modal-bg, [role='dialog'], table, thead, tbody, header, nav, footer, form"
+    ));
+  }
+
+  function isActionControl(target) {
+    if (!target || !target.closest) return false;
+    if (target.closest("input, select, textarea, label")) return true;
+
+    var btn = target.closest("button, a");
+    if (btn) {
+      if (target.tagName === "IMG" || btn.querySelector("img")) return false;
+      var oc = String(btn.getAttribute("onclick") || "").toLowerCase();
+      var meta = (oc + " " + String(btn.className || "") + " " + String(btn.id || "")).toLowerCase();
+      if (oc.indexOf("openqtymodal") !== -1) return false;
+      if (/zoom|preview|ambient|stage|3d/.test(meta)) return false;
+      return true;
+    }
+
+    var clickable = target.closest("[onclick]");
+    if (clickable && target.tagName !== "IMG" && !clickable.querySelector("img")) {
+      var coc = String(clickable.getAttribute("onclick") || "").toLowerCase();
+      if (coc.indexOf("openqtymodal") === -1 && !/zoom|preview|ambient|stage|3d/.test(coc)) {
+        if (/qty|cart|add|sub|plus|minus|step|del|rem|edit|share|copy|fav|toggle/.test(coc)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function findCardAndSid(target) {
+    if (!target || target.nodeType !== 1) return null;
+    if (isIgnoredZone(target)) return null;
+    if (isActionControl(target)) return null;
+
+    var grid = document.getElementById("prodGrid");
+    if (grid && grid.contains(target)) {
+      var node = target;
+      while (node && node.parentElement && node.parentElement !== grid) {
+        node = node.parentElement;
+      }
+      if (node && node.parentElement === grid) {
+        var gsid = findSidInEl(node);
+        if (gsid) return { card: node, sid: gsid };
+      }
+    }
+
+    var cur = target;
+    for (var depth = 0; cur && cur !== document.body && cur !== document.documentElement && depth < 9; depth++) {
+      if (cur.id === "prodGrid") break;
+      var sid = findSidInEl(cur);
+      if (sid) return { card: cur, sid: sid };
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function hidePreviewModals() {
+    var amb = document.getElementById("abAmbientStageModal");
+    if (amb) {
+      amb.classList.remove("open", "show", "active", "visible");
+      amb.style.display = "none";
+      amb.style.visibility = "hidden";
+      amb.style.pointerEvents = "none";
+    }
+    var zm = document.getElementById("zoomModal");
+    if (zm) {
+      zm.classList.remove("open", "show", "active", "visible");
+      zm.style.display = "none";
+    }
+  }
+
+  function openNumpadNow(sid) {
+    if (!sid) return;
+    hidePreviewModals();
+    try {
+      if (typeof window.openQtyModal === "function") {
+        window.openQtyModal(sid);
+      }
+    } catch (err) {}
+    setTimeout(hidePreviewModals, 50);
+    setTimeout(hidePreviewModals, 180);
+  }
+
+  window.addEventListener("pointerdown", function (e) {
+    var info = findCardAndSid(e.target);
+    if (info && info.sid) {
+      lastTap = { sid: info.sid, time: Date.now() };
+    }
+  }, true);
+
+  window.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#abAmbientStageModal, #zoomModal")) {
+      if (lastTap.sid && (Date.now() - lastTap.time) < 350) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        var recentSid = lastTap.sid;
+        lastTap = { sid: "", time: 0 };
+        openNumpadNow(recentSid);
+      }
+      return;
+    }
+
+    var info = findCardAndSid(e.target);
+    if (!info || !info.sid) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    lastTap = { sid: "", time: 0 };
+    openNumpadNow(info.sid);
+  }, true);
+})();
+</script>
+<!-- ABUDHIYA_DIRECT_NUMPAD_CLICK_V1_END -->
 </head>
 <body>
 <!-- ABUDHIYA_PRO_NATIVE_LAUNCH_BODY_START -->
