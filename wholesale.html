@@ -1569,6 +1569,300 @@ input,select,textarea{background:#FFFFFF !important;color:#000000 !important;bor
 })();
 </script>
 <!-- ABUDHIYA_DIRECT_NUMPAD_CLICK_V1_END -->
+
+<!-- ABUDHIYA_OPTIONAL_REP_GUEST_V1_START -->
+<script id="abOptionalRepGuestV1">
+(function () {
+  if (window.__abOptionalRepGuestV1) return;
+  window.__abOptionalRepGuestV1 = true;
+
+  var PROFILE_KEY = "ab_customer_profile_v1";
+  var ROLE_KEY = "ab_app_role_v1";
+  var GUEST_FLAG_KEY = "ab_guest_optional_v1";
+  var clickingNativeGuest = false;
+
+  function safeGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function readOptionalFields(scope) {
+    var root = scope || document;
+    var nameEl = root.querySelector("#abGateNameInp") || document.getElementById("abGateNameInp");
+    var phoneEl = root.querySelector("#abGatePhoneInp") || document.getElementById("abGatePhoneInp");
+    var addrEl = root.querySelector("#abGateAddrInp") || document.getElementById("abGateAddrInp");
+    return {
+      name: (nameEl && nameEl.value ? String(nameEl.value).trim() : ""),
+      phone: (phoneEl && phoneEl.value ? String(phoneEl.value).trim() : ""),
+      address: (addrEl && addrEl.value ? String(addrEl.value).trim() : "")
+    };
+  }
+
+  function saveOptionalProfile(fields, forceGuest) {
+    var f = fields || { name: "", phone: "", address: "" };
+    var existing = null;
+    try {
+      var raw = safeGet(PROFILE_KEY);
+      if (raw) existing = JSON.parse(raw);
+    } catch (e) {}
+
+    var hasUserInput = Boolean(f.name || f.phone || f.address);
+    var isGuest = Boolean(forceGuest && !hasUserInput);
+    var finalName = f.name || (existing && existing.name) || "زائر";
+    var finalPhone = f.phone || (existing && existing.phone) || "";
+    var finalAddr = f.address || (existing && existing.address) || "";
+
+    var profile = Object.assign({}, existing && typeof existing === "object" ? existing : {}, {
+      name: finalName,
+      phone: finalPhone,
+      address: finalAddr,
+      guest: isGuest,
+      isGuest: isGuest,
+      repOptional: true,
+      savedAt: Date.now()
+    });
+    if (!profile.rep) {
+      profile.rep = null;
+      profile.repId = profile.repId || "";
+      profile.repName = profile.repName || "";
+    }
+
+    safeSet(PROFILE_KEY, JSON.stringify(profile));
+    safeSet(GUEST_FLAG_KEY, "1");
+
+    var curRole = String(safeGet(ROLE_KEY) || "").trim().toLowerCase();
+    if (!curRole || (curRole.indexOf("admin") === -1 && curRole.indexOf("مدير") === -1 && curRole.indexOf("staff") === -1)) {
+      if (isGuest || !curRole) {
+        safeSet(ROLE_KEY, "guest");
+      }
+    }
+  }
+
+  function hideOverlay(el) {
+    if (!el) return;
+    try {
+      el.classList.remove("open", "show", "active", "visible");
+      el.style.setProperty("display", "none", "important");
+      el.style.visibility = "hidden";
+      el.style.pointerEvents = "none";
+    } catch (e) {}
+  }
+
+  function unlockStoreUI() {
+    var classes = ["ab-profile-locked", "ab-browser-blocked", "ab-gate-locked"];
+    for (var i = 0; i < classes.length; i++) {
+      try { document.documentElement.classList.remove(classes[i]); } catch (e) {}
+      try { if (document.body) document.body.classList.remove(classes[i]); } catch (e) {}
+    }
+    try {
+      if (document.body && document.body.style.overflow === "hidden") {
+        document.body.style.overflow = "";
+      }
+    } catch (e) {}
+    hideOverlay(document.getElementById("abInstallGateOverlay"));
+    hideOverlay(document.getElementById("abAccessGateOverlay"));
+  }
+
+  function triggerNativeGuestCleanly(fields, forceGuest) {
+    saveOptionalProfile(fields, forceGuest);
+
+    var box = document.getElementById("abGateCustBox");
+    var prevBoxDisplay = box ? box.style.display : null;
+    if (box) box.style.display = "none";
+
+    var gBtn = document.getElementById("abGateGuestGo");
+    if (gBtn && !clickingNativeGuest) {
+      clickingNativeGuest = true;
+      try { gBtn.click(); } catch (e) {}
+      setTimeout(function () { clickingNativeGuest = false; }, 120);
+    }
+
+    setTimeout(function () {
+      unlockStoreUI();
+      if (box && prevBoxDisplay !== null) {
+        box.style.display = prevBoxDisplay;
+      }
+    }, 80);
+  }
+
+  function makeGuestButton(id, label) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = id;
+    btn.textContent = label;
+    btn.setAttribute("style",
+      "width:100%;margin-top:10px;padding:12px 14px;border-radius:13px;" +
+      "border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.16);" +
+      "color:#ecfdf5;font-weight:800;font-size:14px;cursor:pointer;" +
+      "display:flex;align-items:center;justify-content:center;gap:6px;" +
+      "box-sizing:border-box;font-family:inherit;"
+    );
+    return btn;
+  }
+
+  function enhanceInstallGate() {
+    var ov = document.getElementById("abInstallGateOverlay");
+    if (!ov) return;
+
+    if (!ov.getAttribute("data-ab-opt-label")) {
+      ov.setAttribute("data-ab-opt-label", "1");
+      try {
+        var nodes = ov.querySelectorAll("label, h2, h3, h4, p, div, span");
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          if (n.children && n.children.length > 0) continue;
+          var t = (n.textContent || "").trim();
+          if (t && t.length <= 65 && (t.indexOf("اختر المندوب") !== -1 || t.indexOf("اختيار المندوب") !== -1 || t.indexOf("المندوب المعتمد") !== -1)) {
+            if (t.indexOf("اختياري") === -1) {
+              n.textContent = t + " (اختياري)";
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (!document.getElementById("abOptGuestBtnInstall")) {
+      var target = ov.querySelector(".ab-ig-body") || ov.querySelector(".ab-ig-card") || ov.firstElementChild;
+      if (target) {
+        var btn = makeGuestButton("abOptGuestBtnInstall", "👤 الدخول كزائر الآن (المندوب اختياري)");
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var f = readOptionalFields(ov);
+          triggerNativeGuestCleanly(f, true);
+        });
+        target.appendChild(btn);
+      }
+    }
+  }
+
+  function enhanceAccessGate() {
+    var ov = document.getElementById("abAccessGateOverlay");
+    if (!ov) return;
+
+    var repPanel = document.getElementById("abGatePanel_rep");
+    if (repPanel) {
+      if (!repPanel.getAttribute("data-ab-opt-note")) {
+        repPanel.setAttribute("data-ab-opt-note", "1");
+        var desc = repPanel.querySelector(".ab-gate-pdesc");
+        if (desc && (desc.textContent || "").indexOf("اختياري") === -1) {
+          var note = document.createElement("div");
+          note.textContent = "✨ اختيار المندوب اختياري — يمكنك الدخول كزائر مباشرة وتفعيله لاحقاً في أي وقت.";
+          note.setAttribute("style", "margin-top:6px;font-size:12px;color:#6ee7b7;font-weight:700;");
+          desc.appendChild(note);
+        }
+      }
+      if (!document.getElementById("abOptGuestQuickBtn")) {
+        var qBtn = makeGuestButton("abOptGuestQuickBtn", "👤 الدخول كزائر الآن (بدون مندوب)");
+        qBtn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var f = readOptionalFields(ov);
+          triggerNativeGuestCleanly(f, true);
+        });
+        var repGo = document.getElementById("abGateRepGo");
+        if (repGo && repGo.parentNode) {
+          repGo.parentNode.insertBefore(qBtn, repGo.nextSibling);
+        } else {
+          repPanel.appendChild(qBtn);
+        }
+      }
+    }
+  }
+
+  function checkAndEnhance() {
+    enhanceInstallGate();
+    enhanceAccessGate();
+  }
+
+  // اعتراض مبكر لمنع تعطيل زر الدخول كزائر بسبب حقول المندوب/العميل
+  window.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+
+    var gBtn = target.closest("#abGateGuestGo");
+    if (gBtn) {
+      var f = readOptionalFields(document.getElementById("abAccessGateOverlay") || document);
+      saveOptionalProfile(f, true);
+      var box = document.getElementById("abGateCustBox");
+      if (box && box.style.display !== "none") {
+        var prev = box.style.display;
+        box.style.display = "none";
+        setTimeout(function () {
+          unlockStoreUI();
+          box.style.display = prev;
+        }, 120);
+      } else {
+        setTimeout(unlockStoreUI, 120);
+      }
+      return;
+    }
+
+    // إذا ضغط المستخدم على زر متابعة داخل بوابة التثبيت بدون اختيار مندوب
+    var igOv = target.closest("#abInstallGateOverlay");
+    var clickedBtn = target.closest("button");
+    if (igOv && clickedBtn && clickedBtn.id !== "abOptGuestBtnInstall") {
+      setTimeout(function () {
+        var curOv = document.getElementById("abInstallGateOverlay");
+        if (!curOv) return;
+        var st = null;
+        try { st = window.getComputedStyle(curOv); } catch (e) {}
+        if (st && st.display === "none") return;
+        var txt = (curOv.innerText || curOv.textContent || "");
+        if (txt.indexOf("اختيار المندوب المعتمد") !== -1 || txt.indexOf("يرجى اختيار المندوب") !== -1) {
+          var f2 = readOptionalFields(curOv);
+          triggerNativeGuestCleanly(f2, !f2.name);
+        }
+      }, 45);
+      return;
+    }
+
+    // إذا ضغط على زر تفعيل المندوب بدون إدخال أي رقم (حقل فارغ)
+    var repGo = target.closest("#abGateRepGo");
+    if (repGo) {
+      var repInp = document.getElementById("abGateRepInp");
+      var val = repInp ? String(repInp.value || "").trim() : "";
+      if (!val) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        var f3 = readOptionalFields(document.getElementById("abAccessGateOverlay") || document);
+        triggerNativeGuestCleanly(f3, true);
+      }
+    }
+  }, true);
+
+  try {
+    var mo = new MutationObserver(function () {
+      checkAndEnhance();
+    });
+    var attachMO = function () {
+      if (document.body) {
+        mo.observe(document.body, { childList: true, subtree: true });
+        checkAndEnhance();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", attachMO);
+    } else {
+      attachMO();
+    }
+  } catch (e) {}
+
+  var ticks = 0;
+  var timer = setInterval(function () {
+    ticks++;
+    checkAndEnhance();
+    if (ticks >= 25) {
+      clearInterval(timer);
+      setInterval(checkAndEnhance, 2500);
+    }
+  }, 350);
+})();
+</script>
+<!-- ABUDHIYA_OPTIONAL_REP_GUEST_V1_END -->
 </head>
 <body>
 <!-- ABUDHIYA_PRO_NATIVE_LAUNCH_BODY_START -->
