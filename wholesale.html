@@ -43954,5 +43954,125 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 })();
 </script>
 <!-- ABUDHIYA_INVOICE_ORGANIZER_END -->
+
+<!-- ABUDHIYA_GREEN_SCREEN_GUARD_V1_START -->
+<script id="abGreenScreenGuardV1">
+(function () {
+  if (window.__abGreenScreenGuardV1) return;
+  window.__abGreenScreenGuardV1 = true;
+
+  var LOCK_CLASSES = ["ab-browser-blocked", "ab-profile-locked"];
+  var recovered = false;
+  var lockSeenAt = 0;
+
+  function hasLock() {
+    var r = document.documentElement;
+    if (!r || !r.classList) return false;
+    return r.classList.contains("ab-browser-blocked") || r.classList.contains("ab-profile-locked");
+  }
+
+  function isElVisible(el, minSize) {
+    if (!el || !el.isConnected) return false;
+    try {
+      var st = window.getComputedStyle(el);
+      if (!st || st.display === "none" || st.visibility === "hidden") return false;
+      if (parseFloat(st.opacity || "1") < 0.15) return false;
+      var rc = el.getBoundingClientRect();
+      return Boolean(rc && rc.width >= minSize && rc.height >= minSize);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isGateCardVisible() {
+    var ov = document.getElementById("abInstallGateOverlay");
+    if (!isElVisible(ov, 120)) return false;
+    var card = ov.querySelector(".ab-ig-card") || ov.firstElementChild;
+    if (!isElVisible(card, 80)) return false;
+    var txt = (card.innerText || card.textContent || "").trim();
+    return txt.length > 5;
+  }
+
+  function unlockScreen() {
+    var r = document.documentElement;
+    if (r && r.classList) {
+      for (var i = 0; i < LOCK_CLASSES.length; i++) {
+        r.classList.remove(LOCK_CLASSES[i]);
+      }
+    }
+    try {
+      if (document.body && document.body.style.overflow === "hidden") {
+        document.body.style.overflow = "";
+      }
+    } catch (e) {}
+    recovered = true;
+  }
+
+  function hideStuckSplash() {
+    var sp = document.getElementById("abProSplash");
+    if (sp && isElVisible(sp, 100)) {
+      try {
+        sp.classList.add("ab-splash-hide");
+        sp.style.pointerEvents = "none";
+      } catch (e) {}
+    }
+  }
+
+  function checkAndRecover(forceNow) {
+    if (!hasLock()) {
+      lockSeenAt = 0;
+      return;
+    }
+    if (isGateCardVisible()) {
+      lockSeenAt = 0;
+      return;
+    }
+    var now = Date.now();
+    if (!lockSeenAt) lockSeenAt = now;
+    if (forceNow || recovered || (now - lockSeenAt) >= 650) {
+      unlockScreen();
+    }
+  }
+
+  try {
+    var mo = new MutationObserver(function () {
+      if (hasLock() && recovered && !isGateCardVisible()) {
+        unlockScreen();
+      } else {
+        checkAndRecover(false);
+      }
+    });
+    if (document.documentElement) {
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+  } catch (e) {}
+
+  var ticks = 0;
+  var fastTimer = setInterval(function () {
+    ticks++;
+    checkAndRecover(false);
+    if (ticks >= 6) hideStuckSplash();
+    if (ticks >= 30) {
+      clearInterval(fastTimer);
+      setInterval(function () { checkAndRecover(false); }, 2000);
+    }
+  }, 400);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(function () { checkAndRecover(true); }, 700);
+    });
+  } else {
+    setTimeout(function () { checkAndRecover(true); }, 700);
+  }
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      checkAndRecover(true);
+      hideStuckSplash();
+    }, 900);
+  });
+})();
+</script>
+<!-- ABUDHIYA_GREEN_SCREEN_GUARD_V1_END -->
 </body>
 </html>
