@@ -3,7 +3,7 @@
   if (self.__abWebApkSingleGuardV1) return;
   self.__abWebApkSingleGuardV1 = true;
 
-  var WEBAPK_CACHE = "abusaif-webapk-v2-1797151018";
+  var WEBAPK_CACHE = "abusaif-webapk-v2-1797151273";
   var nativeFetch = self.fetch.bind(self);
   var origAddEventListener = self.addEventListener.bind(self);
 
