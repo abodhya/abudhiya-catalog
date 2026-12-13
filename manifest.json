@@ -1,7 +1,7 @@
 {
   "name": "ابوسيف للتجارة",
   "short_name": "ابوسيف للتجارة",
-  "description": "تطبيق ابوسيف للتجارة العامة — تصفح الأصناف والعروض والطلب المباشر",
+  "description": "متجر ابوسيف للتجارة والطلبات الفورية • 771458609",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#025D3C",
@@ -35,31 +35,5 @@
     }
   ],
   "id": "/?app=abusaif-1795777799",
-  "scope": "/",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait",
-  "prefer_related_applications": false,
-  "categories": [
-    "shopping",
-    "business"
-  ],
-  "screenshots": [
-    {
-      "src": "/abusaif-shot-mobile.png",
-      "sizes": "540x960",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "تطبيق ابوسيف للتجارة"
-    },
-    {
-      "src": "/abusaif-shot-wide.png",
-      "sizes": "1080x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "تطبيق ابوسيف للتجارة"
-    }
-  ]
+  "scope": "/"
 }
