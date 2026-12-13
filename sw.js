@@ -1,3 +1,103 @@
+/* ABUDHIYA_WEBAPK_SINGLE_SW_GUARD_V1_START */
+(function () {
+  if (self.__abWebApkSingleGuardV1) return;
+  self.__abWebApkSingleGuardV1 = true;
+
+  var WEBAPK_CACHE = "abusaif-webapk-v2-1797151018";
+  var nativeFetch = self.fetch.bind(self);
+  var origAddEventListener = self.addEventListener.bind(self);
+
+  var CORE_ASSETS = [
+    "/",
+    "/manifest.json",
+    "/abusaif-app-1795777799-192.png",
+    "/abusaif-app-1795777799-512.png"
+  ];
+
+  origAddEventListener("install", function (event) {
+    event.waitUntil(
+      caches.open(WEBAPK_CACHE).then(function (cache) {
+        return Promise.allSettled(
+          CORE_ASSETS.map(function (u) {
+            return nativeFetch(u, { cache: "no-cache" }).then(function (res) {
+              if (res && res.ok) return cache.put(u, res.clone());
+            }).catch(function () {});
+          })
+        );
+      }).then(function () {
+        return self.skipWaiting();
+      })
+    );
+  });
+
+  origAddEventListener("activate", function (event) {
+    event.waitUntil(
+      caches.keys().then(function (keys) {
+        return Promise.all(
+          keys.map(function (k) {
+            return k !== WEBAPK_CACHE ? caches.delete(k) : Promise.resolve();
+          })
+        );
+      }).then(function () {
+        return self.clients.claim();
+      })
+    );
+  });
+
+  origAddEventListener("fetch", function (event) {
+    var req = event.request;
+    if (!req || req.method !== "GET") return;
+    var url;
+    try { url = new URL(req.url); } catch (e) { return; }
+    if (url.origin !== self.location.origin) return;
+
+    if (
+      req.mode === "navigate" ||
+      url.pathname === "/" ||
+      url.pathname === "/index.html" ||
+      url.pathname === "/manifest.json" ||
+      url.pathname === "/sw.js"
+    ) {
+      event.respondWith(
+        nativeFetch(req).then(function (res) {
+          if (res && res.ok && url.pathname !== "/sw.js") {
+            var copy = res.clone();
+            caches.open(WEBAPK_CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        }).catch(function () {
+          return caches.match(req).then(function (hit) {
+            return hit || caches.match("/");
+          });
+        })
+      );
+      return;
+    }
+
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        var netFetch = nativeFetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(WEBAPK_CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        }).catch(function () { return cached; });
+        return cached || netFetch;
+      })
+    );
+  });
+
+  // كتم مستمعات install/activate/fetch المكررة أسفل الملف فقط (مع بقاء push و notificationclick و message فعّالة)
+  self.addEventListener = function (type, listener, options) {
+    if (type === "install" || type === "activate" || type === "fetch") {
+      return;
+    }
+    return origAddEventListener(type, listener, options);
+  };
+})();
+/* ABUDHIYA_WEBAPK_SINGLE_SW_GUARD_V1_END */
+
 /* ABUDHIYA_SW_FAST_BOOT_V1 */
 /* ABUDHIYA_OFFLINE_UNFREEZE_V7_START */
 (function () {
