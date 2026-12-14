@@ -44530,7 +44530,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
 <!-- ABUDHIYA_GREEN_SCREEN_GUARD_V1_END -->
 
 <!-- ABUDHIYA_ORDERED_FLOW_NO_JITTER_V1_START -->
-<style id="abOrderedFlowNoJitterCss" data-flow-v="1">
+<style id="abOrderedFlowNoJitterCss" data-flow-v="2">
 /* 1) إلغاء الاهتزاز والحركات تماماً على جميع بوابات التثبيت والدخول */
 #abInstallGateOverlay,
 #abInstallGateOverlay *,
@@ -44556,7 +44556,7 @@ try { if (typeof updateCartBadge === "function") updateCartBadge(); } catch (e) 
   overscroll-behavior: contain !important;
 }
 
-/* 2) داخل المتصفح: تثبيت فقط (إخفاء زر الزائر وأي بوابات أدوار متداخلة) */
+/* 2) داخل المتصفح: تثبيت فقط (إخفاء زر الزائر المكرر وبوابات الأدوار) */
 #abOptGuestBtnInstall,
 #abOptGuestQuickBtn {
   display: none !important;
@@ -44573,19 +44573,36 @@ html.ab-flow-browser-only #abAccessGateOverlay {
   display: none !important;
 }
 
-/* 3) داخل التطبيق المثبّت: إخفاء بوابة التثبيت القديمة لصالح شاشة (عميل / مندوب / زائر) */
+/* 3) داخل التطبيق المثبّت: إخفاء بوابة التثبيت والبوابة القديمة خلف شاشة الأدوار */
 html.ab-flow-app-mode #abInstallGateOverlay {
   display: none !important;
 }
+html.ab-flow-app-mode.ab-ro-modal-open #abAccessGateOverlay,
+html.ab-flow-app-mode.ab-guest-entered-ok #abAccessGateOverlay {
+  display: none !important;
+  visibility: hidden !important;
+}
 
-/* 4) جسر التحقق الصامت لرمز المندوب بدون وميض */
+/* 4) إظهار خيار دخول كزائر دائماً داخل شاشة الأدوار بأعلى أولوية */
+html body #abRoleOnboardOverlay #abRoCard .ab-ro-choices button#abRoBtnGuest,
+html body #abRoleOnboardOverlay #abRoCard .ab-ro-choices button#abRoBtnVisitorSafe {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+}
+
+/* 5) جسر التحقق الصامت لرمز المندوب بدون وميض */
 html.ab-silent-staff-bridge #abAccessGateOverlay {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
 }
 
-/* 5) تنسيق حقل رمز المندوب داخل نفس البطاقة بثبات تام */
+/* 6) تنسيق حقل رمز المندوب داخل نفس البطاقة بثبات تام */
 #abRoleOnboardOverlay .ab-ro-pass-wrap {
   position: relative;
   display: flex;
@@ -44613,8 +44630,8 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
 </style>
 <script id="abOrderedFlowNoJitterJs">
 (function () {
-  if (window.__abOrderedFlowNoJitterV1) return;
-  window.__abOrderedFlowNoJitterV1 = true;
+  if (window.__abOrderedFlowNoJitterV2) return;
+  window.__abOrderedFlowNoJitterV2 = true;
 
   var CHOICE_KEY = "ab_onboard_choice_v1";
   var ROLE_KEY = "ab_app_role_v1";
@@ -44639,6 +44656,64 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
     return false;
   }
 
+  function forceHideEl(el) {
+    if (!el) return;
+    try {
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("visibility", "hidden", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+    } catch (e) {}
+  }
+
+  function forceShowBtn(btn) {
+    if (!btn) return;
+    try {
+      btn.hidden = false;
+      btn.removeAttribute("hidden");
+      btn.removeAttribute("aria-hidden");
+      btn.style.setProperty("display", "flex", "important");
+      btn.style.setProperty("visibility", "visible", "important");
+      btn.style.setProperty("opacity", "1", "important");
+      btn.style.setProperty("height", "auto", "important");
+      btn.style.setProperty("max-height", "none", "important");
+      btn.style.setProperty("overflow", "visible", "important");
+      btn.style.setProperty("pointer-events", "auto", "important");
+    } catch (e) {}
+  }
+
+  function enterAsGuestCleanly() {
+    try {
+      localStorage.setItem(CHOICE_KEY, "guest");
+      localStorage.setItem(ROLE_KEY, "guest");
+      localStorage.setItem("ab_role", "guest");
+      localStorage.setItem("user_role", "guest");
+      localStorage.setItem("ab_guest_optional_v1", "1");
+    } catch (e) {}
+
+    try {
+      var root = document.documentElement;
+      if (root) {
+        root.classList.add("ab-ro-suppress-legacy", "ab-guest-entered-ok");
+        root.classList.remove("ab-profile-locked", "ab-browser-blocked", "ab-gate-locked");
+      }
+      if (document.body) {
+        document.body.classList.remove("ab-profile-locked", "ab-browser-blocked", "ab-gate-locked");
+        document.body.style.overflow = "";
+      }
+    } catch (e2) {}
+
+    var ro = document.getElementById("abRoleOnboardOverlay");
+    if (ro && ro.parentNode) ro.parentNode.removeChild(ro);
+    forceHideEl(document.getElementById("abAccessGateOverlay"));
+    forceHideEl(document.getElementById("abInstallGateOverlay"));
+
+    try {
+      if (typeof window.showToast === "function") {
+        window.showToast("👋 تم الدخول كزائر — أهلاً بك في ابوسيف للتجارة");
+      }
+    } catch (e3) {}
+  }
+
   function syncFlowModeClasses() {
     var root = document.documentElement;
     if (!root) return;
@@ -44647,11 +44722,27 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
     root.classList.toggle("ab-flow-app-mode", inApp);
 
     var curRole = "";
-    try { curRole = String(localStorage.getItem(ROLE_KEY) || "").trim().toLowerCase(); } catch (e) {}
+    var curChoice = "";
+    try {
+      curRole = String(localStorage.getItem(ROLE_KEY) || "").trim().toLowerCase();
+      curChoice = String(localStorage.getItem(CHOICE_KEY) || "").trim().toLowerCase();
+    } catch (e) {}
+
+    if (inApp && (curChoice === "guest" || curRole === "guest")) {
+      root.classList.add("ab-ro-suppress-legacy", "ab-guest-entered-ok");
+      forceHideEl(document.getElementById("abAccessGateOverlay"));
+    }
+
     if (inApp && (curRole === "staff" || curRole === "admin")) {
       var ro = document.getElementById("abRoleOnboardOverlay");
       if (ro && ro.parentNode) ro.parentNode.removeChild(ro);
       try { if (document.body) document.body.style.overflow = ""; } catch (e2) {}
+    }
+
+    if (inApp && document.getElementById("abRoleOnboardOverlay")) {
+      root.classList.add("ab-ro-modal-open");
+    } else {
+      root.classList.remove("ab-ro-modal-open");
     }
   }
 
@@ -44660,7 +44751,6 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
     var ov = document.getElementById("abInstallGateOverlay");
     if (!ov) return;
 
-    // تثبيت نافذة التثبيت فقط وإبقاء عنصر الزر الزائر مخفياً لمنع إعادة الحقن والاهتزاز
     var guestBtn = document.getElementById("abOptGuestBtnInstall");
     if (guestBtn) {
       guestBtn.style.setProperty("display", "none", "important");
@@ -44812,18 +44902,18 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
     var card = document.getElementById("abRoCard");
     if (!choices || !card) return;
 
-    if (!document.getElementById("abRoBtnStaff")) {
-      var custBtn = document.getElementById("abRoBtnCustomer");
-      var guestBtn = document.getElementById("abRoBtnGuest");
+    var custBtn = document.getElementById("abRoBtnCustomer");
+    if (custBtn) {
+      var ct = custBtn.querySelector(".ab-ro-ctitle");
+      var cd = custBtn.querySelector(".ab-ro-cdesc");
+      if (ct) ct.textContent = "دخول كعميل";
+      if (cd) cd.textContent = "اختر مندوبك التابع لك وثبّت بياناتك مرة واحدة";
+    }
 
-      if (custBtn) {
-        var ct = custBtn.querySelector(".ab-ro-ctitle");
-        var cd = custBtn.querySelector(".ab-ro-cdesc");
-        if (ct) ct.textContent = "دخول كعميل";
-        if (cd) cd.textContent = "اختر مندوبك التابع لك وثبّت بياناتك مرة واحدة";
-      }
-
-      var staffBtn = document.createElement("button");
+    // 1) زر دخول كمندوب (ثاني خيار)
+    var staffBtn = document.getElementById("abRoBtnStaff");
+    if (!staffBtn) {
+      staffBtn = document.createElement("button");
       staffBtn.type = "button";
       staffBtn.id = "abRoBtnStaff";
       staffBtn.className = "ab-ro-choice-btn ab-ro-staff-btn";
@@ -44833,13 +44923,7 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
           '<div class="ab-ro-ctitle">دخول كمندوب</div>' +
           '<div class="ab-ro-cdesc">دخول المندوب بالرمز المعتمد وإظهار الأسعار</div>' +
         '</div>';
-
-      // ترتيب الخيارات الثلاثة: 1) عميل  2) مندوب  3) زائر (كلها واضحة وثابتة معاً)
-      if (guestBtn && guestBtn.parentNode === choices) {
-        choices.insertBefore(staffBtn, guestBtn);
-      } else {
-        choices.appendChild(staffBtn);
-      }
+      choices.appendChild(staffBtn);
 
       staffBtn.addEventListener("click", function () {
         openStaffLoginInsideCard(card, function () {
@@ -44850,6 +44934,57 @@ html.ab-silent-staff-bridge #abAccessGateOverlay {
           }, 20);
         });
       });
+    }
+
+    // 2) ضمان ظهور زر دخول كزائر دائماً (ثالث خيار) حتى لو أخفته أو حذفته قاعدة قديمة
+    var nativeGuest = document.getElementById("abRoBtnGuest");
+    var safeVisitor = document.getElementById("abRoBtnVisitorSafe");
+
+    if (nativeGuest) {
+      forceShowBtn(nativeGuest);
+      if (nativeGuest.parentNode !== choices || nativeGuest !== choices.lastElementChild) {
+        choices.appendChild(nativeGuest);
+      }
+      if (nativeGuest.getAttribute("data-ab-visitor-wired") !== "1") {
+        nativeGuest.setAttribute("data-ab-visitor-wired", "1");
+        nativeGuest.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          enterAsGuestCleanly();
+        }, true);
+      }
+      if (safeVisitor && safeVisitor.parentNode) {
+        safeVisitor.parentNode.removeChild(safeVisitor);
+      }
+      // فحص فعلي بعد تطبيق التنسيق: إذا بقي مخفياً بقاعدة خارجية أنشئ الزر البديل
+      var nSt = window.getComputedStyle ? window.getComputedStyle(nativeGuest) : null;
+      if (nSt && (nSt.display === "none" || nSt.visibility === "hidden" || parseFloat(nSt.opacity || "1") === 0)) {
+        nativeGuest = null;
+      }
+    }
+
+    if (!nativeGuest) {
+      if (!safeVisitor) {
+        safeVisitor = document.createElement("button");
+        safeVisitor.type = "button";
+        safeVisitor.id = "abRoBtnVisitorSafe";
+        safeVisitor.className = "ab-ro-choice-btn ab-ro-visitor-btn";
+        safeVisitor.innerHTML =
+          '<div class="ab-ro-ico">👀</div>' +
+          '<div>' +
+            '<div class="ab-ro-ctitle">دخول كزائر</div>' +
+            '<div class="ab-ro-cdesc">تصفح الأصناف والعروض مباشرة بدون تسجيل</div>' +
+          '</div>';
+        safeVisitor.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          enterAsGuestCleanly();
+        });
+        choices.appendChild(safeVisitor);
+      }
+      forceShowBtn(safeVisitor);
+      if (safeVisitor !== choices.lastElementChild) {
+        choices.appendChild(safeVisitor);
+      }
     }
   }
 
